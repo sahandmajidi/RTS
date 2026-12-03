@@ -1,0 +1,16 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RTS", "RTS\RTS.csproj", "{315A7C48-C9D4-4415-8800-9DECF1D01929}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{315A7C48-C9D4-4415-8800-9DECF1D01929}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{315A7C48-C9D4-4415-8800-9DECF1D01929}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{315A7C48-C9D4-4415-8800-9DECF1D01929}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{315A7C48-C9D4-4415-8800-9DECF1D01929}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
