@@ -6,19 +6,28 @@
 
 تمام timestampهای برنامه با UTC ذخیره می‌شوند تا با نوع `timestamp with time zone` در PostgreSQL سازگار باشند.
 
-## Connection string
+## Create the database
 
-مقدار پیش‌فرض در `appsettings.json` قرار دارد، اما رمز واقعی را در فایل commit نکنید. برای توسعه‌ی محلی می‌توانید مقدار را با environment variable جایگزین کنید:
+در pgAdmin به سرور محلی وصل شوید، روی `Databases` راست‌کلیک کنید و دیتابیسی با نام زیر بسازید:
 
-```powershell
-$env:ConnectionStrings__DefaultConnection = "Host=localhost;Port=5432;Database=rts;Username=postgres;Password=YOUR_PASSWORD"
+```text
+rts
 ```
 
-یا از User Secrets استفاده کنید:
+مقدار Owner را `postgres` قرار دهید.
 
-```powershell
-dotnet user-secrets init --project RTS\RTS.csproj
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=rts;Username=postgres;Password=YOUR_PASSWORD" --project RTS\RTS.csproj
+## Connection string
+
+تنظیمات اتصال توسعه در فایل `RTS/appsettings.Local.json` قرار می‌گیرد. این فایل عمداً در Git نادیده گرفته شده است تا رمز PostgreSQL وارد repository نشود. فایل نمونه در `RTS/appsettings.Local.example.json` قرار دارد.
+
+مقدار `Password` در فایل `appsettings.Local.json` را با رمزی که هنگام نصب PostgreSQL تعیین کرده‌اید جایگزین کنید:
+
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Host=localhost;Port=5432;Database=rts;Username=postgres;Password=YOUR_POSTGRES_PASSWORD"
+  }
+}
 ```
 
 ## Migrations
@@ -39,14 +48,15 @@ Migrationها عمداً به‌صورت خودکار هنگام startup اجر�
 
 ## First administrator
 
-پس از اجرای migration، برای ساخت اولین مدیر سیستم می‌توانید seed اختیاری را فقط برای همان اجرای اولیه فعال کنید. اگر جدول `Users` خالی نباشد، seed کاربر دیگری ایجاد نمی‌کند:
+در همان فایل `RTS/appsettings.Local.json` بخش `AdminSeed` را تنظیم کنید. اگر جدول `Users` خالی نباشد، seed کاربر دیگری ایجاد نمی‌کند:
 
-```powershell
-$env:AdminSeed__Enabled = "true"
-$env:AdminSeed__Username = "admin"
-$env:AdminSeed__FullName = "مدیر سیستم"
-$env:AdminSeed__Password = "A-strong-password-123"
-dotnet run --project RTS\RTS.csproj
+```json
+"AdminSeed": {
+  "Enabled": true,
+  "Username": "admin",
+  "FullName": "مدیر سیستم",
+  "Password": "ChangeThisAdmin123!"
+}
 ```
 
-بعد از ساخته‌شدن کاربر، `AdminSeed__Enabled` را خاموش یا حذف کنید. رمز عبور را در فایل تنظیمات یا Git قرار ندهید. سرویس‌های مدیریت کاربران در `Common` قوانین رمز عبور را اعمال می‌کنند: حداقل ۸ کاراکتر، یک حرف بزرگ و یک عدد.
+پس از اجرای موفق برنامه و ساخت کاربر، مقدار `Enabled` را به `false` تغییر دهید. سرویس‌های مدیریت کاربران در `Common` قوانین رمز عبور را اعمال می‌کنند: حداقل ۸ کاراکتر، یک حرف بزرگ و یک عدد.

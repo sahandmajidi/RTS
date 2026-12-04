@@ -12,8 +12,8 @@ using Persistence;
 namespace Persistence.Migrations
 {
     [DbContext(typeof(RtsDbContext))]
-    [Migration("20261204122827_InitialPostgres")]
-    partial class InitialPostgres
+    [Migration("20261204154512_Initial")]
+    partial class Initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
