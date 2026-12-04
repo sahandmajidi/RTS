@@ -137,6 +137,21 @@ body.admin-body { min-height: 100vh; color: var(--admin-text); background: var(-
 .role-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border: 1px solid var(--admin-border); border-radius: 10px; background: var(--admin-field); }
 .role-row strong { display: block; font-size: .7rem; }
 .role-row small { display: block; margin-top: 2px; color: var(--admin-muted); font-size: .59rem; }
+.role-access-card { margin-bottom: 18px; }
+.role-access-selector { display: flex; align-items: end; gap: 20px; }
+.role-access-selector .admin-field { width: min(100%, 360px); }
+.role-access-selector p { margin: 0 0 10px; color: var(--admin-muted); font-size: .68rem; }
+.access-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.access-card .card-header { align-items: flex-start; }
+.access-options { display: grid; gap: 8px; padding: 14px 18px 18px; }
+.access-option { align-items: flex-start; gap: 10px; min-height: 0; padding: 10px; border: 1px solid var(--admin-border); border-radius: 9px; background: var(--admin-field); cursor: pointer; }
+.access-option input { flex: none; margin-top: 4px; }
+.access-option-copy { min-width: 0; }
+.access-option-copy strong, .access-option-copy small { display: block; }
+.access-option-copy strong { color: var(--admin-text); font-size: .68rem; }
+.access-option-copy small { margin-top: 3px; color: var(--admin-muted); font-size: .58rem; overflow-wrap: anywhere; }
+.access-security-note { margin-top: 18px; }
+.access-save-row { display: flex; justify-content: flex-end; margin-top: 18px; }
 .security-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .security-grid .wide-card { grid-column: 1 / -1; }
 .security-note { display: flex; align-items: flex-start; gap: 10px; padding: 15px; border: 1px solid rgba(231,182,108,.25); border-radius: 10px; color: var(--admin-warning); background: rgba(231,182,108,.07); font-size: .68rem; line-height: 1.9; }
@@ -167,7 +182,9 @@ body.admin-body { min-height: 100vh; color: var(--admin-text); background: var(-
   .admin-topbar { padding-inline: 20px; }
   .admin-content { width: min(100% - 32px, 680px); padding-top: 28px; }
   .topbar-site-link { display: none; }
-  .admin-grid, .admin-grid.two-equal, .security-grid { grid-template-columns: 1fr; }
+  .admin-grid, .admin-grid.two-equal, .security-grid, .access-grid { grid-template-columns: 1fr; }
+  .role-access-selector { display: block; }
+  .role-access-selector p { margin-top: 10px; }
   .security-grid .wide-card { grid-column: auto; }
   .page-heading { display: block; }
   .page-heading .admin-button { margin-top: 15px; }

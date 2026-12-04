@@ -5,6 +5,7 @@
     var actor = Context.GetActor();
     var activeNav = ViewData["ActiveNav"] as string ?? "dashboard";
     IReadOnlyList<MenuItemViewModel> adminMenu = [];
+    var menuLoadFailed = false;
     try
     {
         adminMenu = MenuService.GetMenu("rts", "admin", actor);
@@ -12,14 +13,16 @@
     catch
     {
         // The dashboard keeps a minimal fallback while a database is being provisioned.
+        menuLoadFailed = true;
     }
 
-    if (adminMenu.Count == 0)
+    if (menuLoadFailed)
     {
         adminMenu = new List<MenuItemViewModel>
         {
             new() { Key = "dashboard", Title = "داشبورد", Url = "/App/Index", Icon = "⌂", SortOrder = 10 },
             new() { Key = "content", Title = "محتوای وبسایت", Url = "/App/Content", Icon = "▤", SortOrder = 20 },
+            new() { Key = "access", Title = "نقش‌ها و دسترسی‌ها", Url = "/App/Access", Icon = "⚙", SortOrder = 25 },
             new() { Key = "users", Title = "کاربران و دسترسی", Url = "/App/Users/Index", Icon = "◉", SortOrder = 30 },
             new() { Key = "security", Title = "امنیت و لاگ‌ها", Url = "/App/Security", Icon = "◈", SortOrder = 40 }
         };

@@ -28,7 +28,11 @@ public static class RtsMenuSeeder
             new PermissionDefinition("rts.assessments.manage", "مدیریت ارزیابی‌ها"),
             new PermissionDefinition("rts.leads.manage", "مدیریت سرنخ‌ها"),
             new PermissionDefinition("rts.media.manage", "مدیریت رسانه"),
-            new PermissionDefinition("rts.roles.manage", "مدیریت نقش‌ها و مجوزها")
+            new PermissionDefinition("rts.roles.manage", "مدیریت نقش‌ها و مجوزها"),
+            new PermissionDefinition("rts.marketing.manage", "مدیریت بازاریابی"),
+            new PermissionDefinition("rts.finance.view", "مشاهده اطلاعات مالی"),
+            new PermissionDefinition("rts.finance.manage", "مدیریت اطلاعات مالی"),
+            new PermissionDefinition("rts.crm.manage", "مدیریت CRM")
         };
 
         foreach (var definition in permissionDefinitions)
@@ -58,11 +62,15 @@ public static class RtsMenuSeeder
             new RoleDefinition("sys-admin", "مدیر کل", (int)UserType.SysAdmin),
             new RoleDefinition("admin", "مدیر عملیاتی", (int)UserType.Admin),
             new RoleDefinition("content-manager", "مدیر محتوا", (int)UserType.ContentManager),
-            new RoleDefinition("pricing-manager", "مدیر قیمت‌گذاری", null),
-            new RoleDefinition("event-manager", "مدیر رویدادها", null),
-            new RoleDefinition("sales-manager", "مدیر سرنخ‌ها", null)
+            new RoleDefinition("sales-manager", "مدیر فروش", (int)UserType.SalesManager),
+            new RoleDefinition("marketing-manager", "مدیر بازاریابی", (int)UserType.MarketingManager),
+            new RoleDefinition("finance-manager", "مدیر مالی", (int)UserType.FinanceManager),
+            new RoleDefinition("crm-specialist", "کارشناس CRM", (int)UserType.CrmSpecialist),
+            new RoleDefinition("pricing-manager", "مدیر قیمت‌گذاری", (int)UserType.PricingManager),
+            new RoleDefinition("event-manager", "مدیر رویدادها", (int)UserType.EventManager)
         };
 
+        var newRoleKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var definition in roleDefinitions)
         {
             var role = db.Set<Role>().SingleOrDefault(item =>
@@ -70,6 +78,7 @@ public static class RtsMenuSeeder
 
             if (role is null)
             {
+                newRoleKeys.Add(definition.Key);
                 db.Set<Role>().Add(new Role
                 {
                     ApplicationKey = ApplicationKey,
@@ -103,12 +112,15 @@ public static class RtsMenuSeeder
             ["content-manager"] = ["rts.dashboard.view", "rts.content.manage", "rts.about.view", "rts.services.view", "rts.gallery.view", "rts.articles.view"],
             ["pricing-manager"] = ["rts.dashboard.view", "rts.calculator.view", "rts.pricing.manage"],
             ["event-manager"] = ["rts.dashboard.view", "rts.seminars.view", "rts.seminars.manage"],
-            ["sales-manager"] = ["rts.dashboard.view", "rts.assessment.view", "rts.assessments.manage", "rts.leads.manage"]
+            ["sales-manager"] = ["rts.dashboard.view", "rts.assessment.view", "rts.assessments.manage", "rts.leads.manage"],
+            ["marketing-manager"] = ["rts.dashboard.view", "rts.marketing.manage"],
+            ["finance-manager"] = ["rts.dashboard.view", "rts.finance.view", "rts.finance.manage"],
+            ["crm-specialist"] = ["rts.dashboard.view", "rts.crm.manage", "rts.leads.manage"]
         };
 
         foreach (var (roleKey, permissionKeys) in rolePermissions)
         {
-            if (!roles.TryGetValue(roleKey, out var role))
+            if (!newRoleKeys.Contains(roleKey) || !roles.TryGetValue(roleKey, out var role))
                 continue;
 
             foreach (var permissionKey in permissionKeys.Distinct(StringComparer.OrdinalIgnoreCase))
@@ -124,20 +136,25 @@ public static class RtsMenuSeeder
             }
         }
 
+        if (roles.TryGetValue("sys-admin", out var systemAdministratorRole) &&
+            permissions.TryGetValue("rts.roles.manage", out var roleManagementPermission) &&
+            !db.Set<RolePermission>().Any(item =>
+                item.RoleId == systemAdministratorRole.Id && item.PermissionId == roleManagementPermission.Id))
+        {
+            db.Set<RolePermission>().Add(new RolePermission
+            {
+                RoleId = systemAdministratorRole.Id,
+                PermissionId = roleManagementPermission.Id
+            });
+        }
+
         SeedMenu(db, permissions);
         db.Save();
 
         foreach (var user in db.Set<User>().Where(item => item.UserType != UserType.Unknown).ToList())
         {
-            var roleKey = user.UserType switch
-            {
-                UserType.SysAdmin => "sys-admin",
-                UserType.Admin => "admin",
-                UserType.ContentManager => "content-manager",
-                _ => null
-            };
-
-            if (roleKey is null || !roles.TryGetValue(roleKey, out var role))
+            var role = roles.Values.FirstOrDefault(item => item.LegacyUserType == (int)user.UserType);
+            if (role is null)
                 continue;
 
             var exists = db.Set<UserRole>().Any(item => item.UserId == user.Id && item.RoleId == role.Id);
@@ -162,6 +179,7 @@ public static class RtsMenuSeeder
             new MenuDefinition("public", "articles", "مقالات", "/articles", "▥", 80),
             new MenuDefinition("admin", "dashboard", "داشبورد", "/App/Index", "⌂", 10, "rts.dashboard.view"),
             new MenuDefinition("admin", "content", "محتوای وبسایت", "/App/Content", "▤", 20, "rts.content.manage"),
+            new MenuDefinition("admin", "access", "نقش‌ها و دسترسی‌ها", "/App/Access", "⚙", 25, "rts.roles.manage"),
             new MenuDefinition("admin", "users", "کاربران و دسترسی", "/App/Users/Index", "◉", 30, "rts.users.manage"),
             new MenuDefinition("admin", "security", "امنیت و لاگ‌ها", "/App/Security", "◈", 40, "rts.security.view")
         };

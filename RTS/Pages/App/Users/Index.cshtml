@@ -28,7 +28,7 @@
                     {
                         <tr>
                             <td><div class="user-cell"><span class="table-avatar">@(string.IsNullOrWhiteSpace(user.FullName) ? "؟" : user.FullName[..1])</span><span>@user.FullName<small>@user.Username · @user.Phone</small></span></div></td>
-                            <td><span class="badge accent">@user.UserType</span></td>
+                            <td><span class="badge accent">@(Html.GetEnumSelectList<UserType>().FirstOrDefault(item => item.Value == ((int)user.UserType).ToString())?.Text ?? user.UserType.ToString())</span></td>
                             <td><span class="badge @(user.Enabled ? "success" : "danger")">@(user.Enabled ? "فعال" : "غیرفعال")</span></td>
                             <td><a class="card-header-link" asp-route-editId="@user.Id">ویرایش</a></td>
                         </tr>

@@ -1,0 +1,89 @@
+@page
+@model RTS.Pages.App.AccessModel
+@{
+    ViewData["Title"] = "نقش‌ها و دسترسی‌ها";
+    ViewData["ActiveNav"] = "access";
+}
+
+<div class="page-heading">
+    <div>
+        <p class="admin-eyebrow">ACCESS / ROLES</p>
+        <h1>نقش‌ها و دسترسی‌ها</h1>
+        <p>منوها و مجوزهای هر نوع کاربر را تنظیم کنید. این تنظیم‌ها برای تمام کاربران دارای همان نقش اعمال می‌شود.</p>
+    </div>
+    <a class="admin-button secondary" asp-page="/App/Users/Index">مدیریت کاربران</a>
+</div>
+
+<section class="admin-card role-access-card">
+    <div class="card-body">
+        <form method="get" class="role-access-selector">
+            <label class="admin-field">
+                نوع کاربر یا نقش
+                <select asp-for="RoleId" asp-items="Model.RoleOptions" onchange="this.form.submit()"></select>
+            </label>
+            <p>انتخاب دسترسی‌ها برای نقش «@Model.SelectedRoleTitle» اعمال می‌شود.</p>
+        </form>
+    </div>
+</section>
+
+@if (Model.RoleOptions.Count == 0)
+{
+    <section class="admin-card"><div class="empty-state">نقشی برای تنظیم دسترسی پیدا نشد.</div></section>
+}
+else
+{
+    <form method="post" asp-page-handler="Save">
+        <input type="hidden" asp-for="RoleId" />
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+        <div class="access-grid">
+            <section class="admin-card access-card">
+                <div class="card-header">
+                    <div><h2>دسترسی منوهای پنل</h2><p>مجوز انتخاب‌شده، دسترسی منوی مرتبط و بررسی سروری آن را فعال می‌کند.</p></div>
+                    <span class="badge accent">@Model.MenuPermissions.Count مورد</span>
+                </div>
+                <div class="access-options">
+                    @foreach (var permission in Model.MenuPermissions)
+                    {
+                        <label class="admin-checkbox access-option" for="permission-@permission.Id">
+                            <input id="permission-@permission.Id" type="checkbox" name="SelectedPermissionIds" value="@permission.Id" checked="@permission.IsSelected" />
+                            <span class="access-option-copy">
+                                <strong>@permission.Title</strong>
+                                <small>@permission.Key</small>
+                                <small>منو: @string.Join("، ", permission.MenuTitles)</small>
+                            </span>
+                        </label>
+                    }
+                </div>
+            </section>
+
+            <section class="admin-card access-card">
+                <div class="card-header">
+                    <div><h2>سایر مجوزها</h2><p>مجوزهای عملیاتی که مستقیماً به منوی پنل وصل نیستند.</p></div>
+                    <span class="badge">@Model.OtherPermissions.Count مورد</span>
+                </div>
+                <div class="access-options">
+                    @foreach (var permission in Model.OtherPermissions)
+                    {
+                        <label class="admin-checkbox access-option" for="permission-@permission.Id">
+                            <input id="permission-@permission.Id" type="checkbox" name="SelectedPermissionIds" value="@permission.Id" checked="@permission.IsSelected" />
+                            <span class="access-option-copy">
+                                <strong>@permission.Title</strong>
+                                <small>@permission.Key</small>
+                            </span>
+                        </label>
+                    }
+                </div>
+            </section>
+        </div>
+
+        @if (Model.IsSystemAdministratorRole)
+        {
+            <div class="security-note access-security-note">مجوز مدیریت نقش‌ها برای مدیر کل همیشه فعال می‌ماند تا دسترسی به این صفحه از بین نرود.</div>
+        }
+
+        <div class="access-save-row">
+            <button class="admin-button" type="submit">ذخیره دسترسی‌ها</button>
+        </div>
+    </form>
+}
