@@ -1,4 +1,78 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
+(() => {
+  const root = document.documentElement;
+  const header = document.querySelector("[data-header]");
+  const menuButton = document.querySelector("[data-menu-toggle]");
+  const nav = document.querySelector("[data-mobile-nav]");
 
-// Write your JavaScript code.
+  const syncHeader = () => header?.classList.toggle("is-scrolled", window.scrollY > 8);
+  syncHeader();
+  window.addEventListener("scroll", syncHeader, { passive: true });
+
+  menuButton?.addEventListener("click", () => {
+    const isOpen = nav?.classList.toggle("is-open") ?? false;
+    menuButton.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  nav?.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => {
+    nav.classList.remove("is-open");
+    menuButton?.setAttribute("aria-expanded", "false");
+  }));
+
+  document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
+    const isLight = root.dataset.theme === "light";
+    root.dataset.theme = isLight ? "dark" : "light";
+    try { localStorage.setItem("rts-theme", root.dataset.theme); } catch { /* storage is optional */ }
+  });
+
+  try {
+    const savedTheme = localStorage.getItem("rts-theme");
+    if (savedTheme === "dark" || savedTheme === "light") root.dataset.theme = savedTheme;
+  } catch { /* storage is optional */ }
+
+  const closeDialog = (dialog) => {
+    if (dialog?.open) dialog.close();
+  };
+
+  document.querySelectorAll("[data-dialog-open]").forEach((trigger) => {
+    trigger.addEventListener("click", () => {
+      const dialog = document.getElementById(trigger.dataset.dialogOpen);
+      if (dialog?.showModal) dialog.showModal();
+    });
+  });
+
+  document.querySelectorAll("[data-dialog-close]").forEach((button) => {
+    button.addEventListener("click", () => closeDialog(button.closest("dialog")));
+  });
+
+  document.querySelectorAll("dialog").forEach((dialog) => {
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) closeDialog(dialog);
+    });
+  });
+
+  document.querySelectorAll("[data-demo-form]").forEach((form) => {
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const status = form.querySelector("[data-form-status]");
+      if (!status) return;
+      status.hidden = false;
+      status.textContent = "در نسخه‌ی اولیه، این فرم نمایشی است و پس از اتصال پنل مدیریت فعال می‌شود.";
+      form.querySelector("button[type=submit]")?.setAttribute("disabled", "disabled");
+    });
+  });
+
+  const revealObserver = "IntersectionObserver" in window
+    ? new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.12 })
+    : null;
+
+  document.querySelectorAll(".reveal-up").forEach((element) => {
+    if (revealObserver) revealObserver.observe(element);
+    else element.classList.add("is-visible");
+  });
+})();
