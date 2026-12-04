@@ -1,7 +1,25 @@
+using Microsoft.EntityFrameworkCore;
+using Persistence;
+using Services;
+using Services.Common;
+using Web.Common.Extensions;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddRazorPages();
+
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrWhiteSpace(connectionString))
+    throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
+
+builder.Services.AddCommonApplicationServices<RtsDbContext>(
+    builder.Configuration,
+    options => options.UseNpgsql(connectionString),
+    typeof(PersistenceDummy).Assembly,
+    typeof(ServicesDummy).Assembly,
+    typeof(Program).Assembly);
+
+builder.Services.AddScoped<ITimeService, RtsTimeService>();
 
 var app = builder.Build();
 
