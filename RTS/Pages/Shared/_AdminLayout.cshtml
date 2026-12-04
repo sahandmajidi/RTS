@@ -1,0 +1,81 @@
+@using Web.Common.Extensions
+@{
+    var actor = Context.GetActor();
+    var activeNav = ViewData["ActiveNav"] as string ?? "dashboard";
+}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0c141f" />
+    <title>@ViewData["Title"] - پنل مدیریت RTS</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/admin.css" asp-append-version="true" />
+</head>
+<body class="admin-body">
+    <div class="admin-shell" data-admin-shell>
+        <div class="sidebar-overlay" data-sidebar-overlay></div>
+        <aside class="admin-sidebar" data-admin-sidebar>
+            <div class="admin-brand-row">
+                <a class="admin-brand" asp-page="/App/Index">
+                    <span class="admin-brand-mark">R</span>
+                    <span><strong>RTS</strong><small>Rahimi Tircheh System</small></span>
+                </a>
+                <button class="sidebar-close" type="button" data-sidebar-close aria-label="بستن منو">×</button>
+            </div>
+
+            <div class="admin-profile">
+                <span class="profile-avatar">@(string.IsNullOrWhiteSpace(actor?.FullName) ? "ر" : actor.FullName[..1])</span>
+                <span><strong>@(actor?.FullName ?? "کاربر پنل")</strong><small>@(actor?.UserType.ToString() ?? "مدیر")</small></span>
+            </div>
+
+            <nav class="admin-nav" aria-label="ناوبری پنل مدیریت">
+                <span class="nav-caption">مدیریت سامانه</span>
+                <a class="@(activeNav == "dashboard" ? "is-active" : "")" asp-page="/App/Index"><span class="nav-icon">⌂</span>داشبورد</a>
+                <a class="@(activeNav == "users" ? "is-active" : "")" asp-page="/App/Users/Index"><span class="nav-icon">◉</span>کاربران و دسترسی</a>
+                <a class="@(activeNav == "content" ? "is-active" : "")" asp-page="/App/Content"><span class="nav-icon">▤</span>محتوای وبسایت</a>
+                <a class="@(activeNav == "security" ? "is-active" : "")" asp-page="/App/Security"><span class="nav-icon">◈</span>امنیت و لاگ‌ها</a>
+                <span class="nav-caption nav-caption-spaced">میانبرها</span>
+                <a asp-page="/Index"><span class="nav-icon">↗</span>مشاهده وبسایت</a>
+                <a asp-page="/Privacy"><span class="nav-icon">?</span>راهنما و حریم خصوصی</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a class="logout-link" asp-page="/Logout"><span class="nav-icon">↪</span>خروج از حساب</a>
+                <span>RTS Platform · v0.1</span>
+            </div>
+        </aside>
+
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <div class="topbar-start">
+                    <button class="admin-menu-button" type="button" data-admin-menu-toggle aria-label="باز کردن منوی پنل" aria-expanded="false"><span></span><span></span><span></span></button>
+                    <div><span class="topbar-kicker">پنل مدیریت</span><strong>@ViewData["Title"]</strong></div>
+                </div>
+                <div class="topbar-actions">
+                    <span class="topbar-status"><i></i> سامانه فعال</span>
+                    <button class="admin-theme-toggle" type="button" data-theme-toggle aria-label="تغییر حالت رنگ">◐</button>
+                    <a class="topbar-site-link" asp-page="/Index">وبسایت <span>↗</span></a>
+                </div>
+            </header>
+
+            <main class="admin-content">
+                @if (TempData["SuccessMessage"] is string successMessage && !string.IsNullOrWhiteSpace(successMessage))
+                {
+                    <div class="flash-message flash-success" role="status">✓ @successMessage</div>
+                }
+                @if (TempData["ErrorMessage"] is string errorMessage && !string.IsNullOrWhiteSpace(errorMessage))
+                {
+                    <div class="flash-message flash-error" role="alert">! @errorMessage</div>
+                }
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

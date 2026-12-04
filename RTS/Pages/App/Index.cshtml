@@ -1,0 +1,102 @@
+@page
+@model RTS.Pages.App.IndexModel
+@using Entities.Common.Users
+@{
+    ViewData["Title"] = "داشبورد اصلی";
+    ViewData["ActiveNav"] = "dashboard";
+}
+
+<div class="page-heading">
+    <div>
+        <p class="admin-eyebrow">RTS / CONTROL CENTER</p>
+        <h1>سلام، @Model.Actor?.FullName</h1>
+        <p>نمای کلی از وضعیت سامانه، کاربران و فعالیت‌های مدیریتی را اینجا دنبال کنید.</p>
+    </div>
+    <a class="admin-button" asp-page="/App/Content">مدیریت محتوای سایت <span>←</span></a>
+</div>
+
+@if (Model.Actor?.UserType == UserType.SysAdmin)
+{
+<section class="stats-grid" aria-label="خلاصه سامانه">
+    <article class="stat-card"><span class="stat-label">کل کاربران سامانه</span><strong class="stat-value">@Model.Users.Count</strong><span class="stat-meta">حساب ثبت‌شده</span></article>
+    <article class="stat-card"><span class="stat-label">کاربران فعال</span><strong class="stat-value">@Model.Users.Count(user => user.Enabled)</strong><span class="stat-meta">دسترسی فعال</span></article>
+    <article class="stat-card"><span class="stat-label">جلسه‌های فعال</span><strong class="stat-value">@Model.Security.TotalActiveSessions</strong><span class="stat-meta">در ۲ ساعت اخیر</span></article>
+    <article class="stat-card"><span class="stat-label">تلاش ناموفق امروز</span><strong class="stat-value">@Model.Security.TotalFailedAttempts24H</strong><span class="stat-meta">پایش امنیتی</span></article>
+</section>
+
+<div class="admin-grid">
+    <section class="admin-card">
+        <div class="card-header">
+            <div><h2>آخرین کاربران</h2><p>مدیریت کاربران و نقش‌های دسترسی</p></div>
+            @if (Model.Actor?.UserType == UserType.SysAdmin)
+            {
+                <a asp-page="/App/Users/Index">مشاهده همه ←</a>
+            }
+        </div>
+        @if (Model.Users.Count == 0)
+        {
+            <div class="empty-state">هنوز کاربری در سامانه ثبت نشده است.</div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead><tr><th>کاربر</th><th>نقش</th><th>وضعیت</th></tr></thead>
+                    <tbody>
+                    @foreach (var user in Model.Users.Take(6))
+                    {
+                        <tr>
+                            <td><div class="user-cell"><span class="table-avatar">@(string.IsNullOrWhiteSpace(user.FullName) ? "؟" : user.FullName[..1])</span><span>@user.FullName<small>@user.Username</small></span></div></td>
+                            <td><span class="badge accent">@user.UserType</span></td>
+                            <td><span class="badge @(user.Enabled ? "success" : "danger")">@(user.Enabled ? "فعال" : "غیرفعال")</span></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section class="admin-card">
+        <div class="card-header"><div><h2>فعالیت امنیتی</h2><p>آخرین رویدادهای ثبت‌شده</p></div><a asp-page="/App/Security">گزارش کامل ←</a></div>
+        <div class="card-body">
+            @if (Model.Security.RecentAuditLogs.Count == 0)
+            {
+                <div class="empty-state">رویداد امنیتی جدیدی ثبت نشده است.</div>
+            }
+            else
+            {
+                <div class="activity-list">
+                @foreach (var item in Model.Security.RecentAuditLogs.Take(5))
+                {
+                    <div class="activity-item"><i class="activity-dot"></i><div><strong>@item.EventType</strong><small>@(item.Username ?? "کاربر ناشناس") · @item.Timestamp.ToString("yyyy/MM/dd HH:mm")</small></div></div>
+                }
+                </div>
+            }
+        </div>
+    </section>
+</div>
+}
+else
+{
+    <section class="admin-card welcome-card">
+        <div class="card-body">
+            <p class="admin-eyebrow">RTS / WORKSPACE</p>
+            <h2>فضای کاری شما آماده است</h2>
+            <p>از منوی کناری برای مدیریت محتوای وبسایت و ادامه مسیر پلتفرم RTS استفاده کنید. دسترسی‌های این حساب بر اساس نقش تعیین شده‌اند.</p>
+            <a class="admin-button" asp-page="/App/Content">ورود به فضای محتوا</a>
+        </div>
+    </section>
+}
+
+<section class="admin-card" style="margin-top:18px">
+    <div class="card-header"><div><h2>میانبرهای مدیریت</h2><p>دسترسی سریع به بخش‌های اصلی پنل</p></div></div>
+    <div class="card-body content-modules">
+        @if (Model.Actor?.UserType == UserType.SysAdmin)
+        {
+            <a class="module-card" asp-page="/App/Users/Index"><span class="module-icon">◉</span><h2>کاربران و نقش‌ها</h2><p>ساخت، ویرایش و کنترل دسترسی کاربران سامانه.</p><span class="module-status ready">قابل استفاده ←</span></a>
+            <a class="module-card" asp-page="/App/Security"><span class="module-icon">◈</span><h2>امنیت و لاگ‌ها</h2><p>جلسه‌های فعال، تلاش‌های ناموفق و رویدادهای امنیتی.</p><span class="module-status ready">قابل استفاده ←</span></a>
+        }
+        <a class="module-card" asp-page="/App/Content"><span class="module-icon">▤</span><h2>محتوای وبسایت</h2><p>ساختار مدیریت محتوای صفحه اصلی و سرویس‌های RTS.</p><span class="module-status">در حال توسعه ←</span></a>
+    </div>
+</section>

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Persistence;
+using RTS.Infrastructure;
 using Services;
 using Services.Common;
 using Web.Common.Extensions;
@@ -22,6 +23,13 @@ builder.Services.AddCommonApplicationServices<RtsDbContext>(
 builder.Services.AddScoped<ITimeService, RtsTimeService>();
 
 var app = builder.Build();
+
+if (bool.TryParse(app.Configuration["AdminSeed:Enabled"], out var adminSeedEnabled) && adminSeedEnabled)
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<IDb>();
+    RtsAdminSeeder.Seed(db, app.Configuration);
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

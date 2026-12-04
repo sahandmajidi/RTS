@@ -1,0 +1,84 @@
+@page
+@model RTS.Pages.App.SecurityModel
+@{
+    ViewData["Title"] = "امنیت و لاگ‌ها";
+    ViewData["ActiveNav"] = "security";
+}
+
+<div class="page-heading">
+    <div>
+        <p class="admin-eyebrow">SECURITY / OBSERVABILITY</p>
+        <h1>امنیت و لاگ‌ها</h1>
+        <p>جلسه‌های فعال، تلاش‌های ناموفق ورود و رویدادهای امنیتی سامانه را زیر نظر بگیرید.</p>
+    </div>
+    <a class="admin-button secondary" asp-page="/App/Index">بازگشت به داشبورد</a>
+</div>
+
+<section class="stats-grid" aria-label="خلاصه امنیت">
+    <article class="stat-card"><span class="stat-label">جلسه‌های فعال</span><strong class="stat-value">@Model.Security.TotalActiveSessions</strong><span class="stat-meta">جلسه معتبر در سامانه</span></article>
+    <article class="stat-card"><span class="stat-label">ورود ناموفق امروز</span><strong class="stat-value">@Model.Security.TotalFailedAttempts24H</strong><span class="stat-meta">در بازه ۲۴ ساعت اخیر</span></article>
+    <article class="stat-card"><span class="stat-label">گزارش‌های امنیتی</span><strong class="stat-value">@Model.Security.RecentAuditLogs.Count</strong><span class="stat-meta">آخرین رویدادهای ثبت‌شده</span></article>
+</section>
+
+<div class="security-grid">
+    <section class="admin-card">
+        <div class="card-header"><div><h2>جلسه‌های فعال</h2><p>اتصال‌های فعلی کاربران به پنل</p></div></div>
+        @if (Model.Security.ActiveSessions.Count == 0)
+        {
+            <div class="empty-state">جلسه فعالی برای نمایش وجود ندارد.</div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead><tr><th>کاربر</th><th>مبدأ</th><th>شروع</th><th>آخرین فعالیت</th></tr></thead>
+                    <tbody>
+                    @foreach (var session in Model.Security.ActiveSessions)
+                    {
+                        <tr><td>@session.Username</td><td dir="ltr">@session.IpAddress</td><td>@session.Started.ToString("yyyy/MM/dd HH:mm")</td><td>@session.LastAccess.ToString("yyyy/MM/dd HH:mm")</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section class="admin-card">
+        <div class="card-header"><div><h2>تلاش‌های ناموفق</h2><p>ورودهای ناموفق اخیر برای بررسی</p></div></div>
+        @if (Model.Security.RecentFailedLogins.Count == 0)
+        {
+            <div class="empty-state">تلاش ناموفق اخیر ثبت نشده است.</div>
+        }
+        else
+        {
+            <div class="activity-list">
+            @foreach (var attempt in Model.Security.RecentFailedLogins)
+            {
+                <div class="activity-item"><i class="activity-dot danger"></i><div><strong>@attempt.Username</strong><small><span dir="ltr">@attempt.IpAddress</span> · @attempt.AttemptTime.ToString("yyyy/MM/dd HH:mm")</small><small>@attempt.FailureReason</small></div></div>
+            }
+            </div>
+        }
+    </section>
+</div>
+
+<section class="admin-card" style="margin-top:18px">
+    <div class="card-header"><div><h2>گزارش رویدادها</h2><p>ثبت تغییرات و رخدادهای مرتبط با حساب‌های کاربری</p></div></div>
+    @if (Model.Security.RecentAuditLogs.Count == 0)
+    {
+        <div class="empty-state">لاگ امنیتی جدیدی ثبت نشده است.</div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>رویداد</th><th>کاربر</th><th>مبدأ</th><th>زمان</th><th>جزئیات</th></tr></thead>
+                <tbody>
+                @foreach (var log in Model.Security.RecentAuditLogs)
+                {
+                    <tr><td><span class="badge accent">@log.EventType</span></td><td>@(log.Username ?? "کاربر ناشناس")</td><td dir="ltr">@log.IpAddress</td><td>@log.Timestamp.ToString("yyyy/MM/dd HH:mm")</td><td>@(string.IsNullOrWhiteSpace(log.Details) ? "—" : log.Details)</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

@@ -1,0 +1,78 @@
+@page
+@model RTS.Pages.App.Users.IndexModel
+@using Entities.Common.Users
+@{
+    ViewData["Title"] = "کاربران و دسترسی";
+    ViewData["ActiveNav"] = "users";
+}
+
+<div class="page-heading">
+    <div><p class="admin-eyebrow">ACCESS / USERS</p><h1>کاربران و دسترسی</h1><p>حساب‌های مدیریتی سامانه و نقش هر کاربر را کنترل کنید.</p></div>
+    <a class="admin-button secondary" asp-page="/App/Index">بازگشت به داشبورد</a>
+</div>
+
+<div class="user-management-grid">
+    <section class="admin-card">
+        <div class="card-header"><div><h2>فهرست کاربران</h2><p>@Model.Users.Count حساب در سامانه ثبت شده است.</p></div><span class="badge accent">فقط SysAdmin</span></div>
+        @if (Model.Users.Count == 0)
+        {
+            <div class="empty-state">کاربری برای نمایش وجود ندارد.</div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead><tr><th>کاربر</th><th>نقش</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+                    <tbody>
+                    @foreach (var user in Model.Users)
+                    {
+                        <tr>
+                            <td><div class="user-cell"><span class="table-avatar">@(string.IsNullOrWhiteSpace(user.FullName) ? "؟" : user.FullName[..1])</span><span>@user.FullName<small>@user.Username · @user.Phone</small></span></div></td>
+                            <td><span class="badge accent">@user.UserType</span></td>
+                            <td><span class="badge @(user.Enabled ? "success" : "danger")">@(user.Enabled ? "فعال" : "غیرفعال")</span></td>
+                            <td><a class="card-header-link" asp-route-editId="@user.Id">ویرایش</a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <div class="admin-card form-card">
+        @if (Model.EditId is not null)
+        {
+            <h2>ویرایش کاربر</h2>
+            <p>اطلاعات حساب و سطح دسترسی را به‌روزرسانی کنید.</p>
+            <form method="post" asp-page-handler="Edit" class="admin-form">
+                <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
+                <input asp-for="EditUser.Id" type="hidden" />
+                <label class="admin-field">نام کاربری<input asp-for="EditUser.UserName" /><span asp-validation-for="EditUser.UserName"></span></label>
+                <label class="admin-field">نام کامل<input asp-for="EditUser.FullName" /><span asp-validation-for="EditUser.FullName"></span></label>
+                <label class="admin-field">ایمیل<input asp-for="EditUser.Email" type="email" /></label>
+                <label class="admin-field">شماره همراه<input asp-for="EditUser.Phone" /></label>
+                <label class="admin-field">رمز جدید<input asp-for="EditUser.Password" type="password" placeholder="بدون تغییر خالی بگذارید" /></label>
+                <label class="admin-field">نقش<select asp-for="EditUser.UserType" asp-items="Html.GetEnumSelectList<UserType>()"></select></label>
+                <label class="admin-checkbox full"><input asp-for="EditUser.Enabled" /> دسترسی کاربر فعال باشد</label>
+                <button class="admin-button full" type="submit">ذخیره تغییرات</button>
+            </form>
+            <a class="auth-back" asp-page="/App/Users/Index">لغو و بازگشت</a>
+        }
+        else
+        {
+            <h2>افزودن کاربر</h2>
+            <p>یک حساب جدید برای تیم مدیریت یا محتوا بسازید.</p>
+            <form method="post" asp-page-handler="Add" class="admin-form">
+                <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
+                <label class="admin-field">نام کاربری<input asp-for="NewUser.UserName" autocomplete="off" /><span asp-validation-for="NewUser.UserName"></span></label>
+                <label class="admin-field">نام کامل<input asp-for="NewUser.FullName" /><span asp-validation-for="NewUser.FullName"></span></label>
+                <label class="admin-field">رمز عبور<input asp-for="NewUser.Password" type="password" autocomplete="new-password" /><span asp-validation-for="NewUser.Password"></span></label>
+                <label class="admin-field">نقش<select asp-for="NewUser.UserType" asp-items="Html.GetEnumSelectList<UserType>()"></select></label>
+                <label class="admin-field">ایمیل<input asp-for="NewUser.Email" type="email" /></label>
+                <label class="admin-field">شماره همراه<input asp-for="NewUser.Phone" /></label>
+                <label class="admin-checkbox full"><input asp-for="NewUser.Enabled" /> دسترسی کاربر فعال باشد</label>
+                <button class="admin-button full" type="submit">ایجاد کاربر</button>
+            </form>
+        }
+    </div>
+</div>

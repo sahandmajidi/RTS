@@ -36,3 +36,17 @@ dotnet ef database update --project Persistence\Persistence.csproj --startup-pro
 ```
 
 Migrationها عمداً به‌صورت خودکار هنگام startup اجرا نمی‌شوند تا در production کنترل استقرار schema دست تیم باقی بماند.
+
+## First administrator
+
+پس از اجرای migration، برای ساخت اولین مدیر سیستم می‌توانید seed اختیاری را فقط برای همان اجرای اولیه فعال کنید. اگر جدول `Users` خالی نباشد، seed کاربر دیگری ایجاد نمی‌کند:
+
+```powershell
+$env:AdminSeed__Enabled = "true"
+$env:AdminSeed__Username = "admin"
+$env:AdminSeed__FullName = "مدیر سیستم"
+$env:AdminSeed__Password = "A-strong-password-123"
+dotnet run --project RTS\RTS.csproj
+```
+
+بعد از ساخته‌شدن کاربر، `AdminSeed__Enabled` را خاموش یا حذف کنید. رمز عبور را در فایل تنظیمات یا Git قرار ندهید. سرویس‌های مدیریت کاربران در `Common` قوانین رمز عبور را اعمال می‌کنند: حداقل ۸ کاراکتر، یک حرف بزرگ و یک عدد.

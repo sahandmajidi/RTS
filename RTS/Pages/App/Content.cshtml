@@ -1,0 +1,29 @@
+@page
+@model RTS.Pages.App.ContentModel
+@{
+    ViewData["Title"] = "محتوای وبسایت";
+    ViewData["ActiveNav"] = "content";
+}
+
+<div class="page-heading">
+    <div>
+        <p class="admin-eyebrow">CONTENT / WORKSPACE</p>
+        <h1>محتوای وبسایت</h1>
+        <p>ساختار محتوایی پلتفرم RTS از اینجا مدیریت می‌شود؛ ماژول‌ها مرحله‌به‌مرحله به همین فضای کاری متصل خواهند شد.</p>
+    </div>
+    <a class="admin-button secondary" asp-page="/App/Index">بازگشت به داشبورد</a>
+</div>
+
+<section class="admin-card content-intro-card">
+    <div class="content-intro-mark">R</div>
+    <div><p class="admin-eyebrow">RAHIMI TIRCHEH SYSTEM</p><h2>یک فضای واحد برای تمام تجربه جمال رحیمی</h2><p>صفحه اصلی، سرویس‌های تخصصی، محاسبه آنلاین قیمت تیرچه، درخواست‌های مشتری و محتوای آموزشی در یک معماری منظم کنار هم قرار می‌گیرند.</p></div>
+</section>
+
+<section class="content-modules content-module-grid">
+    <article class="module-card"><span class="module-icon">⌂</span><h2>صفحه اصلی</h2><p>مدیریت پیام اصلی، معرفی خدمات، آمار و مسیرهای ورود مخاطب.</p><span class="module-status">در حال اتصال به داده‌ها</span></article>
+    <article class="module-card"><span class="module-icon">▤</span><h2>خدمات و پروژه‌ها</h2><p>تعریف خدمت، پروژه، نمونه‌کار و محتوای معرفی کسب‌وکار.</p><span class="module-status">در حال توسعه</span></article>
+    <article class="module-card"><span class="module-icon">⌁</span><h2>محاسبه آنلاین تیرچه</h2><p>مدیریت تنظیمات قیمت‌گذاری و درخواست‌های ثبت‌شده توسط مشتریان.</p><span class="module-status">در حال توسعه</span></article>
+    <article class="module-card"><span class="module-icon">◌</span><h2>منتورینگ و آموزش</h2><p>مدیریت دوره‌ها، جلسات، فایل‌ها و مسیر ارتباط با هنرجویان.</p><span class="module-status">در حال توسعه</span></article>
+    <article class="module-card"><span class="module-icon">◈</span><h2>درخواست‌ها و سرنخ‌ها</h2><p>یک نمای متمرکز برای پیگیری درخواست‌های ورودی وبسایت.</p><span class="module-status">در حال توسعه</span></article>
+    <article class="module-card"><span class="module-icon">✦</span><h2>رسانه و اطلاع‌رسانی</h2><p>انتشار مقاله، خبر، اعلان و محتوای شبکه‌های اجتماعی.</p><span class="module-status">در حال توسعه</span></article>
+</section>
