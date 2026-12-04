@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Persistence.Common;
 using Entities;
+using Entities.Pricing;
 
 namespace Persistence;
 
@@ -13,6 +14,11 @@ public sealed class RtsDbContext(DbContextOptions<RtsDbContext> options) : Commo
 {
     public DbSet<PublicContentPage> PublicContentPages { get; set; } = null!;
     public DbSet<ServicePackage> ServicePackages { get; set; } = null!;
+    public DbSet<TircheProduct> TircheProducts { get; set; } = null!;
+    public DbSet<ProductRecipeComponent> ProductRecipeComponents { get; set; } = null!;
+    public DbSet<PricingRate> PricingRates { get; set; } = null!;
+    public DbSet<PriceCalculation> PriceCalculations { get; set; } = null!;
+    public DbSet<PriceCalculationLine> PriceCalculationLines { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

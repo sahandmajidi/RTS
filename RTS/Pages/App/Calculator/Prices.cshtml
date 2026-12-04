@@ -1,0 +1,94 @@
+@page
+@model RTS.Pages.App.Calculator.PricesModel
+@using Entities.Pricing
+@{
+    ViewData["Title"] = "نرخ‌های محاسبه‌گر";
+    ViewData["ActiveNav"] = "pricing-rates";
+}
+
+<div class="page-heading">
+    <div><p class="admin-eyebrow">PRICING / RATE HISTORY</p><h1>نرخ‌های محاسبه‌گر</h1><p>هر تغییر به شکل نسخه جدید ثبت می‌شود. نرخ قبلی حذف نمی‌شود و snapshot محاسبه‌ها به همان نسخه وصل می‌ماند.</p></div>
+    <div>
+        <a class="admin-button secondary" asp-page="/App/Calculator/Products">محصولات و recipe</a>
+        <a class="admin-button secondary" href="/price">صفحه عمومی</a>
+    </div>
+</div>
+
+<section class="admin-card form-card">
+    <h2>ثبت یا تغییر نرخ</h2>
+    <p>کد مشخصات باید با کد ثبت‌شده در recipe محصول یکسان باشد. برای نرخ خرید، کد محصول را وارد کنید.</p>
+    <form method="post" asp-page-handler="Add" class="admin-form">
+        <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
+        <label class="admin-field">نوع نرخ<select asp-for="Rate.Kind" asp-items="Html.GetEnumSelectList<PricingComponentKind>()"></select></label>
+        <label class="admin-field">کد مشخصات<input asp-for="Rate.SpecificationCode" dir="ltr" placeholder="REBAR-12-A3" /><span asp-validation-for="Rate.SpecificationCode"></span></label>
+        <label class="admin-field">عنوان نرخ<input asp-for="Rate.Title" /><span asp-validation-for="Rate.Title"></span></label>
+        <label class="admin-field">واحد نرخ<input asp-for="Rate.Unit" placeholder="کیلوگرم، مترمکعب، متر" /><span asp-validation-for="Rate.Unit"></span></label>
+        <label class="admin-field">مبلغ<input asp-for="Rate.Amount" type="number" min="0.01" step="0.01" /><span asp-validation-for="Rate.Amount"></span></label>
+        <label class="admin-field">واحد پول<input asp-for="Rate.Currency" /><span asp-validation-for="Rate.Currency"></span></label>
+        <label class="admin-field">شهر (خالی = همه شهرها)<input asp-for="Rate.City" /></label>
+        <label class="admin-field">معتبر از<input asp-for="Rate.ValidFrom" type="date" /></label>
+        <label class="admin-field">معتبر تا<input asp-for="Rate.ValidUntil" type="date" /></label>
+        <label class="admin-field">منبع نرخ<input asp-for="Rate.Source" placeholder="تأمین‌کننده یا مرجع نرخ" /></label>
+        <label class="admin-field full">یادداشت<textarea asp-for="Rate.Notes" rows="2"></textarea></label>
+        <button class="admin-button full" type="submit">ثبت نسخه نرخ</button>
+    </form>
+</section>
+
+<section class="admin-card role-access-card">
+    <div class="card-header"><div><h2>تاریخچه نرخ‌ها</h2><p>@Model.RateHistory.Count نسخه اخیر</p></div></div>
+    @if (Model.RateHistory.Count == 0)
+    {
+        <div class="empty-state">نرخی ثبت نشده است؛ صفحه عمومی تا ثبت نرخ و recipe، عددی نمایش نمی‌دهد.</div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>نوع</th><th>مشخصات</th><th>نرخ</th><th>محدوده</th><th>اعتبار</th><th>نسخه</th><th>ثبت‌کننده</th></tr></thead>
+                <tbody>
+                @foreach (var rate in Model.RateHistory)
+                {
+                    <tr>
+                        <td>@Model.KindTitle(rate.Kind)</td>
+                        <td>@rate.Title<small dir="ltr">@rate.SpecificationCode</small></td>
+                        <td>@rate.Amount.ToString("N0") @rate.Currency / @rate.Unit</td>
+                        <td>@(string.IsNullOrWhiteSpace(rate.City) ? "همه شهرها" : rate.City)</td>
+                        <td><span class="badge @(Model.IsActiveToday(rate) ? "success" : "")">@(Model.IsActiveToday(rate) ? "فعال امروز" : "غیرفعال") · @rate.ValidFrom.ToString("yyyy/MM/dd") – @(rate.ValidUntil?.ToString("yyyy/MM/dd") ?? "بدون پایان")</span></td>
+                        <td>@rate.VersionNumber</td>
+                        <td>@rate.RecordedBy</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="admin-card role-access-card">
+    <div class="card-header"><div><h2>محاسبه‌های اخیر</h2><p>تاریخچه خروجی‌های snapshot شده</p></div></div>
+    @if (Model.RecentCalculations.Count == 0)
+    {
+        <div class="empty-state">هنوز محاسبه‌ای ثبت نشده است.</div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>کد پیگیری</th><th>محصول</th><th>حالت</th><th>تعداد و طول</th><th>مبلغ کل</th><th>تاریخ</th></tr></thead>
+                <tbody>
+                @foreach (var calculation in Model.RecentCalculations)
+                {
+                    <tr>
+                        <td dir="ltr">@calculation.TrackingCode</td>
+                        <td>@calculation.ProductTitleSnapshot</td>
+                        <td>@(calculation.Mode == PriceCalculationMode.Production ? "بهای تولید" : "خرید")</td>
+                        <td>@calculation.Quantity × @calculation.LengthMeters.ToString("N2") متر</td>
+                        <td>@calculation.TotalAmount.ToString("N0") @calculation.CurrencySnapshot</td>
+                        <td>@calculation.CalculatedAtUtc.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
