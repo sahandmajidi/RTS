@@ -92,6 +92,35 @@ body.public-body { min-height: 100vh; color: var(--public-text); background: var
 .public-field input:focus, .public-field select:focus, .public-field textarea:focus { border-color: var(--public-accent); box-shadow: 0 0 0 3px var(--public-soft); }
 .public-note { margin-top: 14px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--public-accent) 30%, transparent); border-radius: 10px; color: var(--public-muted); background: var(--public-soft); font-size: .68rem; line-height: 1.9; }
 .public-status { grid-column: 1 / -1; color: var(--public-success); font-size: .7rem; }
+.assessment-wizard { display: grid; gap: 14px; }
+.assessment-validation { color: var(--public-accent); font-size: .72rem; }
+.assessment-validation ul { margin: 0; padding-right: 20px; }
+.assessment-progress { display: flex; justify-content: space-between; gap: 10px; padding: 11px 13px; border: 1px solid var(--public-border); border-radius: 9px; color: var(--public-muted); background: var(--public-panel); font-size: .68rem; }
+.assessment-progress span:last-child { color: var(--public-accent); font-weight: 800; }
+.assessment-step { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.assessment-step[hidden] { display: none; }
+.assessment-step h3, .assessment-step > p, .assessment-step-actions, .assessment-consent, .assessment-step > span { grid-column: 1 / -1; }
+.assessment-step h3 { margin: 0; font-size: .92rem; }
+.assessment-step > p { margin: -5px 0 2px; color: var(--public-muted); font-size: .68rem; line-height: 1.8; }
+.assessment-question { grid-column: 1 / -1; min-width: 0; margin: 0; padding: 14px; border: 1px solid var(--public-border); border-radius: 11px; background: var(--public-panel); }
+.assessment-question legend { padding-inline: 5px; font-size: .76rem; font-weight: 800; }
+.assessment-question > p { margin: 0 0 10px; color: var(--public-muted); font-size: .67rem; line-height: 1.8; }
+.assessment-options { display: grid; gap: 7px; }
+.assessment-option { display: flex; align-items: flex-start; gap: 9px; padding: 9px 10px; border: 1px solid var(--public-border); border-radius: 8px; color: var(--public-muted); background: var(--public-field); cursor: pointer; font-size: .66rem; line-height: 1.7; }
+.assessment-option:has(input:checked) { border-color: var(--public-accent); color: var(--public-text); background: var(--public-soft); }
+.assessment-option input { flex: none; margin-top: 4px; accent-color: var(--public-accent); }
+.assessment-option strong { display: inline-grid; width: 21px; height: 21px; place-items: center; margin-left: 7px; border-radius: 6px; color: var(--public-accent); background: var(--public-soft); }
+.assessment-question-hint { display: block; margin-top: 8px; color: var(--public-muted); font-size: .6rem; }
+.assessment-step-actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 4px; }
+.assessment-consent { display: flex; align-items: flex-start; gap: 9px; color: var(--public-muted); font-size: .68rem; line-height: 1.8; }
+.assessment-consent input { flex: none; margin-top: 5px; accent-color: var(--public-accent); }
+.assessment-result > .public-button { margin-top: 14px; }
+.assessment-score-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+.assessment-score-card { padding: 13px; border: 1px solid var(--public-border); border-radius: 10px; background: var(--public-panel); }
+.assessment-score-card strong, .assessment-score-card > span { display: block; font-size: .68rem; }
+.assessment-score-card > span { margin-top: 4px; color: var(--public-muted); }
+.assessment-score-track { height: 5px; margin-top: 9px; overflow: hidden; border-radius: 4px; background: var(--public-field); }
+.assessment-score-track span { display: block; height: 100%; border-radius: inherit; background: var(--public-accent); }
 .public-gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .public-gallery-card { min-height: 205px; position: relative; display: flex; align-items: end; overflow: hidden; padding: 18px; border: 1px solid var(--public-border); border-radius: 15px; background: linear-gradient(145deg, var(--public-panel), var(--public-field)); }
 .public-gallery-card::before { content: ""; position: absolute; width: 180px; height: 180px; top: -65px; left: -45px; border: 1px solid color-mix(in srgb, var(--public-accent) 45%, transparent); transform: rotate(45deg); }
@@ -126,6 +155,8 @@ body.public-body { min-height: 100vh; color: var(--public-text); background: var
   .public-section-heading { display: block; }
   .public-form { grid-template-columns: 1fr; }
   .public-field.full { grid-column: auto; }
+  .assessment-step, .assessment-score-grid { grid-template-columns: 1fr; }
+  .assessment-progress { align-items: flex-start; flex-direction: column; }
   .public-footer-bottom { display: block; }
   .public-footer-bottom span { display: block; margin-top: 4px; }
 }

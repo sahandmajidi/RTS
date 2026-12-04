@@ -181,6 +181,8 @@ public static class RtsMenuSeeder
             new MenuDefinition("admin", "content", "محتوای وبسایت", "/App/Content", "▤", 20, "rts.content.manage"),
             new MenuDefinition("admin", "pricing-rates", "نرخ‌های قیمت", "/App/Calculator/Prices", "◈", 21, "rts.pricing.manage"),
             new MenuDefinition("admin", "pricing-products", "محصولات و recipe", "/App/Calculator/Products", "▤", 22, "rts.pricing.manage"),
+            new MenuDefinition("admin", "assessments", "ارزیابی‌های کارخانه", "/App/Assessments/Index", "◎", 23, "rts.assessments.manage"),
+            new MenuDefinition("admin", "assessment-questions", "پرسشنامه ارزیابی", "/App/Assessments/Questions", "▦", 24, "rts.assessments.manage"),
             new MenuDefinition("admin", "access", "نقش‌ها و دسترسی‌ها", "/App/Access", "⚙", 25, "rts.roles.manage"),
             new MenuDefinition("admin", "users", "کاربران و دسترسی", "/App/Users/Index", "◉", 30, "rts.users.manage"),
             new MenuDefinition("admin", "security", "امنیت و لاگ‌ها", "/App/Security", "◈", 40, "rts.security.view")

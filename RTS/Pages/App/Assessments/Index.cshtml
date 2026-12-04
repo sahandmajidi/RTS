@@ -1,0 +1,81 @@
+@page
+@model RTS.Pages.App.Assessments.IndexModel
+@using Entities.Assessment
+@{
+    ViewData["Title"] = "درخواست‌های ارزیابی کارخانه";
+    ViewData["ActiveNav"] = "assessments";
+}
+
+<div class="page-heading">
+    <div><p class="admin-eyebrow">ASSESSMENTS / SUBMISSIONS</p><h1>درخواست‌های ارزیابی کارخانه</h1><p>نتیجه، پاسخ‌ها و سرنخ‌های تماس ثبت‌شده از فرم عمومی در این صفحه نمایش داده می‌شوند.</p></div>
+    <a class="admin-button secondary" asp-page="/App/Assessments/Questions">مدیریت پرسشنامه</a>
+</div>
+
+<section class="admin-card role-access-card">
+    <div class="card-header"><div><h2>درخواست‌های ثبت‌شده</h2><p>@Model.Submissions.Count درخواست اخیر</p></div></div>
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+    @if (Model.Submissions.Count == 0)
+    {
+        <div class="empty-state">هنوز درخواستی از فرم ارزیابی ثبت نشده است.</div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>کارخانه و متقاضی</th><th>نتیجه</th><th>پیگیری</th><th>جزئیات</th></tr></thead>
+                <tbody>
+                @foreach (var entry in Model.Submissions)
+                {
+                    <tr>
+                        <td>
+                            <strong>@entry.Submission.FactoryName</strong>
+                            <small>@entry.Submission.City · @entry.Submission.BusinessType</small>
+                            <small>@entry.Submission.ContactName · <a dir="ltr" href="tel:@entry.Submission.Phone">@entry.Submission.Phone</a></small>
+                            <small>@entry.Submission.SubmittedAtUtc.ToLocalTime().ToString("yyyy/MM/dd HH:mm") · @entry.Submission.TrackingCode</small>
+                        </td>
+                        <td><strong>@entry.Submission.ResultTitle</strong><small>@entry.Submission.OverallScore.ToString("N2") از ۵ · @entry.Submission.OverallPercent.ToString("N0")٪</small></td>
+                        <td>
+                            @if (entry.Lead is not null)
+                            {
+                                <form method="post" asp-page-handler="UpdateStatus" class="admin-inline-form">
+                                    <input type="hidden" name="StatusUpdate.LeadId" value="@entry.Lead.Id" />
+                                    <select name="StatusUpdate.Status" aria-label="وضعیت پیگیری">
+                                        @foreach (var status in Enum.GetValues<LeadStatus>())
+                                        {
+                                            <option value="@((int)status)" selected="@(entry.Lead.Status == status)">@IndexModel.StatusTitle(status)</option>
+                                        }
+                                    </select>
+                                    <button class="admin-button secondary" type="submit">ذخیره</button>
+                                </form>
+                            }
+                            @if (entry.HasOpenFollowUp)
+                            {
+                                <small>اقدام بعدی: @(entry.NextActionDueUtc?.ToLocalTime().ToString("yyyy/MM/dd HH:mm") ?? "زمان‌بندی نشده")</small>
+                            }
+                            else
+                            {
+                                <small>اقدام باز ثبت نشده است.</small>
+                            }
+                        </td>
+                        <td>
+                            <details>
+                                <summary>پاسخ‌ها و امتیازها</summary>
+                                <div class="assessment-admin-details">
+                                    @foreach (var score in entry.Sections)
+                                    {
+                                        <p><strong>@score.Title:</strong> @score.ScoreAverage.ToString("N2") از ۵ (@score.Percent.ToString("N0")٪)</p>
+                                    }
+                                    @foreach (var answer in entry.Answers)
+                                    {
+                                        <p><small>@answer.SectionTitle · @answer.QuestionTitle</small><br />@answer.OptionTitle <span class="badge">@answer.Score از ۵</span></p>
+                                    }
+                                </div>
+                            </details>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

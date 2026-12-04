@@ -1,0 +1,115 @@
+@page
+@model RTS.Pages.App.Assessments.QuestionsModel
+@{
+    ViewData["Title"] = "مدیریت پرسشنامه ارزیابی";
+    ViewData["ActiveNav"] = "assessment-questions";
+}
+
+<div class="page-heading">
+    <div><p class="admin-eyebrow">ASSESSMENTS / QUESTIONNAIRE</p><h1>مدیریت پرسشنامه ارزیابی</h1><p>محورها، سؤال‌ها، گزینه‌ها و مرزهای نتیجه اینجا تنظیم می‌شوند.</p></div>
+    <a class="admin-button secondary" asp-page="/App/Assessments/Index">درخواست‌های ثبت‌شده</a>
+</div>
+
+<div class="admin-grid two-equal">
+    <section class="admin-card form-card">
+        <h2>قالب و مرزهای نتیجه</h2>
+        <form method="post" asp-page-handler="SaveTemplate" class="admin-form">
+            <input asp-for="Template.Id" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
+            <label class="admin-field full">عنوان فرم<input asp-for="Template.Title" /><span asp-validation-for="Template.Title"></span></label>
+            <label class="admin-field full">متن معرفی<textarea asp-for="Template.Introduction" rows="3"></textarea><span asp-validation-for="Template.Introduction"></span></label>
+            <label class="admin-field">کمتر از این درصد: نیازمند اقدام<input asp-for="Template.NeedsAttentionBelowPercent" type="number" min="0" max="100" step="0.1" /></label>
+            <label class="admin-field">از این درصد: آماده رشد<input asp-for="Template.ReadyToGrowAtPercent" type="number" min="0" max="100" step="0.1" /></label>
+            <label class="admin-checkbox full"><input asp-for="Template.IsPublished" /> فرم در سایت عمومی منتشر باشد</label>
+            <button class="admin-button full" type="submit">ذخیره تنظیمات فرم</button>
+        </form>
+    </section>
+
+    <section class="admin-card form-card" id="section-form">
+        <h2>@(Model.Section.Id == 0 ? "افزودن محور" : "ویرایش محور")</h2>
+        <form method="post" asp-page-handler="SaveSection" class="admin-form">
+            <input asp-for="Section.Id" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
+            <label class="admin-field">کد یکتا<input asp-for="Section.Code" dir="ltr" placeholder="management" /><span asp-validation-for="Section.Code"></span></label>
+            <label class="admin-field">عنوان محور<input asp-for="Section.Title" /><span asp-validation-for="Section.Title"></span></label>
+            <label class="admin-field">وزن در نتیجه<input asp-for="Section.Weight" type="number" min="0.01" step="0.1" /></label>
+            <label class="admin-field">ترتیب نمایش<input asp-for="Section.SortOrder" type="number" step="1" /></label>
+            <label class="admin-field full">توضیح<textarea asp-for="Section.Description" rows="2"></textarea></label>
+            <label class="admin-checkbox full"><input asp-for="Section.IsActive" /> این محور در فرم نمایش داده شود</label>
+            <button class="admin-button full" type="submit">ذخیره محور</button>
+        </form>
+    </section>
+</div>
+
+<section class="admin-card role-access-card">
+    <div class="card-header"><div><h2>محورهای پرسشنامه</h2><p>@Model.Sections.Count محور</p></div><a href="#section-form">افزودن محور</a></div>
+    @if (Model.Sections.Count == 0)
+    {
+        <div class="empty-state">محوری تعریف نشده است.</div>
+    }
+    else
+    {
+        <div class="table-wrap"><table class="admin-table">
+            <thead><tr><th>محور</th><th>کد</th><th>وزن</th><th>ترتیب</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+            <tbody>
+            @foreach (var sectionItem in Model.Sections)
+            {
+                <tr><td>@sectionItem.Title<small>@sectionItem.Description</small></td><td dir="ltr">@sectionItem.Code</td><td>@sectionItem.Weight</td><td>@sectionItem.SortOrder</td><td>@(sectionItem.IsActive ? "فعال" : "غیرفعال")</td><td><a asp-page="/App/Assessments/Questions" asp-route-editSectionId="@sectionItem.Id" asp-fragment="section-form">ویرایش</a></td></tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</section>
+
+<section class="admin-card form-card" id="question-form">
+    <h2>@(Model.Question.Id == 0 ? "افزودن سؤال" : "ویرایش سؤال")</h2>
+    @if (Model.Sections.Count == 0)
+    {
+        <div class="empty-state">ابتدا یک محور بسازید.</div>
+    }
+    else
+    {
+        <form method="post" asp-page-handler="SaveQuestion" class="admin-form">
+            <input asp-for="Question.Id" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
+            <label class="admin-field full">متن سؤال<input asp-for="Question.Title" /><span asp-validation-for="Question.Title"></span></label>
+            <label class="admin-field full">راهنمای سؤال<textarea asp-for="Question.Prompt" rows="2"></textarea></label>
+            <label class="admin-field">محور<select asp-for="Question.AssessmentSectionId" asp-items="@(new Microsoft.AspNetCore.Mvc.Rendering.SelectList(Model.Sections, "Id", "Title"))"></select></label>
+            <label class="admin-field">وزن سؤال<input asp-for="Question.Weight" type="number" min="0.01" step="0.1" /></label>
+            <label class="admin-field">ترتیب<input asp-for="Question.SortOrder" type="number" /></label>
+            <label class="admin-checkbox"><input asp-for="Question.IsRequired" /> پاسخ الزامی باشد</label>
+            <label class="admin-checkbox"><input asp-for="Question.IsActive" /> سؤال در فرم نمایش داده شود</label>
+            <div class="full"><h3>گزینه‌ها</h3><p>امتیاز باید بین ۱ و ۵ باشد؛ هر سؤال فعال دست‌کم دو گزینه فعال نیاز دارد.</p></div>
+            @for (var index = 0; index < Model.Options.Count; index++)
+            {
+                <div class="admin-form full assessment-option-editor">
+                    <input asp-for="Options[index].Id" type="hidden" />
+                    <label class="admin-field">متن گزینه @(index + 1)<input asp-for="Options[index].Title" /><span asp-validation-for="Options[index].Title"></span></label>
+                    <label class="admin-field">امتیاز<input asp-for="Options[index].Score" type="number" min="1" max="5" /><span asp-validation-for="Options[index].Score"></span></label>
+                    <label class="admin-checkbox"><input asp-for="Options[index].IsActive" /> فعال</label>
+                </div>
+            }
+            <button class="admin-button full" type="submit">ذخیره سؤال و گزینه‌ها</button>
+        </form>
+    }
+</section>
+
+<section class="admin-card role-access-card">
+    <div class="card-header"><div><h2>سؤال‌های تعریف‌شده</h2><p>@Model.Questions.Count سؤال</p></div><a href="#question-form">افزودن سؤال</a></div>
+    @if (Model.Questions.Count == 0)
+    {
+        <div class="empty-state">هنوز سؤالی تعریف نشده است.</div>
+    }
+    else
+    {
+        <div class="table-wrap"><table class="admin-table">
+            <thead><tr><th>سؤال</th><th>محور</th><th>وزن</th><th>گزینه فعال</th><th>وضعیت</th><th>ویرایش</th></tr></thead>
+            <tbody>
+            @foreach (var row in Model.Questions)
+            {
+                <tr><td>@row.Question.Title<small>@row.Question.Prompt</small></td><td>@row.Section.Title</td><td>@row.Question.Weight</td><td>@row.OptionCount</td><td>@(row.Question.IsActive ? "فعال" : "غیرفعال")</td><td><a asp-page="/App/Assessments/Questions" asp-route-editQuestionId="@row.Question.Id" asp-fragment="question-form">ویرایش</a></td></tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</section>

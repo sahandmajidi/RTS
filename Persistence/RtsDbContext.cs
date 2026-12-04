@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Persistence.Common;
 using Entities;
 using Entities.Pricing;
+using Entities.Assessment;
 
 namespace Persistence;
 
@@ -19,6 +20,15 @@ public sealed class RtsDbContext(DbContextOptions<RtsDbContext> options) : Commo
     public DbSet<PricingRate> PricingRates { get; set; } = null!;
     public DbSet<PriceCalculation> PriceCalculations { get; set; } = null!;
     public DbSet<PriceCalculationLine> PriceCalculationLines { get; set; } = null!;
+    public DbSet<AssessmentTemplate> AssessmentTemplates { get; set; } = null!;
+    public DbSet<AssessmentSection> AssessmentSections { get; set; } = null!;
+    public DbSet<AssessmentQuestion> AssessmentQuestions { get; set; } = null!;
+    public DbSet<AssessmentOption> AssessmentOptions { get; set; } = null!;
+    public DbSet<AssessmentSubmission> AssessmentSubmissions { get; set; } = null!;
+    public DbSet<AssessmentAnswer> AssessmentAnswers { get; set; } = null!;
+    public DbSet<AssessmentScore> AssessmentScores { get; set; } = null!;
+    public DbSet<Lead> Leads { get; set; } = null!;
+    public DbSet<LeadActivity> LeadActivities { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -37,6 +37,7 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<IDb>();
     RtsMenuSeeder.Seed(db);
     RtsContentSeeder.Seed(db);
+    RtsAssessmentSeeder.Seed(db);
 }
 
 // Configure the HTTP request pipeline.
