@@ -22,20 +22,14 @@
             </a>
 
             <nav class="main-nav" id="main-nav" data-mobile-nav aria-label="ناوبری اصلی">
-                @if (Model.PublicMenu.Count > 0)
+                @foreach (var item in Model.PublicMenu)
                 {
-                    @foreach (var item in Model.PublicMenu)
+                    var isActive = item.Key == "home";
+                    <a class="@(isActive ? "is-active" : "")" href="@item.Url">@item.Title</a>
+                    @foreach (var child in item.Children)
                     {
-                        <a class="@(item.Key == "home" ? "is-active" : "")" href="@item.Url">@item.Title</a>
+                        <a class="main-nav-child" href="@child.Url">@child.Title</a>
                     }
-                }
-                else
-                {
-                    <a class="is-active" href="/">خانه</a>
-                    <a href="/services">خدمات</a>
-                    <a href="/price">محاسبه قیمت</a>
-                    <a href="/about">درباره من</a>
-                    <a href="/seminars">سمینارها</a>
                 }
             </nav>
 
@@ -46,6 +40,7 @@
                         <path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4m12 12 1.4 1.4M2.5 12h2m17 0h2M4.6 19.4 6 18m12-12 1.4-1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
                     </svg>
                 </button>
+                <a class="header-login-link" href="/Login">ورود پنل</a>
                 <button class="button button-primary header-cta" type="button" data-dialog-open="consult-dialog">رزرو بیزنس چک</button>
                 <button class="icon-button menu-button" type="button" data-menu-toggle aria-expanded="false" aria-controls="main-nav" aria-label="باز کردن منو">
                     <span></span><span></span><span></span>
