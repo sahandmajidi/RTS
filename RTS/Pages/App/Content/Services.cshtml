@@ -1,0 +1,59 @@
+@page
+@model RTS.Pages.App.Content.ServicesModel
+@{
+    ViewData["Title"] = "مدیریت خدمات";
+    ViewData["ActiveNav"] = "content";
+}
+
+<div class="page-heading">
+    <div><p class="admin-eyebrow">CONTENT / SERVICES</p><h1>مدیریت خدمات منتورینگ</h1><p>معرفی عمومی خدمات و بسته‌های همکاری را از اینجا مدیریت کنید.</p></div>
+    <a class="admin-button secondary" asp-page="/App/Content">بازگشت به محتوا</a>
+</div>
+
+<section class="admin-card form-card">
+    <h2>معرفی صفحه خدمات</h2>
+    <p>این اطلاعات در ابتدای صفحه عمومی خدمات نمایش داده می‌شود.</p>
+    <form method="post" asp-page-handler="Save" class="admin-form">
+        <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
+        <label class="admin-field full">عنوان صفحه<input asp-for="PageContent.Title" /><span asp-validation-for="PageContent.Title"></span></label>
+        <label class="admin-field full">تیتر اصلی<input asp-for="PageContent.Heading" /><span asp-validation-for="PageContent.Heading"></span></label>
+        <label class="admin-field full">خلاصه صفحه<textarea asp-for="PageContent.Summary" rows="3"></textarea><span asp-validation-for="PageContent.Summary"></span></label>
+        <label class="admin-field full">متن معرفی<textarea asp-for="PageContent.Body" rows="5" placeholder="هر پاراگراف را در یک خط جداگانه وارد کنید."></textarea></label>
+        <label class="admin-field">عنوان SEO<input asp-for="PageContent.SeoTitle" /><span asp-validation-for="PageContent.SeoTitle"></span></label>
+        <label class="admin-field">نشانی canonical<input asp-for="PageContent.SeoCanonicalUrl" type="url" /><span asp-validation-for="PageContent.SeoCanonicalUrl"></span></label>
+        <label class="admin-field full">توضیحات SEO<textarea asp-for="PageContent.SeoDescription" rows="3"></textarea><span asp-validation-for="PageContent.SeoDescription"></span></label>
+        <label class="admin-checkbox full"><input asp-for="PageContent.IsPublished" /> صفحه خدمات در وبسایت منتشر شود</label>
+        <button class="admin-button full" type="submit">ذخیره معرفی خدمات</button>
+    </form>
+</section>
+
+<section class="admin-card role-access-card">
+    <div class="card-header">
+        <div><h2>بسته‌های خدمات</h2><p>@Model.Packages.Count بسته تعریف شده است.</p></div>
+        <a asp-page="/App/Content/Packages/Edit">افزودن بسته</a>
+    </div>
+    @if (Model.Packages.Count == 0)
+    {
+        <div class="empty-state">هنوز بسته‌ای ثبت نشده است.</div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>عنوان</th><th>نشانی</th><th>وضعیت</th><th>ترتیب</th><th>ویرایش</th></tr></thead>
+                <tbody>
+                @foreach (var package in Model.Packages)
+                {
+                    <tr>
+                        <td>@package.Title</td>
+                        <td dir="ltr">@package.Slug</td>
+                        <td><span class="badge @(package.IsPublished ? "success" : "danger")">@(package.IsPublished ? "منتشرشده" : "پیش‌نویس")</span></td>
+                        <td>@package.SortOrder</td>
+                        <td><a class="card-header-link" asp-page="/App/Content/Packages/Edit" asp-route-id="@package.Id">ویرایش</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Persistence.Common;
+using Entities;
 
 namespace Persistence;
 
@@ -8,4 +9,14 @@ namespace Persistence;
 /// Common security and user tables are inherited from <see cref="CommonDbContext"/>.
 /// Domain-specific DbSets can be added here as the platform modules are introduced.
 /// </summary>
-public sealed class RtsDbContext(DbContextOptions<RtsDbContext> options) : CommonDbContext(options);
+public sealed class RtsDbContext(DbContextOptions<RtsDbContext> options) : CommonDbContext(options)
+{
+    public DbSet<PublicContentPage> PublicContentPages { get; set; } = null!;
+    public DbSet<ServicePackage> ServicePackages { get; set; } = null!;
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(RtsDbContext).Assembly);
+    }
+}

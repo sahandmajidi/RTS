@@ -1,30 +1,42 @@
 @page "/services"
-@model RTS.Pages.Public.PublicPageModel
-@{
-    ViewData["Title"] = "خدمات منتوری";
-}
+@model RTS.Pages.Public.ServicesModel
 
 <section class="public-page-heading">
     <div class="public-container">
         <p class="public-kicker">SERVICES / RTS METHOD</p>
-        <h1>برای هر مرحله از رشد، یک مسیر روشن.</h1>
-        <p>همراهی تخصصی برای کارخانه‌دارانی که به دنبال استانداردسازی، سیستم‌سازی و سودآوری قابل اندازه‌گیری هستند.</p>
+        <h1>@Model.PageContent.Heading</h1>
+        <p>@Model.PageContent.Summary</p>
     </div>
 </section>
 
 <div class="public-container public-page-body">
-    <section class="public-card-grid">
-        <article class="public-card"><span class="public-card-icon">◈</span><h2>تیرچه استار</h2><p>مسیر منتوری کسب‌وکار برای مدیرانی که می‌خواهند کارخانه را از تصمیم‌های روزمره به یک سیستم قابل پایش تبدیل کنند.</p><a class="public-button secondary" href="/assessment">شروع ارزیابی</a></article>
-        <article class="public-card"><span class="public-card-icon">▤</span><h2>استانداردسازی ۹۰ روزه</h2><p>عارضه‌یابی، آماده‌سازی و همراهی برای استقرار الزامات استانداردسازی محصول و نظم فرآیند تولید.</p><a class="public-button secondary" href="/assessment">بررسی وضعیت کارخانه</a></article>
-        <article class="public-card"><span class="public-card-icon">✦</span><h2>تیرچه پلاس</h2><p>ترکیبی از مسیر استانداردسازی و منتوری کسب‌وکار برای کارخانه‌هایی که می‌خواهند هم‌زمان محصول و سازمان را توسعه دهند.</p><a class="public-button secondary" href="/about">آشنایی با مسیر</a></article>
-    </section>
+    @if (!string.IsNullOrWhiteSpace(Model.PageContent.Body))
+    {
+        <section class="public-card public-section">
+            @foreach (var paragraph in Model.BodyParagraphs)
+            {
+                <p>@paragraph</p>
+            }
+        </section>
+    }
 
-    <section class="public-section">
-        <div class="public-section-heading"><div><p class="public-kicker">RTS METHOD</p><h2>سه ضلع یک کارخانه موفق</h2></div><p>مسیر همکاری بعد از شناخت وضعیت فعلی، هدف و ظرفیت کارخانه انتخاب می‌شود.</p></div>
-        <div class="public-card-grid">
-            <article class="public-card"><h3>۰۱ / استانداردسازی</h3><p>از مواد اولیه و فرآیند تولید تا کنترل کیفیت محصول نهایی.</p></article>
-            <article class="public-card"><h3>۰۲ / سیستم‌سازی</h3><p>تعریف مسئولیت‌ها، ثبت داده و پایش شاخص‌ها برای کاهش وابستگی به افراد.</p></article>
-            <article class="public-card"><h3>۰۳ / سودآوری</h3><p>شناخت بهای تمام‌شده، قیمت‌گذاری، فروش و رشد پایدار.</p></article>
-        </div>
+    <section class="public-card-grid">
+        @foreach (var package in Model.Packages)
+        {
+            <article class="public-card">
+                <span class="public-card-icon">@package.Icon</span>
+                @if (!string.IsNullOrWhiteSpace(package.Eyebrow))
+                {
+                    <p class="public-kicker">@package.Eyebrow</p>
+                }
+                <h2>@package.Title</h2>
+                <p>@package.Summary</p>
+                @if (!string.IsNullOrWhiteSpace(package.Duration))
+                {
+                    <p><strong>مدت همراهی:</strong> @package.Duration</p>
+                }
+                <a class="public-button secondary" href="/services/@package.Slug">جزئیات خدمت</a>
+            </article>
+        }
     </section>
 </div>

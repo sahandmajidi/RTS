@@ -28,6 +28,17 @@
     }
 
     var currentPath = Context.Request.Path.Value?.TrimEnd('/');
+    var pageTitle = ViewData["SeoTitle"] as string;
+    if (string.IsNullOrWhiteSpace(pageTitle))
+    {
+        pageTitle = $"{ViewData["Title"]} - جمال رحیمی";
+    }
+    var pageDescription = ViewData["MetaDescription"] as string;
+    if (string.IsNullOrWhiteSpace(pageDescription))
+    {
+        pageDescription = "جمال رحیمی؛ منتور تخصصی صنعت تیرچه برای استانداردسازی، سیستم‌سازی و سودآوری کارخانه‌ها.";
+    }
+    var canonicalUrl = ViewData["CanonicalUrl"] as string;
 }
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
@@ -35,8 +46,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0c141f" />
-    <meta name="description" content="جمال رحیمی؛ منتور تخصصی صنعت تیرچه برای استانداردسازی، سیستم‌سازی و سودآوری کارخانه‌ها." />
-    <title>@ViewData["Title"] - جمال رحیمی</title>
+    <meta name="description" content="@pageDescription" />
+    @if (!string.IsNullOrWhiteSpace(canonicalUrl))
+    {
+        <link rel="canonical" href="@canonicalUrl" />
+    }
+    <meta property="og:title" content="@pageTitle" />
+    <meta property="og:description" content="@pageDescription" />
+    <meta property="og:type" content="website" />
+    <title>@pageTitle</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/pages/public.css" asp-append-version="true" />
 </head>

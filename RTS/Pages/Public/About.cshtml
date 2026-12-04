@@ -1,14 +1,11 @@
 @page "/about"
-@model RTS.Pages.Public.PublicPageModel
-@{
-    ViewData["Title"] = "درباره من و تجربه‌ها";
-}
+@model RTS.Pages.Public.AboutModel
 
 <section class="public-page-heading">
     <div class="public-container">
         <p class="public-kicker">ABOUT / EXPERIENCE</p>
-        <h1>از دل کارخانه، برای ساختن سیستم.</h1>
-        <p>تجربه جمال رحیمی از کف تولید و مدیریت کارخانه آمده است؛ تجربه‌ای برای مدیرانی که می‌خواهند کیفیت، نظم و سودآوری را هم‌زمان بسازند.</p>
+        <h1>@Model.PageContent.Heading</h1>
+        <p>@Model.PageContent.Summary</p>
     </div>
 </section>
 
@@ -17,23 +14,24 @@
         <section class="public-card">
             <p class="public-kicker">A PRACTICAL PATH</p>
             <h2>تجربه‌ای که به تصمیم تبدیل می‌شود</h2>
-            <p>هدف این مسیر، آموزش تئوری جدا از واقعیت کارخانه نیست. مسئله واقعی، داده واقعی و تصمیم قابل اجرا کنار هم قرار می‌گیرند تا کارخانه از فردمحوری به فرآیندمحوری حرکت کند.</p>
-            <p>در RTS سه ضلع استانداردسازی، سیستم‌سازی و سودآوری به‌عنوان یک مسیر پیوسته دیده می‌شوند؛ از کیفیت محصول تا رشد پایدار کسب‌وکار.</p>
-            <div class="public-stat-grid">
-                <div class="public-stat"><strong>۲۶</strong><span>سال تجربه در صنعت</span></div>
-                <div class="public-stat"><strong>۳</strong><span>محور تحول کارخانه</span></div>
-                <div class="public-stat"><strong>۱۵۰</strong><span>روز مسیر منتوری</span></div>
-            </div>
+            @foreach (var paragraph in Model.BodyParagraphs)
+            {
+                <p>@paragraph</p>
+            }
+            <a class="public-button secondary" href="/services">آشنایی با خدمات منتورینگ</a>
         </section>
         <aside class="public-form-card">
-            <p class="public-kicker">WHAT MATTERS</p>
-            <h2>تجربه‌هایی که در این مسیر به کار می‌آیند</h2>
-            <ul class="public-list">
-                <li>استانداردسازی محصول و کنترل کیفیت تولید</li>
-                <li>سازمان‌دهی، سیستم‌سازی و پایش عملکرد</li>
-                <li>محاسبه بهای تمام‌شده و تصمیم‌گیری سودآور</li>
-                <li>شناخت چالش‌های واقعی کارخانه‌داران و تیم تولید</li>
-            </ul>
+            <p class="public-kicker">AREAS OF EXPERIENCE</p>
+            <h2>حوزه‌های همراهی</h2>
+            @if (Model.Highlights.Count > 0)
+            {
+                <ul class="public-list">
+                    @foreach (var highlight in Model.Highlights)
+                    {
+                        <li>@highlight</li>
+                    }
+                </ul>
+            }
         </aside>
     </div>
 </div>

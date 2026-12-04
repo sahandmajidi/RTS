@@ -1,0 +1,27 @@
+@page
+@model RTS.Pages.App.Content.AboutModel
+@{
+    ViewData["Title"] = "ویرایش صفحه درباره";
+    ViewData["ActiveNav"] = "content";
+}
+
+<div class="page-heading">
+    <div><p class="admin-eyebrow">CONTENT / ABOUT</p><h1>ویرایش صفحه درباره</h1><p>متن معرفی و تنظیمات نمایش عمومی صفحه درباره جمال رحیمی را ویرایش کنید.</p></div>
+    <a class="admin-button secondary" asp-page="/App/Content">بازگشت به محتوا</a>
+</div>
+
+<section class="admin-card form-card">
+    <form method="post" asp-page-handler="Save" class="admin-form">
+        <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
+        <label class="admin-field full">عنوان صفحه<input asp-for="PageContent.Title" /><span asp-validation-for="PageContent.Title"></span></label>
+        <label class="admin-field full">تیتر اصلی<input asp-for="PageContent.Heading" /><span asp-validation-for="PageContent.Heading"></span></label>
+        <label class="admin-field full">خلاصه صفحه<textarea asp-for="PageContent.Summary" rows="3"></textarea><span asp-validation-for="PageContent.Summary"></span></label>
+        <label class="admin-field full">متن معرفی<textarea asp-for="PageContent.Body" rows="9" placeholder="هر پاراگراف را در یک خط جداگانه وارد کنید."></textarea></label>
+        <label class="admin-field full">حوزه‌های تجربه<textarea asp-for="PageContent.Highlights" rows="6" placeholder="هر مورد را در یک خط جداگانه وارد کنید."></textarea></label>
+        <label class="admin-field">عنوان SEO<input asp-for="PageContent.SeoTitle" /><span asp-validation-for="PageContent.SeoTitle"></span></label>
+        <label class="admin-field">نشانی canonical<input asp-for="PageContent.SeoCanonicalUrl" type="url" /><span asp-validation-for="PageContent.SeoCanonicalUrl"></span></label>
+        <label class="admin-field full">توضیحات SEO<textarea asp-for="PageContent.SeoDescription" rows="3"></textarea><span asp-validation-for="PageContent.SeoDescription"></span></label>
+        <label class="admin-checkbox full"><input asp-for="PageContent.IsPublished" /> صفحه در وبسایت منتشر شود</label>
+        <button class="admin-button full" type="submit">ذخیره صفحه</button>
+    </form>
+</section>

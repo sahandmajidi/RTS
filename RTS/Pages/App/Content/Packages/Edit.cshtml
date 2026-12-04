@@ -1,0 +1,41 @@
+@page "/App/Content/Packages/Edit/{id:int?}"
+@model RTS.Pages.App.Content.Packages.EditModel
+@{
+    ViewData["Title"] = Model.Package.Id == 0 ? "افزودن بسته خدمات" : "ویرایش بسته خدمات";
+    ViewData["ActiveNav"] = "content";
+}
+
+<div class="page-heading">
+    <div><p class="admin-eyebrow">CONTENT / SERVICE PACKAGE</p><h1>@ViewData["Title"]</h1><p>اطلاعات بسته در فهرست خدمات و صفحه جزئیات آن نمایش داده می‌شود.</p></div>
+    <a class="admin-button secondary" asp-page="/App/Content/Services">بازگشت به خدمات</a>
+</div>
+
+<section class="admin-card form-card">
+    <form method="post" asp-page-handler="Save" class="admin-form">
+        <input asp-for="Package.Id" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
+        <label class="admin-field">عنوان خدمت<input asp-for="Package.Title" /><span asp-validation-for="Package.Title"></span></label>
+        <label class="admin-field">نشانی یکتا (لاتین)<input asp-for="Package.Slug" placeholder="tirche-star" dir="ltr" /><span asp-validation-for="Package.Slug"></span></label>
+        <label class="admin-field">عنوان کوچک<input asp-for="Package.Eyebrow" /></label>
+        <label class="admin-field">آیکون<input asp-for="Package.Icon" /></label>
+        <label class="admin-field full">خلاصه<input asp-for="Package.Summary" /><span asp-validation-for="Package.Summary"></span></label>
+        <label class="admin-field full">توضیحات کامل<textarea asp-for="Package.Description" rows="7" placeholder="هر پاراگراف را در یک خط جداگانه وارد کنید."></textarea><span asp-validation-for="Package.Description"></span></label>
+        <label class="admin-field full">موضوعات خدمت<textarea asp-for="Package.Highlights" rows="5" placeholder="هر مورد را در یک خط جداگانه وارد کنید."></textarea></label>
+        <label class="admin-field">مدت همراهی<input asp-for="Package.Duration" /></label>
+        <label class="admin-field">متن دکمه درخواست<input asp-for="Package.CallToAction" /></label>
+        <label class="admin-field">ترتیب نمایش<input asp-for="Package.SortOrder" type="number" /></label>
+        <label class="admin-field">عنوان SEO<input asp-for="Package.SeoTitle" /><span asp-validation-for="Package.SeoTitle"></span></label>
+        <label class="admin-field full">توضیحات SEO<textarea asp-for="Package.SeoDescription" rows="3"></textarea><span asp-validation-for="Package.SeoDescription"></span></label>
+        <label class="admin-field full">نشانی canonical<input asp-for="Package.SeoCanonicalUrl" type="url" /><span asp-validation-for="Package.SeoCanonicalUrl"></span></label>
+        <label class="admin-checkbox full"><input asp-for="Package.IsPublished" /> بسته در سایت منتشر شود</label>
+        <button class="admin-button full" type="submit">ذخیره بسته</button>
+    </form>
+
+    @if (Model.Package.Id > 0)
+    {
+        <form method="post" asp-page-handler="Delete" class="access-save-row" onsubmit="return confirm('این بسته حذف شود؟');">
+            <input asp-for="Package.Id" type="hidden" />
+            <button class="admin-button danger" type="submit">حذف بسته</button>
+        </form>
+    }
+</section>
