@@ -32,6 +32,11 @@ if (bool.TryParse(app.Configuration["AdminSeed:Enabled"], out var adminSeedEnabl
     RtsAdminSeeder.Seed(db, app.Configuration);
 }
 
+using (var scope = app.Services.CreateScope())
+{
+    RtsMenuSeeder.Seed(scope.ServiceProvider.GetRequiredService<IDb>());
+}
+
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {

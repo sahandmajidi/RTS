@@ -1,0 +1,88 @@
+@using Services.Common.Menu
+@using Web.Common.Extensions
+@inject IMenuService MenuService
+@{
+    var actor = Context.GetActor();
+    IReadOnlyList<MenuItemViewModel> publicMenu = [];
+    try
+    {
+        publicMenu = MenuService.GetMenu("rts", "public", actor);
+    }
+    catch
+    {
+        // The public shell remains available while a fresh database is being provisioned.
+    }
+
+    if (publicMenu.Count == 0)
+    {
+        publicMenu = new List<MenuItemViewModel>
+        {
+            new() { Key = "home", Title = "خانه", Url = "/", SortOrder = 10 },
+            new() { Key = "about", Title = "درباره من", Url = "/about", SortOrder = 20 },
+            new() { Key = "services", Title = "خدمات منتوری", Url = "/services", SortOrder = 30 },
+            new() { Key = "price", Title = "محاسبه قیمت تیرچه", Url = "/price", SortOrder = 40 },
+            new() { Key = "assessment", Title = "ارزیابی کارخانه", Url = "/assessment", SortOrder = 50 },
+            new() { Key = "seminars", Title = "سمینارها", Url = "/seminars", SortOrder = 60 },
+            new() { Key = "gallery", Title = "گالری", Url = "/gallery", SortOrder = 70 }
+        };
+    }
+
+    var currentPath = Context.Request.Path.Value?.TrimEnd('/');
+}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0c141f" />
+    <meta name="description" content="جمال رحیمی؛ منتور تخصصی صنعت تیرچه برای استانداردسازی، سیستم‌سازی و سودآوری کارخانه‌ها." />
+    <title>@ViewData["Title"] - جمال رحیمی</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/public.css" asp-append-version="true" />
+</head>
+<body class="public-body">
+    <header class="public-header" data-header>
+        <div class="public-container public-header-inner">
+            <a class="public-brand" href="/" aria-label="صفحه اصلی جمال رحیمی">
+                <span class="public-brand-mark">R</span>
+                <span><strong>جمال رحیمی</strong><small>منتور تخصصی صنعت تیرچه</small></span>
+            </a>
+
+            <button class="public-menu-button" type="button" data-menu-toggle aria-expanded="false" aria-controls="public-nav" aria-label="باز کردن منو"><span></span><span></span><span></span></button>
+
+            <nav class="public-nav" id="public-nav" data-mobile-nav aria-label="ناوبری اصلی">
+                @foreach (var item in publicMenu)
+                {
+                    var isActive = item.Url.TrimEnd('/') == (currentPath ?? string.Empty) || (item.Key == "home" && string.IsNullOrEmpty(currentPath));
+                    <a class="@(isActive ? "is-active" : "")" href="@item.Url">@item.Title</a>
+                    @foreach (var child in item.Children)
+                    {
+                        <a class="public-nav-child" href="@child.Url">@child.Title</a>
+                    }
+                }
+            </nav>
+
+            <div class="public-header-actions">
+                <button class="public-theme-button" type="button" data-theme-toggle aria-label="تغییر حالت رنگ">◐</button>
+                <a class="public-login-link" href="/Login">ورود پنل</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="public-main">
+        @RenderBody()
+    </main>
+
+    <footer class="public-footer">
+        <div class="public-container public-footer-grid">
+            <div><strong>Rahimi Tircheh System</strong><p>مسیرهای دقیق برای ساختن کارخانه‌ای که به سیستم متکی است.</p></div>
+            <div><strong>مسیرهای سریع</strong><a href="/price">محاسبه قیمت تیرچه</a><a href="/assessment">ارزیابی کارخانه</a><a href="/seminars">سمینارها</a></div>
+            <div><strong>ارتباط</strong><a href="/about">درباره من</a><a href="/gallery">گالری</a><a href="/Login">ورود پنل مدیریت</a></div>
+        </div>
+        <div class="public-container public-footer-bottom"><span>© جمال رحیمی — تمامی حقوق محفوظ است.</span><span>RTS Platform</span></div>
+    </footer>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

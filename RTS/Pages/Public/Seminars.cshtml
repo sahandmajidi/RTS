@@ -1,0 +1,28 @@
+@page "/seminars"
+@model RTS.Pages.Public.PublicPageModel
+@{
+    ViewData["Title"] = "سمینارها و رویدادها";
+}
+
+<section class="public-page-heading">
+    <div class="public-container">
+        <p class="public-kicker">EVENTS / COMMUNITY</p>
+        <h1>از سمینار تا اجرای واقعی.</h1>
+        <p>رویدادهای تخصصی تیرچه‌سازان و آموزش‌های کاربردی برای مدیران کارخانه؛ با تمرکز بر استانداردسازی، سیستم‌سازی و سودآوری.</p>
+    </div>
+</section>
+
+<div class="public-container public-page-body">
+    <section class="public-card-grid">
+        <article class="public-card"><span class="public-card-icon">✦</span><p class="public-kicker">به‌زودی</p><h2>سمینار تخصصی تیرچه‌سازان ایران</h2><p>استانداردسازی، سیستم‌سازی و سودآوری؛ تهران، با تجربه و گفت‌وگوی تخصصی.</p><a class="public-button" href="/seminars/iran-tirche-sazan">جزئیات و ثبت‌نام</a></article>
+        <article class="public-card"><span class="public-card-icon">◈</span><p class="public-kicker">منطقه‌ای</p><h2>سمینار تیرچه‌سازان آذربایجان غربی</h2><p>آموزش تخصصی و بررسی چالش‌های واقعی صنعت در ارومیه.</p><a class="public-button secondary" href="#registration">اطلاع از رویداد</a></article>
+        <article class="public-card"><span class="public-card-icon">◎</span><p class="public-kicker">آرشیو رویداد</p><h2>گفت‌وگوهای کارخانه‌دارها</h2><p>گزارش‌ها و محتوای رویدادهای گذشته در فاز رسانه به این بخش اضافه می‌شوند.</p><a class="public-button secondary" href="/gallery">مشاهده گالری</a></article>
+    </section>
+
+    <section class="public-section" id="registration">
+        <div class="public-split">
+            <div><p class="public-kicker">EVENT REGISTRATION</p><h2>برای رویدادهای آینده در جریان باشید.</h2><p class="public-lead">اطلاعات اولیه‌تان را ثبت کنید تا زمان و جزئیات ثبت‌نام رویدادهای مرتبط برای شما ارسال شود.</p></div>
+            <div class="public-form-card"><form class="public-form" data-demo-form><label class="public-field"><span>نام و نام خانوادگی</span><input required type="text" /></label><label class="public-field"><span>شماره همراه</span><input required type="tel" inputmode="tel" /></label><label class="public-field"><span>شهر</span><input type="text" /></label><label class="public-field"><span>نام کارخانه یا شرکت</span><input type="text" /></label><button class="public-button" type="submit">ثبت علاقه‌مندی</button><p class="public-status" data-form-status role="status" hidden></p></form></div>
+        </div>
+    </section>
+</div>

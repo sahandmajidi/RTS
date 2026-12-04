@@ -1,7 +1,29 @@
 @using Web.Common.Extensions
+@using Services.Common.Menu
+@inject IMenuService MenuService
 @{
     var actor = Context.GetActor();
     var activeNav = ViewData["ActiveNav"] as string ?? "dashboard";
+    IReadOnlyList<MenuItemViewModel> adminMenu = [];
+    try
+    {
+        adminMenu = MenuService.GetMenu("rts", "admin", actor);
+    }
+    catch
+    {
+        // The dashboard keeps a minimal fallback while a database is being provisioned.
+    }
+
+    if (adminMenu.Count == 0)
+    {
+        adminMenu = new List<MenuItemViewModel>
+        {
+            new() { Key = "dashboard", Title = "داشبورد", Url = "/App/Index", Icon = "⌂", SortOrder = 10 },
+            new() { Key = "content", Title = "محتوای وبسایت", Url = "/App/Content", Icon = "▤", SortOrder = 20 },
+            new() { Key = "users", Title = "کاربران و دسترسی", Url = "/App/Users/Index", Icon = "◉", SortOrder = 30 },
+            new() { Key = "security", Title = "امنیت و لاگ‌ها", Url = "/App/Security", Icon = "◈", SortOrder = 40 }
+        };
+    }
 }
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
@@ -32,10 +54,14 @@
 
             <nav class="admin-nav" aria-label="ناوبری پنل مدیریت">
                 <span class="nav-caption">مدیریت سامانه</span>
-                <a class="@(activeNav == "dashboard" ? "is-active" : "")" asp-page="/App/Index"><span class="nav-icon">⌂</span>داشبورد</a>
-                <a class="@(activeNav == "users" ? "is-active" : "")" asp-page="/App/Users/Index"><span class="nav-icon">◉</span>کاربران و دسترسی</a>
-                <a class="@(activeNav == "content" ? "is-active" : "")" asp-page="/App/Content"><span class="nav-icon">▤</span>محتوای وبسایت</a>
-                <a class="@(activeNav == "security" ? "is-active" : "")" asp-page="/App/Security"><span class="nav-icon">◈</span>امنیت و لاگ‌ها</a>
+                @foreach (var item in adminMenu)
+                {
+                    <a class="@(activeNav == item.Key ? "is-active" : "")" href="@item.Url"><span class="nav-icon">@item.Icon</span>@item.Title</a>
+                    @foreach (var child in item.Children)
+                    {
+                        <a class="@(activeNav == child.Key ? "is-active" : "")" href="@child.Url"><span class="nav-icon">@child.Icon</span>@child.Title</a>
+                    }
+                }
                 <span class="nav-caption nav-caption-spaced">میانبرها</span>
                 <a asp-page="/Index"><span class="nav-icon">↗</span>مشاهده وبسایت</a>
                 <a asp-page="/Privacy"><span class="nav-icon">?</span>راهنما و حریم خصوصی</a>

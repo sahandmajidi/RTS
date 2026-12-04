@@ -1,9 +1,8 @@
-using Web.Common;
-
 namespace RTS.Pages.App;
 
-public class ContentModel : ContentManagerPageModel
+public class ContentModel : RtsPermissionPageModel
 {
+    protected override string RequiredPermission => "rts.content.manage";
     public void OnGet()
     {
     }

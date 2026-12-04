@@ -22,11 +22,21 @@
             </a>
 
             <nav class="main-nav" id="main-nav" data-mobile-nav aria-label="ناوبری اصلی">
-                <a class="is-active" href="#home">خانه</a>
-                <a href="#method">متد RTS</a>
-                <a href="#services">خدمات</a>
-                <a href="#tools">ابزارها</a>
-                <a href="#about">درباره من</a>
+                @if (Model.PublicMenu.Count > 0)
+                {
+                    @foreach (var item in Model.PublicMenu)
+                    {
+                        <a class="@(item.Key == "home" ? "is-active" : "")" href="@item.Url">@item.Title</a>
+                    }
+                }
+                else
+                {
+                    <a class="is-active" href="/">خانه</a>
+                    <a href="/services">خدمات</a>
+                    <a href="/price">محاسبه قیمت</a>
+                    <a href="/about">درباره من</a>
+                    <a href="/seminars">سمینارها</a>
+                }
             </nav>
 
             <div class="header-actions">

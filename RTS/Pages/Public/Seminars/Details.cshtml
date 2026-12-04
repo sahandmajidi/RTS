@@ -1,0 +1,31 @@
+@page "/seminars/{slug}"
+@model RTS.Pages.Public.PublicPageModel
+@{
+    ViewData["Title"] = "سمینار تخصصی تیرچه‌سازان";
+}
+
+<section class="public-page-heading">
+    <div class="public-container">
+        <p class="public-kicker">UPCOMING EVENT / TEHRAN</p>
+        <h1>سمینار تخصصی تیرچه‌سازان ایران</h1>
+        <p>یک روز برای گفت‌وگوی تخصصی درباره استانداردسازی، سیستم‌سازی و سودآوری در کارخانه‌های تیرچه‌سازی.</p>
+    </div>
+</section>
+
+<div class="public-container public-page-body">
+    <div class="public-split">
+        <section class="public-card">
+            <p class="public-kicker">EVENT BRIEF</p>
+            <h2>از مسئله واقعی تا تصمیم اجرایی</h2>
+            <p>در این رویداد درباره چالش‌های واقعی تولید، کنترل کیفیت، مدیریت تیم و شناخت بهای تمام‌شده صحبت می‌کنیم. برنامه نهایی، تاریخ و ظرفیت از پنل مدیریت منتشر خواهد شد.</p>
+            <div class="public-stat-grid"><div class="public-stat"><strong>تهران</strong><span>محل برگزاری</span></div><div class="public-stat"><strong>۱ روز</strong><span>برنامه تخصصی</span></div><div class="public-stat"><strong>به‌زودی</strong><span>زمان ثبت‌نام</span></div></div>
+            <ul class="public-list"><li>استانداردسازی محصول و کنترل کیفیت</li><li>سیستم‌سازی و پایش عملکرد کارخانه</li><li>بهای تمام‌شده، قیمت‌گذاری و سودآوری</li></ul>
+        </section>
+        <section class="public-form-card" id="registration">
+            <p class="public-kicker">REGISTRATION</p>
+            <h2>ثبت علاقه‌مندی</h2>
+            <p>با ثبت اطلاعات، جزئیات قطعی رویداد برای شما ارسال می‌شود.</p>
+            <form class="public-form" data-demo-form><label class="public-field full"><span>نام و نام خانوادگی</span><input required type="text" /></label><label class="public-field full"><span>شماره همراه</span><input required type="tel" inputmode="tel" /></label><label class="public-field full"><span>نام کارخانه یا شرکت</span><input type="text" /></label><label class="public-field full"><span>سمت شما</span><input type="text" /></label><button class="public-button full" type="submit">ثبت علاقه‌مندی</button><p class="public-status" data-form-status role="status" hidden></p></form>
+        </section>
+    </div>
+</div>

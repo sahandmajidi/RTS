@@ -1,0 +1,45 @@
+@page "/assessment"
+@model RTS.Pages.Public.PublicPageModel
+@{
+    ViewData["Title"] = "ارزیابی کارخانه یا کارگاه";
+}
+
+<section class="public-page-heading">
+    <div class="public-container">
+        <p class="public-kicker">FACTORY ASSESSMENT</p>
+        <h1>کارخانه‌ات در کجای مسیر رشد است؟</h1>
+        <p>با یک ارزیابی اولیه، وضعیت مدیریت، تولید و سودآوری مجموعه را بهتر ببینید و نقطه شروع تحول را پیدا کنید.</p>
+    </div>
+</section>
+
+<div class="public-container public-page-body">
+    <div class="public-split">
+        <section class="public-form-card">
+            <p class="public-kicker">SIX AXES</p>
+            <h2>ارزیابی اولیه RTS</h2>
+            <p>برای هر محور از ۱ تا ۵ امتیاز بدهید. نسخه کامل پرسشنامه در فاز بعدی قابل مدیریت از پنل خواهد بود.</p>
+            <form class="public-form" data-demo-form>
+                <label class="public-field"><span>مدیریت و ساختار سازمانی</span><select required><option value="">امتیاز</option><option>۱ — نیازمند بهبود</option><option>۲ — ضعیف</option><option>۳ — متوسط</option><option>۴ — خوب</option><option>۵ — عالی</option></select></label>
+                <label class="public-field"><span>برنامه‌ریزی تولید</span><select required><option value="">امتیاز</option><option>۱ — نیازمند بهبود</option><option>۲ — ضعیف</option><option>۳ — متوسط</option><option>۴ — خوب</option><option>۵ — عالی</option></select></label>
+                <label class="public-field"><span>کنترل کیفیت</span><select required><option value="">امتیاز</option><option>۱ — نیازمند بهبود</option><option>۲ — ضعیف</option><option>۳ — متوسط</option><option>۴ — خوب</option><option>۵ — عالی</option></select></label>
+                <label class="public-field"><span>انبار و مواد اولیه</span><select required><option value="">امتیاز</option><option>۱ — نیازمند بهبود</option><option>۲ — ضعیف</option><option>۳ — متوسط</option><option>۴ — خوب</option><option>۵ — عالی</option></select></label>
+                <label class="public-field"><span>نیروی انسانی</span><select required><option value="">امتیاز</option><option>۱ — نیازمند بهبود</option><option>۲ — ضعیف</option><option>۳ — متوسط</option><option>۴ — خوب</option><option>۵ — عالی</option></select></label>
+                <label class="public-field"><span>مالی و سودآوری</span><select required><option value="">امتیاز</option><option>۱ — نیازمند بهبود</option><option>۲ — ضعیف</option><option>۳ — متوسط</option><option>۴ — خوب</option><option>۵ — عالی</option></select></label>
+                <label class="public-field"><span>نام و نام خانوادگی</span><input required type="text" placeholder="نام شما" /></label>
+                <label class="public-field"><span>شماره همراه</span><input required type="tel" inputmode="tel" placeholder="۰۹۱۲..." /></label>
+                <button class="public-button" type="submit">نمایش نتیجه اولیه</button>
+                <p class="public-status" data-form-status role="status" hidden></p>
+            </form>
+        </section>
+        <aside class="public-form-card">
+            <p class="public-kicker">WHY ASSESSMENT</p>
+            <h2>قبل از نسخه‌پیچی، وضعیت را ببینیم</h2>
+            <ul class="public-list">
+                <li>نقاط گلوگاهی تولید و تصمیم‌گیری را مشخص کنید.</li>
+                <li>داده اولیه برای جلسه بیزنس‌چک داشته باشید.</li>
+                <li>اولویت بهبود را بین کیفیت، تیم و سودآوری انتخاب کنید.</li>
+            </ul>
+            <div class="public-note">اطلاعات فرم باید محرمانه نگهداری شود و در فاز عملیاتی با ثبت lead و دسترسی محدود پنل ذخیره خواهد شد.</div>
+        </aside>
+    </div>
+</div>

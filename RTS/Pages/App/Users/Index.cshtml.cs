@@ -1,13 +1,14 @@
 using System.ComponentModel.DataAnnotations;
 using Entities.Common.Users;
 using Microsoft.AspNetCore.Mvc;
+using RTS.Pages.App;
 using Services.Common.Users;
-using Web.Common;
 
 namespace RTS.Pages.App.Users;
 
-public class IndexModel(IGetAllUsers getAllUsers, IAddUser addUser, IEditUser editUser) : SysAdminPageModel
+public class IndexModel(IGetAllUsers getAllUsers, IAddUser addUser, IEditUser editUser) : RtsPermissionPageModel
 {
+    protected override string RequiredPermission => "rts.users.manage";
     public List<User> Users { get; private set; } = [];
 
     [BindProperty(SupportsGet = true)]

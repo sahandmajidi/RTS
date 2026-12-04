@@ -1,11 +1,11 @@
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Services.Common.Security;
-using Web.Common;
 
 namespace RTS.Pages.App;
 
-public class SecurityModel(IGetSecurityDashboard getSecurityDashboard) : SysAdminPageModel
+public class SecurityModel(IGetSecurityDashboard getSecurityDashboard) : RtsPermissionPageModel
 {
+    protected override string RequiredPermission => "rts.security.view";
     public SecurityDashboardData Security { get; private set; } = new();
 
     public void OnGet()

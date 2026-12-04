@@ -9,8 +9,9 @@ using Web.Common.Extensions;
 
 namespace RTS.Pages.App;
 
-public class IndexModel(IGetAllUsers getAllUsers, IGetSecurityDashboard getSecurityDashboard) : AuthPageModel
+public class IndexModel(IGetAllUsers getAllUsers, IGetSecurityDashboard getSecurityDashboard) : RtsPermissionPageModel
 {
+    protected override string RequiredPermission => "rts.dashboard.view";
     public Actor? Actor { get; private set; }
     public List<User> Users { get; private set; } = [];
     public SecurityDashboardData Security { get; private set; } = new();

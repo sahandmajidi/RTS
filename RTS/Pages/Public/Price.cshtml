@@ -1,0 +1,45 @@
+@page "/price"
+@model RTS.Pages.Public.PublicPageModel
+@{
+    ViewData["Title"] = "محاسبه قیمت تیرچه";
+}
+
+<section class="public-page-heading">
+    <div class="public-container">
+        <p class="public-kicker">CALCULATOR / TIRCHEH</p>
+        <h1>محاسبه آنلاین قیمت تیرچه.</h1>
+        <p>برآورد بهای تمام‌شده تولید یا قیمت خرید بر اساس مشخصات سفارش و نرخ‌های فعال. ساختار نرخ‌ها از پنل مدیریت به‌روزرسانی خواهد شد.</p>
+    </div>
+</section>
+
+<div class="public-container public-page-body">
+    <div class="public-split">
+        <section class="public-form-card">
+            <p class="public-kicker">PRODUCTION ESTIMATE</p>
+            <h2>اطلاعات سفارش</h2>
+            <p>این فرم در فاز اول پوسته مستقل محاسبه‌گر است؛ فرمول و نرخ‌های واقعی در فاز محاسبه قیمت متصل می‌شوند.</p>
+            <form class="public-form" data-demo-form>
+                <label class="public-field"><span>نوع تیرچه</span><select required><option value="">انتخاب کنید</option><option>تیرچه بتنی صنعتی</option><option>تیرچه بتنی دستی</option></select></label>
+                <label class="public-field"><span>طول هر تیرچه، متر</span><input required type="number" min="0" step="0.01" placeholder="مثلاً ۵.۵" /></label>
+                <label class="public-field"><span>تعداد تیرچه</span><input required type="number" min="1" placeholder="مثلاً ۱۰۰" /></label>
+                <label class="public-field"><span>مقصد تحویل</span><select required><option value="">انتخاب استان</option><option>تهران</option><option>کردستان</option><option>آذربایجان غربی</option><option>سایر</option></select></label>
+                <label class="public-field"><span>قیمت میلگرد، تومان/کیلو</span><input type="number" min="0" placeholder="از نرخ فعال پنل" /></label>
+                <label class="public-field"><span>قیمت بتن، تومان/مترمکعب</span><input type="number" min="0" placeholder="از نرخ فعال پنل" /></label>
+                <label class="public-field full"><span>توضیحات سفارش</span><textarea placeholder="مشخصات یا نکته‌ای که باید در برآورد دیده شود"></textarea></label>
+                <button class="public-button" type="submit">محاسبه برآورد</button>
+                <p class="public-status" data-form-status role="status" hidden></p>
+            </form>
+        </section>
+        <aside class="public-form-card">
+            <p class="public-kicker">WHAT WILL BE INCLUDED</p>
+            <h2>در نسخه نهایی محاسبه می‌شود</h2>
+            <ul class="public-list">
+                <li>میلگردهای مصرفی بر اساس مشخصات recipe</li>
+                <li>سیم زیگزاگ و قیمت سایز انتخابی</li>
+                <li>بتن، دستمزد، سربار و پرت مواد</li>
+                <li>حمل، سود و قیمت پیشنهادی فروش در صورت فعال بودن</li>
+            </ul>
+            <div class="public-note">نتیجه این ابزار برآورد اولیه است و جایگزین کنترل فنی سازه یا قیمت قطعی فروش نمی‌شود.</div>
+        </aside>
+    </div>
+</div>
