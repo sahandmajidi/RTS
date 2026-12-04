@@ -36,7 +36,11 @@
   document.querySelectorAll("[data-dialog-open]").forEach((trigger) => {
     trigger.addEventListener("click", () => {
       const dialog = document.getElementById(trigger.dataset.dialogOpen);
-      if (dialog?.showModal) dialog.showModal();
+      if (dialog?.showModal) {
+        const requestType = dialog.querySelector("[name='requestType']");
+        if (requestType && trigger.dataset.requestType) requestType.value = trigger.dataset.requestType;
+        dialog.showModal();
+      }
     });
   });
 

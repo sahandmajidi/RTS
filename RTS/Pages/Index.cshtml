@@ -41,7 +41,7 @@
                     </svg>
                 </button>
                 <a class="header-login-link" href="/Login">ورود پنل</a>
-                <button class="button button-primary header-cta" type="button" data-dialog-open="consult-dialog">رزرو بیزنس چک</button>
+                <button class="button button-primary header-cta" type="button" data-dialog-open="consult-dialog" data-request-type="free-consultation">مشاوره رایگان</button>
                 <button class="icon-button menu-button" type="button" data-menu-toggle aria-expanded="false" aria-controls="main-nav" aria-label="باز کردن منو">
                     <span></span><span></span><span></span>
                 </button>
@@ -57,8 +57,8 @@
                     <h1>کارخانه‌ای بساز که به <em>سیستم</em> متکی باشد، نه به فرد.</h1>
                     <p class="hero-lead">منتوری تخصصی برای مدیران کارخانه‌های تیرچه؛ از استانداردسازی محصول تا سیستم‌سازی و رسیدن به سودآوری پایدار.</p>
                     <div class="hero-actions">
-                        <button class="button button-primary button-arrow" type="button" data-dialog-open="consult-dialog">
-                            شروع بیزنس چک
+                        <button class="button button-primary button-arrow" type="button" data-dialog-open="consult-dialog" data-request-type="free-consultation">
+                            مشاوره اولیه رایگان
                             <span aria-hidden="true">←</span>
                         </button>
                         <a class="button button-ghost" href="#tools">دیدن ابزارهای RTS</a>
@@ -165,21 +165,21 @@
                         <h3>منتوری ۱۵۰ روزه<br />تیرچه استار</h3>
                         <p>برای مدیرانی که به دنبال رشد همه‌جانبه، سیستم‌سازی و افزایش سودآوری هستند.</p>
                         <div class="service-detail">مسترکلاس تخصصی، وبینار و همراهی منتور در مسیر اجرا</div>
-                        <button class="button button-primary" type="button" data-dialog-open="consult-dialog">درخواست جلسه</button>
+                        <button class="button button-primary" type="button" data-dialog-open="consult-dialog" data-request-type="mentoring-session">درخواست جلسه منتورینگ</button>
                     </article>
                     <article class="service-card reveal-up">
                         <span class="service-tag">مسیر ۹۰ روزه</span>
                         <h3>استانداردسازی<br />کارخانه و محصول</h3>
                         <p>عارضه‌یابی، آماده‌سازی و همراهی عملی در مسیر استانداردسازی.</p>
                         <div class="service-detail">کنترل کیفیت، سازمان‌دهی و آماده‌سازی برای ارزیابی</div>
-                        <button class="button button-outline" type="button" data-dialog-open="consult-dialog">دریافت مشاوره</button>
+                        <button class="button button-outline" type="button" data-dialog-open="consult-dialog" data-request-type="onsite-assessment">درخواست ارزیابی حضوری</button>
                     </article>
                     <article class="service-card reveal-up">
                         <span class="service-tag">مسیر ترکیبی</span>
                         <h3>تیرچه پلاس<br />استاندارد + کسب‌وکار</h3>
                         <p>ترکیبی از دو برنامه برای کارخانه‌هایی که می‌خواهند هم‌زمان توسعه پیدا کنند.</p>
                         <div class="service-detail">استانداردسازی، سیستم‌سازی و رشد کسب‌وکار در یک برنامه</div>
-                        <button class="button button-outline" type="button" data-dialog-open="consult-dialog">بررسی شرایط همکاری</button>
+                        <button class="button button-outline" type="button" data-dialog-open="consult-dialog" data-request-type="free-consultation">مشاوره رایگان درباره همکاری</button>
                     </article>
                 </div>
             </div>
@@ -245,8 +245,8 @@
 
         <section class="contact-cta" id="contact">
             <div class="container contact-cta-inner">
-                <div><p class="eyebrow"><span class="eyebrow-dot"></span>قدم بعدی کارخانه‌ات</p><h2>مسیر درست را از همین امروز مشخص کن.</h2><p>در یک جلسه بیزنس چک، شرایط و مسیر مناسب کارخانه را بررسی می‌کنیم.</p></div>
-                <button class="button button-primary button-arrow" type="button" data-dialog-open="consult-dialog">رزرو جلسه بیزنس چک <span aria-hidden="true">←</span></button>
+                <div><p class="eyebrow"><span class="eyebrow-dot"></span>قدم بعدی کارخانه‌ات</p><h2>از یک گفت‌وگوی رایگان شروع کنیم.</h2><p>برای مشاوره اولیه رایگان، درخواست جلسه منتورینگ یا ارزیابی حضوری کارخانه، فرم درخواست را ثبت کنید.</p></div>
+                <button class="button button-primary button-arrow" type="button" data-dialog-open="consult-dialog">ثبت درخواست <span aria-hidden="true">←</span></button>
             </div>
         </section>
     </main>
@@ -255,7 +255,7 @@
         <div class="container footer-grid">
             <div class="footer-brand"><a class="brand" asp-page="/Index"><span class="brand-mark"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M7 37 24 8l17 29H7Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" /><path d="m14 37 10-17 10 17M24 8v12" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg></span><span class="brand-copy"><strong>جمال رحیمی</strong><small>منتور تخصصی صنعت تیرچه</small></span></a><p>مسیرهای سریع و دقیق برای ساختن کارخانه‌ای که به سیستم متکی است.</p></div>
             <div class="footer-column"><strong>مسیرهای سریع</strong><a href="#method">متد RTS</a><a href="#services">خدمات منتوری</a><a href="#tools">ابزارهای تخصصی</a></div>
-            <div class="footer-column"><strong>ارتباط</strong><a href="#events">رویدادها</a><a href="#contact">درخواست تماس</a><button type="button" class="footer-button" data-dialog-open="consult-dialog">رزرو بیزنس چک</button></div>
+            <div class="footer-column"><strong>ارتباط</strong><a href="#events">رویدادها</a><a href="#contact">درخواست تماس</a><button type="button" class="footer-button" data-dialog-open="consult-dialog" data-request-type="free-consultation">مشاوره رایگان</button></div>
         </div>
         <div class="container footer-bottom"><span>© جمال رحیمی — تمامی حقوق محفوظ است.</span><span>Rahimi Tircheh System</span></div>
     </footer>
@@ -263,16 +263,17 @@
 
 <dialog class="site-dialog" id="consult-dialog" aria-labelledby="consult-title">
     <button class="dialog-close" type="button" data-dialog-close aria-label="بستن">×</button>
-    <p class="eyebrow"><span class="eyebrow-dot"></span>Business Check</p>
-    <h2 id="consult-title">رزرو جلسه بیزنس چک</h2>
-    <p class="dialog-lead">اطلاعات اولیه را وارد کنید تا مسیر مناسب کارخانه را با هم بررسی کنیم.</p>
+    <p class="eyebrow"><span class="eyebrow-dot"></span>مشاوره و همکاری</p>
+    <h2 id="consult-title">درخواست مشاوره یا جلسه</h2>
+    <p class="dialog-lead">مشاوره اولیه رایگان است. برای درخواست جلسه منتورینگ یا ارزیابی حضوری کارخانه، نوع درخواست را انتخاب و اطلاعات تماس را ثبت کنید.</p>
     <form class="dialog-form" data-demo-form>
-        <label>نام و نام خانوادگی<input required type="text" placeholder="مثلاً علی رضایی" /></label>
-        <label>شماره همراه<input required type="tel" inputmode="tel" placeholder="۰۹۱۲۱۲۳۴۵۶۷" /></label>
-        <label>نام کارخانه / شرکت<input type="text" placeholder="نام مجموعه شما" /></label>
-        <label>شهر<input type="text" placeholder="شهر محل کارخانه" /></label>
-        <label class="field-wide">توضیح کوتاه<textarea rows="3" placeholder="مهم‌ترین چالش فعلی کارخانه چیست؟"></textarea></label>
-        <button class="button button-primary field-wide" type="submit">ثبت درخواست اولیه</button>
+        <label class="field-wide">نوع درخواست<select id="request-type" name="requestType" required><option value="">انتخاب کنید</option><option value="free-consultation">مشاوره اولیه رایگان</option><option value="mentoring-session">جلسه منتورینگ</option><option value="onsite-assessment">ارزیابی حضوری کارخانه</option></select></label>
+        <label>نام و نام خانوادگی<input name="fullName" required type="text" placeholder="مثلاً علی رضایی" /></label>
+        <label>شماره همراه<input name="phone" required type="tel" inputmode="tel" placeholder="۰۹۱۲۱۲۳۴۵۶۷" /></label>
+        <label>نام کارخانه / شرکت<input name="factory" type="text" placeholder="نام مجموعه شما" /></label>
+        <label>شهر محل کارخانه<input name="city" type="text" placeholder="شهر محل کارخانه" /></label>
+        <label class="field-wide">توضیح کوتاه<textarea name="details" rows="3" placeholder="هر توضیحی درباره درخواست خود دارید بنویسید."></textarea></label>
+        <button class="button button-primary field-wide" type="submit">ثبت درخواست</button>
         <p class="form-status field-wide" data-form-status role="status" hidden></p>
     </form>
 </dialog>
