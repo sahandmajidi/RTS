@@ -18,10 +18,11 @@
         publicMenu = new List<MenuItemViewModel>
         {
             new() { Key = "home", Title = "خانه", Url = "/", SortOrder = 10 },
-            new() { Key = "about", Title = "درباره من", Url = "/about", SortOrder = 20 },
-            new() { Key = "services", Title = "خدمات منتوری", Url = "/services", SortOrder = 30 },
+            new() { Key = "about", Title = "درباره جمال رحیمی‌پور", Url = "/about", SortOrder = 20 },
+            new() { Key = "services", Title = "خدمات منتورینگ", Url = "/services", SortOrder = 30 },
             new() { Key = "price", Title = "محاسبه قیمت تیرچه", Url = "/price", SortOrder = 40 },
             new() { Key = "assessment", Title = "ارزیابی کارخانه", Url = "/assessment", SortOrder = 50 },
+            new() { Key = "articles", Title = "مقالات صنعت تیرچه", Url = "/articles", SortOrder = 55 },
             new() { Key = "seminars", Title = "سمینارها", Url = "/seminars", SortOrder = 60 },
             new() { Key = "gallery", Title = "گالری", Url = "/gallery", SortOrder = 70 }
         };
@@ -30,15 +31,48 @@
     var currentPath = Context.Request.Path.Value?.TrimEnd('/');
     var pageTitle = ViewData["SeoTitle"] as string;
     if (string.IsNullOrWhiteSpace(pageTitle))
-    {
-        pageTitle = $"{ViewData["Title"]} - جمال رحیمی";
-    }
+        pageTitle = $"{ViewData["Title"]} | جمال رحیمی‌پور";
     var pageDescription = ViewData["MetaDescription"] as string;
     if (string.IsNullOrWhiteSpace(pageDescription))
-    {
-        pageDescription = "جمال رحیمی؛ منتور تخصصی صنعت تیرچه برای استانداردسازی، سیستم‌سازی و سودآوری کارخانه‌ها.";
-    }
+        pageDescription = "جمال رحیمی‌پور؛ کارآفرین صنعتی و منتور کارخانه‌های تیرچه در مسیر استانداردسازی تولید، سیستم‌سازی مدیریت و رشد سودآور.";
     var canonicalUrl = ViewData["CanonicalUrl"] as string;
+    if (string.IsNullOrWhiteSpace(canonicalUrl))
+        canonicalUrl = $"https://jamalrahimi.com{Context.Request.PathBase}{Context.Request.Path}";
+    var robots = ViewData["Robots"] as string ?? "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1";
+    var schema = new Dictionary<string, object>
+    {
+        ["@context"] = "https://schema.org",
+        ["@graph"] = new object[]
+        {
+            new Dictionary<string, object>
+            {
+                ["@type"] = "Person",
+                ["@id"] = "https://jamalrahimi.com/#person",
+                ["name"] = "جمال رحیمی‌پور",
+                ["url"] = "https://jamalrahimi.com/about",
+                ["jobTitle"] = "کارآفرین صنعتی و منتور تخصصی صنعت تیرچه",
+                ["knowsAbout"] = new[] { "مدیریت کارخانه تیرچه", "استانداردسازی تولید", "سیستم‌سازی", "کنترل کیفیت", "بهای تمام‌شده و سودآوری" }
+            },
+            new Dictionary<string, object>
+            {
+                ["@type"] = "WebSite",
+                ["@id"] = "https://jamalrahimi.com/#website",
+                ["name"] = "جمال رحیمی‌پور | Rahimi Tircheh System",
+                ["url"] = "https://jamalrahimi.com/",
+                ["inLanguage"] = "fa-IR",
+                ["publisher"] = new Dictionary<string, string> { ["@id"] = "https://jamalrahimi.com/#person" }
+            },
+            new Dictionary<string, object>
+            {
+                ["@type"] = "WebPage",
+                ["url"] = canonicalUrl,
+                ["name"] = pageTitle,
+                ["description"] = pageDescription,
+                ["inLanguage"] = "fa-IR",
+                ["isPartOf"] = new Dictionary<string, string> { ["@id"] = "https://jamalrahimi.com/#website" }
+            }
+        }
+    };
 }
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
@@ -47,23 +81,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0c141f" />
     <meta name="description" content="@pageDescription" />
-    @if (!string.IsNullOrWhiteSpace(canonicalUrl))
-    {
-        <link rel="canonical" href="@canonicalUrl" />
-    }
+    <meta name="robots" content="@robots" />
+    <link rel="canonical" href="@canonicalUrl" />
+    <meta property="og:locale" content="fa_IR" />
     <meta property="og:title" content="@pageTitle" />
     <meta property="og:description" content="@pageDescription" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="جمال رحیمی‌پور | RTS" />
+    <meta property="og:url" content="@canonicalUrl" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="@pageTitle" />
+    <meta name="twitter:description" content="@pageDescription" />
     <title>@pageTitle</title>
+    <script type="application/ld+json">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(schema))</script>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/pages/public.css" asp-append-version="true" />
 </head>
 <body class="public-body">
     <header class="public-header" data-header>
         <div class="public-container public-header-inner">
-            <a class="public-brand" href="/" aria-label="صفحه اصلی جمال رحیمی">
+            <a class="public-brand" href="/" aria-label="صفحه اصلی جمال رحیمی‌پور">
                 <span class="public-brand-mark">R</span>
-                <span><strong>جمال رحیمی</strong><small>منتور تخصصی صنعت تیرچه</small></span>
+                <span><strong>جمال رحیمی‌پور</strong><small>منتور تخصصی صنعت تیرچه</small></span>
             </a>
 
             <button class="public-menu-button" type="button" data-menu-toggle aria-expanded="false" aria-controls="public-nav" aria-label="باز کردن منو"><span></span><span></span><span></span></button>
@@ -94,10 +133,10 @@
     <footer class="public-footer">
         <div class="public-container public-footer-grid">
             <div><strong>Rahimi Tircheh System</strong><p>مسیرهای دقیق برای ساختن کارخانه‌ای که به سیستم متکی است.</p></div>
-            <div><strong>مسیرهای سریع</strong><a href="/price">محاسبه قیمت تیرچه</a><a href="/assessment">ارزیابی کارخانه</a><a href="/seminars">سمینارها</a></div>
-            <div><strong>ارتباط</strong><a href="/about">درباره من</a><a href="/gallery">گالری</a><a href="/Login">ورود پنل مدیریت</a></div>
+            <div><strong>مسیرهای سریع</strong><a href="/services">خدمات منتورینگ کارخانه</a><a href="/price">محاسبه قیمت تیرچه</a><a href="/assessment">ارزیابی کارخانه</a><a href="/seminars">سمینارهای صنعت تیرچه</a></div>
+            <div><strong>دانش و ارتباط</strong><a href="/about">درباره جمال رحیمی‌پور</a><a href="/articles">مقالات صنعت تیرچه</a><a href="/gallery">گالری تجربه‌ها</a><a href="/assessment">مشاوره اولیه و گفت‌وگو</a></div>
         </div>
-        <div class="public-container public-footer-bottom"><span>© جمال رحیمی — تمامی حقوق محفوظ است.</span><span>RTS Platform</span></div>
+        <div class="public-container public-footer-bottom"><span>© جمال رحیمی‌پور — تمامی حقوق محفوظ است.</span><span>Rahimi Tircheh System</span></div>
     </footer>
 
     <script src="~/js/site.js" asp-append-version="true"></script>

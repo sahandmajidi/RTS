@@ -1,28 +1,41 @@
 @page "/seminars"
 @model RTS.Pages.Public.PublicPageModel
 @{
-    ViewData["Title"] = "سمینارها و رویدادها";
+    ViewData["Title"] = "سمینار و آموزش صنعت تیرچه";
+    ViewData["SeoTitle"] = "سمینار صنعت تیرچه و آموزش مدیران کارخانه | RTS";
+    ViewData["MetaDescription"] = "موضوع‌های نشست و سمینار RTS برای مدیران کارخانه‌های تیرچه: استانداردسازی، مدیریت تولید، کنترل کیفیت، سیستم‌سازی و سودآوری.";
+    ViewData["CanonicalUrl"] = "https://jamalrahimi.com/seminars";
 }
 
 <section class="public-page-heading">
     <div class="public-container">
-        <p class="public-kicker">EVENTS / COMMUNITY</p>
-        <h1>از سمینار تا اجرای واقعی.</h1>
-        <p>رویدادهای تخصصی تیرچه‌سازان و آموزش‌های کاربردی برای مدیران کارخانه؛ با تمرکز بر استانداردسازی، سیستم‌سازی و سودآوری.</p>
+        <p class="public-kicker">یادگیری و ارتباط در صنعت تیرچه</p>
+        <h1>دانش وقتی ماندگار می‌شود که به کار کارخانه برگردد.</h1>
+        <p>نشست‌ها و سمینارهای RTS برای به‌اشتراک‌گذاشتن تجربه‌های تولید و گفت‌وگو درباره‌ی چالش‌هایی طراحی می‌شوند که مدیران کارخانه هر روز با آن‌ها روبه‌رو هستند. محتوای رویدادها بر مثال و مسئله‌ی اجرایی تمرکز دارد.</p>
     </div>
 </section>
 
 <div class="public-container public-page-body">
     <section class="public-card-grid">
-        <article class="public-card"><span class="public-card-icon">✦</span><p class="public-kicker">به‌زودی</p><h2>سمینار تخصصی تیرچه‌سازان ایران</h2><p>استانداردسازی، سیستم‌سازی و سودآوری؛ تهران، با تجربه و گفت‌وگوی تخصصی.</p><a class="public-button" href="/seminars/iran-tirche-sazan">جزئیات و ثبت‌نام</a></article>
-        <article class="public-card"><span class="public-card-icon">◈</span><p class="public-kicker">منطقه‌ای</p><h2>سمینار تیرچه‌سازان آذربایجان غربی</h2><p>آموزش تخصصی و بررسی چالش‌های واقعی صنعت در ارومیه.</p><a class="public-button secondary" href="#registration">اطلاع از رویداد</a></article>
-        <article class="public-card"><span class="public-card-icon">◎</span><p class="public-kicker">آرشیو رویداد</p><h2>گفت‌وگوهای کارخانه‌دارها</h2><p>گزارش‌ها و محتوای رویدادهای گذشته در فاز رسانه به این بخش اضافه می‌شوند.</p><a class="public-button secondary" href="/gallery">مشاهده گالری</a></article>
+        <article class="public-card"><span class="public-card-icon">۱</span><p class="public-kicker">کیفیت و استانداردسازی</p><h2>از مواد اولیه تا محصول نهایی</h2><p>مرور این‌که کنترل کیفیت در کدام مرحله‌ها انجام می‌شود، چه سوابقی باید نگه داشته شوند و چطور می‌توان تکرار عیب‌ها را کاهش داد. الزامات فنی هر محصول باید با استاندارد و نظر متخصص ذی‌صلاح تطبیق داده شوند.</p></article>
+        <article class="public-card"><span class="public-card-icon">۲</span><p class="public-kicker">مدیریت تولید</p><h2>برنامه، ظرفیت و توقف‌های خط</h2><p>گفت‌وگو درباره‌ی برنامه‌ریزی تولید، پایش تحقق برنامه، شناسایی گلوگاه و هماهنگی میان انبار، تولید و کنترل کیفیت؛ با تمرکز بر داده‌هایی که مدیر می‌تواند در تصمیم روزانه استفاده کند.</p></article>
+        <article class="public-card"><span class="public-card-icon">۳</span><p class="public-kicker">سیستم‌سازی و سودآوری</p><h2>از وابستگی به مدیر تا کار تیمی</h2><p>بررسی نقش‌های کلیدی، شاخص‌های عملکرد، ثبت بهای تمام‌شده و ارتباط فروش با ظرفیت تولید؛ برای آن‌که تصمیم‌ها روشن‌تر و پیگیری نتیجه آسان‌تر شود.</p></article>
     </section>
 
-    <section class="public-section" id="registration">
-        <div class="public-split">
-            <div><p class="public-kicker">EVENT REGISTRATION</p><h2>برای رویدادهای آینده در جریان باشید.</h2><p class="public-lead">اطلاعات اولیه‌تان را ثبت کنید تا زمان و جزئیات ثبت‌نام رویدادهای مرتبط برای شما ارسال شود.</p></div>
-            <div class="public-form-card"><form class="public-form" data-demo-form><label class="public-field"><span>نام و نام خانوادگی</span><input required type="text" /></label><label class="public-field"><span>شماره همراه</span><input required type="tel" inputmode="tel" /></label><label class="public-field"><span>شهر</span><input type="text" /></label><label class="public-field"><span>نام کارخانه یا شرکت</span><input type="text" /></label><button class="public-button" type="submit">ثبت علاقه‌مندی</button><p class="public-status" data-form-status role="status" hidden></p></form></div>
-        </div>
+    <section class="public-split public-section">
+        <article class="public-card">
+            <p class="public-kicker">مخاطبان رویداد</p>
+            <h2>برای چه کسانی مفید است؟</h2>
+            <p>این نشست‌ها برای مالکان و مدیران کارخانه‌های تیرچه، مسئولان تولید و کیفیت و کسانی مناسب‌اند که در تصمیم‌های عملیاتی یا توسعه‌ی کسب‌وکار نقش دارند. محتوا از تجربه‌ی کارخانه شروع می‌شود و به پرسش‌هایی می‌رسد که شرکت‌کننده بتواند پس از رویداد در مجموعه‌ی خود پیگیری کند.</p>
+            <p>سمینار جایگزین مشاوره‌ی اختصاصی، بازرسی فنی یا آموزش الزامی استاندارد نیست. شرایط هر کارخانه، مشخصات محصول و الزامات رسمی باید جداگانه بررسی شوند.</p>
+        </article>
+        <aside class="public-form-card">
+            <p class="public-kicker">اطلاع‌رسانی رویدادها</p>
+            <h2>برنامه‌ی بعدی را دنبال کنید</h2>
+            <p>تاریخ، محل، ظرفیت و شیوه‌ی ثبت‌نام هر رویداد پس از نهایی‌شدن اعلام می‌شود. در حال حاضر ثبت‌نامی برای رویداد مشخصی باز نیست.</p>
+            <p>برای گفت‌وگو درباره‌ی نیاز کارخانه یا دریافت راهنمایی اولیه، فرم ارزیابی کارخانه مسیر فعال وبسایت است.</p>
+            <a class="public-button" href="/assessment">ثبت درخواست گفت‌وگو</a>
+            <a class="public-button secondary" href="/articles">مطالعه‌ی مقالات صنعت تیرچه</a>
+        </aside>
     </section>
 </div>

@@ -8,7 +8,7 @@
 <div class="home-page">
     <header class="site-header" data-header>
         <div class="container header-inner">
-            <a class="brand" asp-page="/Index" aria-label="صفحه اصلی جمال رحیمی">
+            <a class="brand" asp-page="/Index" aria-label="صفحه اصلی جمال رحیمی‌پور">
                 <span class="brand-mark" aria-hidden="true">
                     <svg viewBox="0 0 48 48" fill="none">
                         <path d="M7 37 24 8l17 29H7Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />
@@ -16,7 +16,7 @@
                     </svg>
                 </span>
                 <span class="brand-copy">
-                    <strong>جمال رحیمی</strong>
+                    <strong>جمال رحیمی‌پور</strong>
                     <small>منتور تخصصی صنعت تیرچه</small>
                 </span>
             </a>
@@ -41,7 +41,7 @@
                     </svg>
                 </button>
                 <a class="header-login-link" href="/Login">ورود پنل</a>
-                <button class="button button-primary header-cta" type="button" data-dialog-open="consult-dialog" data-request-type="free-consultation">مشاوره رایگان</button>
+                <a class="button button-primary header-cta" href="/assessment">مشاوره اولیه رایگان</a>
                 <button class="icon-button menu-button" type="button" data-menu-toggle aria-expanded="false" aria-controls="main-nav" aria-label="باز کردن منو">
                     <span></span><span></span><span></span>
                 </button>
@@ -54,14 +54,14 @@
             <div class="container hero-layout">
                 <div class="hero-copy reveal-up">
                     <p class="eyebrow"><span class="eyebrow-dot"></span>Rahimi Tircheh System <b>/</b> RTS</p>
-                    <h1>کارخانه‌ای بساز که به <em>سیستم</em> متکی باشد، نه به فرد.</h1>
-                    <p class="hero-lead">منتوری تخصصی برای مدیران کارخانه‌های تیرچه؛ از استانداردسازی محصول تا سیستم‌سازی و رسیدن به سودآوری پایدار.</p>
+                    <h1>کارخانه تیرچه‌ات را به <em>سیستمی استاندارد و سودآور</em> تبدیل کن.</h1>
+                    <p class="hero-lead">جمال رحیمی‌پور، مدیر صنعتی و منتور کارخانه‌های تیرچه، تجربه‌ی سال‌ها تولید را به راهکارهای اجرایی تبدیل می‌کند؛ از شناخت گلوگاه‌های تولید و کیفیت تا سامان‌دادن مدیریت و تصمیم‌گیری برای رشد.</p>
                     <div class="hero-actions">
-                        <button class="button button-primary button-arrow" type="button" data-dialog-open="consult-dialog" data-request-type="free-consultation">
-                            مشاوره اولیه رایگان
+                        <a class="button button-primary button-arrow" href="/assessment">
+                            شروع ارزیابی و گفت‌وگو
                             <span aria-hidden="true">←</span>
-                        </button>
-                        <a class="button button-ghost" href="#tools">دیدن ابزارهای RTS</a>
+                        </a>
+                        <a class="button button-ghost" href="/services">آشنایی با مسیرهای همکاری</a>
                     </div>
                     <div class="hero-note">
                         <span class="note-mark">✦</span>
@@ -113,9 +113,9 @@
                 <div class="tool-banner-copy">
                     <span class="mini-label">ابزار تخصصی RTS</span>
                     <h2>قیمت تیرچه را دقیق‌تر برآورد کن.</h2>
-                    <p>برآورد بهای تمام‌شده تولید و استعلام خرید، به‌زودی در سامانه آنلاین RTS.</p>
+                    <p>برآورد بر پایه‌ی recipe محصول و نرخ‌های ثبت‌شده انجام می‌شود. نتیجه به داده‌های واقعی واردشده وابسته است و جای قیمت قطعی فروش را نمی‌گیرد.</p>
                 </div>
-                <a class="button button-light button-arrow" href="#contact">درخواست دسترسی <span aria-hidden="true">←</span></a>
+                <a class="button button-light button-arrow" href="/price">ورود به محاسبه‌گر قیمت <span aria-hidden="true">←</span></a>
             </div>
         </section>
 
@@ -123,8 +123,8 @@
             <div class="container">
                 <div class="section-heading reveal-up">
                     <p class="eyebrow"><span class="eyebrow-dot"></span>Rahimi Tircheh System</p>
-                    <h2>سه ضلع یک کارخانه موفق</h2>
-                    <p>سه محور به‌هم‌پیوسته که مسیر تحول کارخانه را از کیفیت محصول تا رشد کسب‌وکار روشن می‌کنند.</p>
+                    <h2>کیفیت، مدیریت و سود؛ سه بخش از یک مسیر</h2>
+                    <p>بهبود پایدار با یک اقدام پراکنده به دست نمی‌آید. باید محصول و فرایند را استاندارد کرد، مسئولیت‌ها و شاخص‌ها را روشن ساخت و اثر تصمیم‌ها را بر هزینه و سود سنجید.</p>
                 </div>
 
                 <div class="method-grid">
@@ -132,23 +132,52 @@
                         <div class="card-index">RTS <span>/ ۰۱</span></div>
                         <div class="method-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 8 3v6c0 5-3 7-8 9-5-2-8-4-8-9V6l8-3Z" stroke="currentColor" stroke-width="1.7" /><path d="m8 12 2.5 2.5L16 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
                         <h3>استانداردسازی</h3>
-                        <p>از عارضه‌یابی تا محصول استاندارد؛ کیفیتی که قابل تکرار و قابل اعتماد باشد.</p>
+                        <p>وضعیت تولید را بشناسید، کنترل‌های روشن تعریف کنید و کیفیت را در طول فرایند پیگیری کنید؛ تا کیفیت محصول به شانس یا تجربه‌ی یک نفر وابسته نماند.</p>
                         <ul class="card-list"><li>عارضه‌یابی کارخانه</li><li>سازمان‌دهی فرآیندها</li><li>استقرار الزامات استاندارد</li></ul>
                     </article>
                     <article class="method-card reveal-up">
                         <div class="card-index">RTS <span>/ ۰۲</span></div>
                         <div class="method-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /><circle cx="8" cy="7" r="2" fill="currentColor" /><circle cx="15" cy="12" r="2" fill="currentColor" /><circle cx="11" cy="17" r="2" fill="currentColor" /></svg></div>
                         <h3>سیستم‌سازی</h3>
-                        <p>از مدیریت فردمحور تا سازمان سیستم‌مند؛ تصمیم‌هایی که با داده جلو می‌روند.</p>
+                        <p>فرایندها، نقش‌ها و شاخص‌ها را طوری تعریف کنید که کارها قابل واگذاری، پیگیری و بهبود باشند و مدیر فرصت تصمیم‌گیری راهبردی پیدا کند.</p>
                         <ul class="card-list"><li>پایش عملکرد</li><li>مستندسازی فرآیندها</li><li>بهبود مستمر</li></ul>
                     </article>
                     <article class="method-card reveal-up">
                         <div class="card-index">RTS <span>/ ۰۳</span></div>
                         <div class="method-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19V9m5 10V5m5 14v-7m5 7V3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /><path d="m4 8 5-3 5 2 5-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
                         <h3>سودآوری</h3>
-                        <p>از فروش مقطعی تا رشد پایدار؛ برندسازی، بازاریابی و فروش در یک مسیر واحد.</p>
+                        <p>هزینه‌ها و عملکرد فروش را بهتر بشناسید، برای قیمت‌گذاری آگاهانه‌تر تصمیم بگیرید و رشد بازار را به برنامه‌ای قابل پیگیری تبدیل کنید.</p>
                         <ul class="card-list"><li>قیمت‌گذاری آگاهانه</li><li>توسعه بازار</li><li>مدیریت سودآوری</li></ul>
                     </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="content-section home-explainer">
+            <div class="container">
+                <div class="section-heading reveal-up">
+                    <p class="eyebrow"><span class="eyebrow-dot"></span>منتورینگ اجرایی کارخانه</p>
+                    <h2>از مسئله‌ی واقعی کارخانه شروع می‌کنیم؛ نه از نسخه‌ی آماده.</h2>
+                    <p>هر کارخانه در مرحله‌ای متفاوت است. یک مجموعه به ثبات کیفیت نیاز دارد؛ دیگری با توقف تولید، وابستگی تصمیم‌ها به مدیر یا ناآگاهی از بهای تمام‌شده روبه‌روست. مسیر همکاری باید از همین تفاوت‌ها شروع شود.</p>
+                </div>
+                <div class="method-grid">
+                    <article class="method-card"><div class="card-index">گام <span>/ ۰۱</span></div><h3>شناخت وضعیت</h3><p>در ارزیابی اولیه، حوزه‌های مدیریت، برنامه‌ریزی تولید، کنترل کیفیت، انبار، نیروی انسانی و سودآوری مرور می‌شوند.</p></article>
+                    <article class="method-card"><div class="card-index">گام <span>/ ۰۲</span></div><h3>تعیین اولویت</h3><p>مسائل را بر اساس اثرشان بر کیفیت، زمان، هزینه و ظرفیت اجرایی کارخانه مرتب می‌کنیم تا انرژی تیم صرف گلوگاه‌های مهم‌تر شود.</p></article>
+                    <article class="method-card"><div class="card-index">گام <span>/ ۰۳</span></div><h3>همراهی در اجرا</h3><p>برای هر اولویت، اقدام، مسئول و شاخص پیگیری تعریف می‌شود؛ سپس نتیجه‌ی اجرا بررسی و مسیر بهبود اصلاح می‌شود.</p></article>
+                </div>
+            </div>
+        </section>
+
+        <section class="content-section services-section" id="insights">
+            <div class="container">
+                <div class="section-heading section-heading-split reveal-up">
+                    <div><p class="eyebrow"><span class="eyebrow-dot"></span>دانش کاربردی صنعت تیرچه</p><h2>برای تصمیم‌های روزمره‌ی کارخانه</h2></div>
+                    <p>مقاله‌های RTS از کیفیت تولید، مدیریت فرایند و بهای تمام‌شده می‌گویند؛ با هدف کمک به مدیر برای پرسیدن سؤال‌های دقیق‌تر و انتخاب اقدام بعدی.</p>
+                </div>
+                <div class="method-grid">
+                    <article class="method-card"><div class="card-index">دانش <span>/ ۰۱</span></div><h3>کنترل کیفیت تیرچه</h3><p>چطور نقاط کنترل را در مسیر تولید مشخص کنیم و یافته‌ها را به سوابق قابل پیگیری تبدیل کنیم؟</p><a class="text-link" href="/articles#quality-guide">خواندن راهنمای کنترل کیفیت <span>←</span></a></article>
+                    <article class="method-card"><div class="card-index">دانش <span>/ ۰۲</span></div><h3>بهای تمام‌شده‌ی تولید</h3><p>برای برآورد قابل اتکا، مقدار مصرف، نرخ معتبر و هزینه‌های خارج از recipe را جداگانه ببینید.</p><a class="text-link" href="/articles#cost-guide">خواندن راهنمای بهای تمام‌شده <span>←</span></a></article>
+                    <article class="method-card"><div class="card-index">دانش <span>/ ۰۳</span></div><h3>سیستم‌سازی کارخانه</h3><p>روش انجام کار و مسئولیت‌ها را روشن کنید تا نتیجه‌ی تولید به حضور دائمی مدیر وابسته نماند.</p><a class="text-link" href="/articles#systems-guide">خواندن راهنمای سیستم‌سازی <span>←</span></a></article>
                 </div>
             </div>
         </section>
@@ -157,7 +186,7 @@
             <div class="container">
                 <div class="section-heading section-heading-split reveal-up">
                     <div><p class="eyebrow"><span class="eyebrow-dot"></span>مسیرهای همکاری</p><h2>برای هر مرحله از رشد، یک مسیر دقیق</h2></div>
-                    <p>برنامه مناسب با شرایط کارخانه و اهداف شما در جلسه اولیه مشخص می‌شود؛ بدون نسخه‌های آماده و یکسان.</p>
+                    <p>از مشاوره‌ی اولیه رایگان تا منتورینگ ۱۵۰روزه یا ارزیابی حضوری کارخانه، نقطه‌ی شروع بر اساس نیاز و آمادگی مجموعه انتخاب می‌شود.</p>
                 </div>
                 <div class="services-grid">
                     <article class="service-card service-card-featured reveal-up">
@@ -165,21 +194,21 @@
                         <h3>منتوری ۱۵۰ روزه<br />تیرچه استار</h3>
                         <p>برای مدیرانی که به دنبال رشد همه‌جانبه، سیستم‌سازی و افزایش سودآوری هستند.</p>
                         <div class="service-detail">مسترکلاس تخصصی، وبینار و همراهی منتور در مسیر اجرا</div>
-                        <button class="button button-primary" type="button" data-dialog-open="consult-dialog" data-request-type="mentoring-session">درخواست جلسه منتورینگ</button>
+                        <a class="button button-primary" href="/assessment">درخواست جلسه منتورینگ</a>
                     </article>
                     <article class="service-card reveal-up">
                         <span class="service-tag">مسیر ۹۰ روزه</span>
                         <h3>استانداردسازی<br />کارخانه و محصول</h3>
                         <p>عارضه‌یابی، آماده‌سازی و همراهی عملی در مسیر استانداردسازی.</p>
                         <div class="service-detail">کنترل کیفیت، سازمان‌دهی و آماده‌سازی برای ارزیابی</div>
-                        <button class="button button-outline" type="button" data-dialog-open="consult-dialog" data-request-type="onsite-assessment">درخواست ارزیابی حضوری</button>
+                        <a class="button button-outline" href="/assessment">درخواست ارزیابی حضوری</a>
                     </article>
                     <article class="service-card reveal-up">
                         <span class="service-tag">مسیر ترکیبی</span>
                         <h3>تیرچه پلاس<br />استاندارد + کسب‌وکار</h3>
                         <p>ترکیبی از دو برنامه برای کارخانه‌هایی که می‌خواهند هم‌زمان توسعه پیدا کنند.</p>
                         <div class="service-detail">استانداردسازی، سیستم‌سازی و رشد کسب‌وکار در یک برنامه</div>
-                        <button class="button button-outline" type="button" data-dialog-open="consult-dialog" data-request-type="free-consultation">مشاوره رایگان درباره همکاری</button>
+                        <a class="button button-outline" href="/assessment">مشاوره رایگان درباره همکاری</a>
                     </article>
                 </div>
             </div>
@@ -190,8 +219,8 @@
                 <div class="diagnostic-copy reveal-up">
                     <p class="eyebrow"><span class="eyebrow-dot"></span>شروع از نقطه درست</p>
                     <h2>کارخانه‌ات در کجای مسیر رشد است؟</h2>
-                    <p>با یک ارزیابی اولیه در شش حوزه کلیدی، وضعیت مدیریت کارخانه را بررسی کن و نقطه شروع تحول را بهتر بشناس.</p>
-                    <button class="button button-primary button-arrow" type="button" data-dialog-open="diagnostic-dialog">شروع ارزیابی اولیه <span aria-hidden="true">←</span></button>
+                    <p>با پاسخ به پرسش‌های شش حوزه‌ی کلیدی، تصویری اولیه از وضعیت مدیریت کارخانه بگیرید. نتیجه برای تعیین اولویت گفت‌وگوی بعدی است و جای بررسی فنی یا بازدید حضوری را نمی‌گیرد.</p>
+                    <a class="button button-primary button-arrow" href="/assessment">شروع ارزیابی کارخانه <span aria-hidden="true">←</span></a>
                 </div>
                 <div class="diagnostic-board reveal-up" aria-label="شش محور ارزیابی کارخانه">
                     <div class="board-center"><strong>۶</strong><span>محور کلیدی مدیریت</span></div>
@@ -213,15 +242,15 @@
                     <div class="about-caption"><span>از دل صنعت، برای صنعت</span><strong>تجربه‌ای که<br />به سیستم تبدیل شده</strong></div>
                 </div>
                 <div class="about-copy reveal-up">
-                    <p class="eyebrow"><span class="eyebrow-dot"></span>درباره مهندس جمال رحیمی</p>
-                    <h2>تغییر واقعی، از دل کارخانه شروع می‌شود.</h2>
-                    <p>منتوری تخصصی برای کارخانه‌دارانی که به دنبال تغییر واقعی هستند؛ نه صرفاً آموزش نظری. در RTS تجربه‌ی اجرایی، دانش فنی و نگاه کسب‌وکاری کنار هم قرار می‌گیرند.</p>
+                    <p class="eyebrow"><span class="eyebrow-dot"></span>درباره مهندس جمال رحیمی‌پور</p>
+                    <h2>تجربه‌ی تولید، وقتی ارزش دارد که به راهکار اجرایی تبدیل شود.</h2>
+                    <p>مسیر جمال رحیمی‌پور از مدیریت و تولید تیرچه آغاز شده است. این تجربه‌ی میدانی، پایه‌ی همراهی با مدیرانی است که می‌خواهند کیفیت محصول، نظم عملیات و سودآوری کارخانه را با هم ببینند.</p>
                     <ul class="about-list">
-                        <li><span>✓</span> نخستین تولیدکننده تیرچه صنعتی استاندارد در استان کردستان</li>
-                        <li><span>✓</span> رکورددار مقاومت خیز تیرچه در ایران</li>
-                        <li><span>✓</span> نخستین کوچ تخصصی تیرچه در ایران</li>
+                        <li><span>✓</span> تجربه‌ی تولید تیرچه از کارگاه تا خط صنعتی مکانیزه</li>
+                        <li><span>✓</span> تمرکز بر استانداردسازی محصول و کنترل کیفیت تولید</li>
+                        <li><span>✓</span> همراهی اجرایی برای سیستم‌سازی و توسعه‌ی کسب‌وکار</li>
                     </ul>
-                    <a class="text-link" href="#contact">گفت‌وگو درباره مسیر کارخانه <span>←</span></a>
+                    <a class="text-link" href="/about">آشنایی بیشتر با جمال رحیمی‌پور <span>←</span></a>
                 </div>
             </div>
         </section>
@@ -231,66 +260,61 @@
                 <div class="event-copy reveal-up">
                     <p class="eyebrow eyebrow-light"><span class="eyebrow-dot"></span>یادگیری و ارتباط</p>
                     <h2>از سمینار تا اجرای واقعی</h2>
-                    <p>رویدادهای تخصصی تیرچه‌سازان و آموزش‌های کاربردی برای مدیران کارخانه.</p>
+                    <p>نشست‌ها و سمینارهای تخصصی، فرصتی برای یادگیری از تجربه‌ی تولید و گفت‌وگو درباره‌ی چالش‌های مشترک مدیران کارخانه‌های تیرچه هستند.</p>
                 </div>
                 <div class="event-card reveal-up">
-                    <div><span class="event-label">رویداد تخصصی</span><span class="event-date">به‌زودی</span></div>
-                    <h3>سمینار تخصصی تیرچه‌سازان ایران</h3>
-                    <p>استانداردسازی، سیستم‌سازی و سودآوری</p>
-                    <div class="event-meta">تهران <span>•</span> تجربه و گفت‌وگوی تخصصی</div>
-                    <a class="button button-light" href="#contact">اطلاع از رویدادهای آینده</a>
+                    <div><span class="event-label">رویدادهای تخصصی RTS</span><span class="event-date">موضوعات</span></div>
+                    <h3>از تجربه‌ی کارخانه تا راهکار قابل اجرا</h3>
+                    <p>موضوعات رویدادها بر استانداردسازی، مدیریت تولید، کنترل کیفیت و سودآوری در صنعت تیرچه متمرکز است.</p>
+                    <div class="event-meta">جزئیات زمان و شیوه‌ی ثبت‌نام در صفحه‌ی رویدادها اعلام می‌شود.</div>
+                    <a class="button button-light" href="/seminars">مشاهده موضوعات سمینارها</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="content-section home-faq" id="faq">
+            <div class="container">
+                <div class="section-heading reveal-up">
+                    <p class="eyebrow"><span class="eyebrow-dot"></span>پاسخ به پرسش‌های مدیران</p>
+                    <h2>پیش از شروع همکاری چه چیزهایی را بدانیم؟</h2>
+                    <p>خدمات RTS بر شناخت مسئله‌ی هر کارخانه و تعیین مسیر متناسب با آن تکیه دارند. این پاسخ‌ها محدوده‌ی ارزیابی، منتورینگ و ابزارهای سایت را روشن می‌کنند.</p>
+                </div>
+                <div class="home-faq-list">
+                    <details><summary>ارزیابی اولیه‌ی کارخانه برای چه کسانی مناسب است؟</summary><p>برای مالکان و مدیران کارخانه‌های تیرچه که می‌خواهند وضعیت مدیریت، تولید، کیفیت، انبار، نیروی انسانی و سودآوری را مرور کنند و نقطه‌ی شروع گفت‌وگو را پیدا کنند.</p></details>
+                    <details><summary>نتیجه‌ی ارزیابی، تأیید فنی یا گواهی استاندارد است؟</summary><p>خیر. این نتیجه بر اساس پاسخ‌های واردشده محاسبه می‌شود و یک ارزیابی مدیریتی اولیه است؛ جای ممیزی استاندارد، بررسی مهندسی، بازرسی ایمنی یا بازدید فنی را نمی‌گیرد.</p></details>
+                    <details><summary>محاسبه‌گر قیمت تیرچه چطور کار می‌کند؟</summary><p>برآورد تولید بر پایه‌ی recipe محصول و نرخ‌های معتبری است که در سامانه ثبت شده‌اند. اگر داده‌ی لازم ناقص باشد، محاسبه‌گر عدد نهایی تولید نمی‌کند. خروجی نیز لزوماً قیمت فروش یا سود خالص نیست.</p></details>
+                    <details><summary>از کجا بفهمیم کدام مسیر منتورینگ مناسب کارخانه است؟</summary><p>ابتدا وضعیت و هدف کارخانه را مرور می‌کنیم. سپس بر اساس اولویت‌ها و ظرفیت اجرای تیم، درباره‌ی منتورینگ کسب‌وکار، استانداردسازی یا مسیر ترکیبی گفت‌وگو می‌شود.</p></details>
                 </div>
             </div>
         </section>
 
         <section class="contact-cta" id="contact">
             <div class="container contact-cta-inner">
-                <div><p class="eyebrow"><span class="eyebrow-dot"></span>قدم بعدی کارخانه‌ات</p><h2>از یک گفت‌وگوی رایگان شروع کنیم.</h2><p>برای مشاوره اولیه رایگان، درخواست جلسه منتورینگ یا ارزیابی حضوری کارخانه، فرم درخواست را ثبت کنید.</p></div>
-                <button class="button button-primary button-arrow" type="button" data-dialog-open="consult-dialog">ثبت درخواست <span aria-hidden="true">←</span></button>
+                <div><p class="eyebrow"><span class="eyebrow-dot"></span>قدم بعدی کارخانه‌ات</p><h2>برای انتخاب مسیر مناسب، از یک گفت‌وگوی روشن شروع کن.</h2><p>فرم ارزیابی اولیه را تکمیل کنید تا تصویر اولیه‌ی کارخانه ثبت شود. پس از مشاهده‌ی نتیجه می‌توانید برای مشاوره، جلسه‌ی منتورینگ یا ارزیابی حضوری مسیر مناسب را دنبال کنید.</p></div>
+                <a class="button button-primary button-arrow" href="/assessment">ثبت درخواست و شروع ارزیابی <span aria-hidden="true">←</span></a>
             </div>
         </section>
     </main>
 
     <footer class="site-footer">
         <div class="container footer-grid">
-            <div class="footer-brand"><a class="brand" asp-page="/Index"><span class="brand-mark"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M7 37 24 8l17 29H7Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" /><path d="m14 37 10-17 10 17M24 8v12" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg></span><span class="brand-copy"><strong>جمال رحیمی</strong><small>منتور تخصصی صنعت تیرچه</small></span></a><p>مسیرهای سریع و دقیق برای ساختن کارخانه‌ای که به سیستم متکی است.</p></div>
-            <div class="footer-column"><strong>مسیرهای سریع</strong><a href="#method">متد RTS</a><a href="#services">خدمات منتوری</a><a href="#tools">ابزارهای تخصصی</a></div>
-            <div class="footer-column"><strong>ارتباط</strong><a href="#events">رویدادها</a><a href="#contact">درخواست تماس</a><button type="button" class="footer-button" data-dialog-open="consult-dialog" data-request-type="free-consultation">مشاوره رایگان</button></div>
+            <div class="footer-brand"><a class="brand" asp-page="/Index"><span class="brand-mark"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M7 37 24 8l17 29H7Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" /><path d="m14 37 10-17 10 17M24 8v12" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg></span><span class="brand-copy"><strong>جمال رحیمی‌پور</strong><small>منتور تخصصی صنعت تیرچه</small></span></a><p>همراهی برای استانداردسازی، سیستم‌سازی و رشد سودآور کارخانه‌های تیرچه.</p></div>
+            <div class="footer-column"><strong>صفحات وبسایت</strong><a href="/about">درباره جمال رحیمی‌پور</a><a href="/services">خدمات منتوری</a><a href="/articles">دانش و مقالات</a><a href="/gallery">گالری تجربه‌ها</a></div>
+            <div class="footer-column"><strong>ابزار و ارتباط</strong><a href="/price">محاسبه قیمت تیرچه</a><a href="/assessment">ارزیابی کارخانه</a><a href="/seminars">سمینارها</a><a href="/assessment">مشاوره اولیه رایگان</a></div>
         </div>
-        <div class="container footer-bottom"><span>© جمال رحیمی — تمامی حقوق محفوظ است.</span><span>Rahimi Tircheh System</span></div>
+        <div class="container footer-bottom"><span>© جمال رحیمی‌پور — تمامی حقوق محفوظ است.</span><span>Rahimi Tircheh System</span></div>
     </footer>
 </div>
 
-<dialog class="site-dialog" id="consult-dialog" aria-labelledby="consult-title">
-    <button class="dialog-close" type="button" data-dialog-close aria-label="بستن">×</button>
-    <p class="eyebrow"><span class="eyebrow-dot"></span>مشاوره و همکاری</p>
-    <h2 id="consult-title">درخواست مشاوره یا جلسه</h2>
-    <p class="dialog-lead">مشاوره اولیه رایگان است. برای درخواست جلسه منتورینگ یا ارزیابی حضوری کارخانه، نوع درخواست را انتخاب و اطلاعات تماس را ثبت کنید.</p>
-    <form class="dialog-form" data-demo-form>
-        <label class="field-wide">نوع درخواست<select id="request-type" name="requestType" required><option value="">انتخاب کنید</option><option value="free-consultation">مشاوره اولیه رایگان</option><option value="mentoring-session">جلسه منتورینگ</option><option value="onsite-assessment">ارزیابی حضوری کارخانه</option></select></label>
-        <label>نام و نام خانوادگی<input name="fullName" required type="text" placeholder="مثلاً علی رضایی" /></label>
-        <label>شماره همراه<input name="phone" required type="tel" inputmode="tel" placeholder="۰۹۱۲۱۲۳۴۵۶۷" /></label>
-        <label>نام کارخانه / شرکت<input name="factory" type="text" placeholder="نام مجموعه شما" /></label>
-        <label>شهر محل کارخانه<input name="city" type="text" placeholder="شهر محل کارخانه" /></label>
-        <label class="field-wide">توضیح کوتاه<textarea name="details" rows="3" placeholder="هر توضیحی درباره درخواست خود دارید بنویسید."></textarea></label>
-        <button class="button button-primary field-wide" type="submit">ثبت درخواست</button>
-        <p class="form-status field-wide" data-form-status role="status" hidden></p>
-    </form>
-</dialog>
-
-<dialog class="site-dialog diagnostic-dialog" id="diagnostic-dialog" aria-labelledby="diagnostic-title">
-    <button class="dialog-close" type="button" data-dialog-close aria-label="بستن">×</button>
-    <p class="eyebrow"><span class="eyebrow-dot"></span>ارزیابی اولیه RTS</p>
-    <h2 id="diagnostic-title">شش محور کارخانه را بسنج.</h2>
-    <p class="dialog-lead">برای هر محور از ۱ (نیازمند بهبود) تا ۵ (خوب) یک امتیاز انتخاب کن.</p>
-    <form class="diagnostic-form" data-demo-form>
-        <label>مدیریت و ساختار<select required><option value="">انتخاب امتیاز</option><option>۱ — نیازمند بهبود</option><option>۲ — ضعیف</option><option>۳ — متوسط</option><option>۴ — خوب</option><option>۵ — عالی</option></select></label>
-        <label>برنامه‌ریزی تولید<select required><option value="">انتخاب امتیاز</option><option>۱ — نیازمند بهبود</option><option>۲ — ضعیف</option><option>۳ — متوسط</option><option>۴ — خوب</option><option>۵ — عالی</option></select></label>
-        <label>کنترل کیفیت<select required><option value="">انتخاب امتیاز</option><option>۱ — نیازمند بهبود</option><option>۲ — ضعیف</option><option>۳ — متوسط</option><option>۴ — خوب</option><option>۵ — عالی</option></select></label>
-        <label>انبار و مواد اولیه<select required><option value="">انتخاب امتیاز</option><option>۱ — نیازمند بهبود</option><option>۲ — ضعیف</option><option>۳ — متوسط</option><option>۴ — خوب</option><option>۵ — عالی</option></select></label>
-        <label>نیروی انسانی<select required><option value="">انتخاب امتیاز</option><option>۱ — نیازمند بهبود</option><option>۲ — ضعیف</option><option>۳ — متوسط</option><option>۴ — خوب</option><option>۵ — عالی</option></select></label>
-        <label>مالی و سودآوری<select required><option value="">انتخاب امتیاز</option><option>۱ — نیازمند بهبود</option><option>۲ — ضعیف</option><option>۳ — متوسط</option><option>۴ — خوب</option><option>۵ — عالی</option></select></label>
-        <button class="button button-primary field-wide" type="submit">نمایش نتیجه اولیه</button>
-        <p class="form-status field-wide" data-form-status role="status" hidden></p>
-    </form>
-</dialog>
+<script type="application/ld+json">
+{
+  "@@context": "https://schema.org",
+  "@@type": "FAQPage",
+  "mainEntity": [
+    { "@@type": "Question", "name": "ارزیابی اولیه‌ی کارخانه برای چه کسانی مناسب است؟", "acceptedAnswer": { "@@type": "Answer", "text": "برای مالکان و مدیران کارخانه‌های تیرچه که می‌خواهند وضعیت مدیریت، تولید، کیفیت، انبار، نیروی انسانی و سودآوری را مرور کنند و نقطه‌ی شروع گفت‌وگو را پیدا کنند." } },
+    { "@@type": "Question", "name": "نتیجه‌ی ارزیابی، تأیید فنی یا گواهی استاندارد است؟", "acceptedAnswer": { "@@type": "Answer", "text": "خیر. این نتیجه بر اساس پاسخ‌های واردشده محاسبه می‌شود و یک ارزیابی مدیریتی اولیه است؛ جای ممیزی استاندارد، بررسی مهندسی، بازرسی ایمنی یا بازدید فنی را نمی‌گیرد." } },
+    { "@@type": "Question", "name": "محاسبه‌گر قیمت تیرچه چطور کار می‌کند؟", "acceptedAnswer": { "@@type": "Answer", "text": "برآورد تولید بر پایه‌ی recipe محصول و نرخ‌های معتبری است که در سامانه ثبت شده‌اند. اگر داده‌ی لازم ناقص باشد، محاسبه‌گر عدد نهایی تولید نمی‌کند. خروجی نیز لزوماً قیمت فروش یا سود خالص نیست." } },
+    { "@@type": "Question", "name": "از کجا بفهمیم کدام مسیر منتورینگ مناسب کارخانه است؟", "acceptedAnswer": { "@@type": "Answer", "text": "ابتدا وضعیت و هدف کارخانه را مرور می‌کنیم. سپس بر اساس اولویت‌ها و ظرفیت اجرای تیم، درباره‌ی منتورینگ کسب‌وکار، استانداردسازی یا مسیر ترکیبی گفت‌وگو می‌شود." } }
+  ]
+}
+</script>

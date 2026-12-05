@@ -1,9 +1,12 @@
 @page "/about"
 @model RTS.Pages.Public.AboutModel
+@{
+    ViewData["Title"] = Model.PageContent.Title;
+}
 
 <section class="public-page-heading">
     <div class="public-container">
-        <p class="public-kicker">ABOUT / EXPERIENCE</p>
+        <p class="public-kicker">تجربه‌ی تولید و منتورینگ صنعت تیرچه</p>
         <h1>@Model.PageContent.Heading</h1>
         <p>@Model.PageContent.Summary</p>
     </div>
@@ -12,17 +15,17 @@
 <div class="public-container public-page-body">
     <div class="public-split">
         <section class="public-card">
-            <p class="public-kicker">A PRACTICAL PATH</p>
-            <h2>تجربه‌ای که به تصمیم تبدیل می‌شود</h2>
+            <p class="public-kicker">از سال ۱۳۷۹ در سقز</p>
+            <h2>تجربه‌ای که از مسئله‌های واقعی کارخانه می‌آید</h2>
             @foreach (var paragraph in Model.BodyParagraphs)
             {
                 <p>@paragraph</p>
             }
-            <a class="public-button secondary" href="/services">آشنایی با خدمات منتورینگ</a>
+            <a class="public-button secondary" href="/services">مشاهده‌ی مسیرهای همکاری</a>
         </section>
         <aside class="public-form-card">
-            <p class="public-kicker">AREAS OF EXPERIENCE</p>
-            <h2>حوزه‌های همراهی</h2>
+            <p class="public-kicker">حوزه‌های تجربه و همراهی</p>
+            <h2>تمرکز RTS</h2>
             @if (Model.Highlights.Count > 0)
             {
                 <ul class="public-list">
@@ -32,6 +35,26 @@
                     }
                 </ul>
             }
+            <div class="public-note">هدف منتورینگ، جایگزین‌کردن مدیر یا تیم شما نیست؛ هدف این است که مسئله‌ها روشن‌تر، مسئولیت‌ها مشخص‌تر و پیگیری بهبود ممکن‌تر شود.</div>
         </aside>
     </div>
+
+    <section class="public-section">
+        <div class="public-section-heading">
+            <div><p class="public-kicker">رویکرد RTS</p><h2>سه محور برای توسعه‌ی کارخانه</h2></div>
+            <p>استانداردسازی محصول، سیستم‌سازی مدیریت و توجه به سودآوری زمانی اثر بیشتری دارند که در یک مسیر منسجم و متناسب با ظرفیت کارخانه پیش بروند.</p>
+        </div>
+        <div class="public-card-grid">
+            <article class="public-card"><span class="public-card-icon">۱</span><h3>استانداردسازی و کیفیت</h3><p>مرور مواد، مراحل تولید و نقاط کنترل؛ تعریف روش‌های روشن برای اینکه کیفیت محصول بهتر ثبت و پیگیری شود.</p></article>
+            <article class="public-card"><span class="public-card-icon">۲</span><h3>سیستم‌سازی و مدیریت</h3><p>روشن‌کردن نقش‌ها، واگذاری کارها و انتخاب شاخص‌هایی که وضعیت تولید و عملکرد تیم را قابل مشاهده کنند.</p></article>
+            <article class="public-card"><span class="public-card-icon">۳</span><h3>بهای تمام‌شده و رشد</h3><p>شناخت دقیق‌تر هزینه‌ها و عملکرد فروش برای تصمیم‌گیری آگاهانه‌تر درباره‌ی قیمت‌گذاری و فرصت‌های توسعه.</p></article>
+        </div>
+    </section>
+
+    <section class="public-card public-section">
+        <p class="public-kicker">گام بعدی</p>
+        <h2>اولویت کارخانه‌ات را مشخص کن</h2>
+        <p class="public-lead">اگر مالک یا مدیر کارخانه‌ی تیرچه هستید، ارزیابی اولیه‌ی RTS کمک می‌کند درباره‌ی وضعیت مدیریت، تولید، کیفیت و سودآوری تصویر منظم‌تری به دست آورید. پس از ثبت، نتیجه برای شروع گفت‌وگو در اختیار شما قرار می‌گیرد.</p>
+        <a class="public-button" href="/assessment">شروع ارزیابی کارخانه</a>
+    </section>
 </div>

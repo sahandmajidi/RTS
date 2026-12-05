@@ -3,7 +3,7 @@
 
 <section class="public-page-heading">
     <div class="public-container">
-        <p class="public-kicker">SERVICES / RTS METHOD</p>
+        <p class="public-kicker">منتورینگ اجرایی و توسعه کارخانه‌های تیرچه</p>
         <h1>@Model.PageContent.Heading</h1>
         <p>@Model.PageContent.Summary</p>
     </div>
@@ -31,6 +31,19 @@
                 }
                 <h2>@package.Title</h2>
                 <p>@package.Summary</p>
+                @foreach (var descriptionParagraph in package.Description.Replace("\r", string.Empty).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(2))
+                {
+                    <p>@descriptionParagraph</p>
+                }
+                @if (!string.IsNullOrWhiteSpace(package.Highlights))
+                {
+                    <ul class="public-list">
+                        @foreach (var highlight in package.Highlights.Replace("\r", string.Empty).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                        {
+                            <li>@highlight</li>
+                        }
+                    </ul>
+                }
                 @if (!string.IsNullOrWhiteSpace(package.Duration))
                 {
                     <p><strong>مدت همراهی:</strong> @package.Duration</p>
@@ -38,5 +51,22 @@
                 <a class="public-button secondary" href="/services/@package.Slug">جزئیات خدمت</a>
             </article>
         }
+    </section>
+
+    <section class="public-section">
+        <div class="public-split">
+            <article class="public-card">
+                <p class="public-kicker">روش شروع همکاری</p>
+                <h2>از تشخیص نیاز تا انتخاب مسیر</h2>
+                <p>گام اول، شناخت مسئله‌ی اصلی کارخانه است: کیفیت محصول ناپایدار است؟ برنامه‌ریزی تولید دشوار شده؟ کارها به مدیر وابسته‌اند؟ یا تصویر روشنی از هزینه و سود وجود ندارد؟ پاسخ این پرسش‌ها کمک می‌کند دامنه‌ی همکاری دقیق‌تر انتخاب شود.</p>
+                <p>پس از ارزیابی، اولویت‌ها بر اساس اثرشان بر عملکرد و آمادگی تیم مرتب می‌شوند. برنامه‌ی اجرایی باید متناسب با منابع و ظرفیت واقعی کارخانه باشد؛ نه فهرستی از کارهای سنگین که روی کاغذ می‌ماند.</p>
+            </article>
+            <aside class="public-form-card">
+                <p class="public-kicker">توجه به دامنه‌ی خدمت</p>
+                <h2>نتیجه بر اساس شرایط هر کارخانه</h2>
+                <p>خدمات RTS مسیر مشاوره و بهبود مدیریت و تولید هستند. صدور مجوز، پروانه‌ی کاربرد علامت استاندارد، تأیید طراحی سازه یا تضمین نتیجه‌ی مالی در دامنه‌ی این خدمات قرار نمی‌گیرد و باید از مرجع یا متخصص ذی‌صلاح پیگیری شود.</p>
+                <a class="public-button" href="/assessment">ارزیابی اولیه‌ی کارخانه</a>
+            </aside>
+        </div>
     </section>
 </div>

@@ -9,7 +9,7 @@
     <div class="public-container">
         <p class="public-kicker">FACTORY ASSESSMENT</p>
         <h1>ارزیابی اولیه کارخانه یا کارگاه</h1>
-        <p>@(Model.Questionnaire?.Template.Introduction ?? "با چند پرسش درباره مدیریت، تولید و سودآوری، اولویت‌های بهبود مجموعه را مشخص کنید.")</p>
+        <p>@(Model.Questionnaire?.Template.Introduction ?? "وضعیت مدیریت، تولید، کنترل کیفیت و سودآوری کارخانه را مرور کنید؛ سپس نتیجه‌ی اولیه را برای شروع گفت‌وگو درباره‌ی اولویت‌های بهبود ببینید.")</p>
     </div>
 </section>
 
@@ -49,7 +49,7 @@
             <section class="public-form-card">
                 <p class="public-kicker">FACTORY CHECKUP</p>
                 <h2>ارزیابی وضعیت مجموعه</h2>
-                <p>فرم در @Model.Questionnaire.Sections.Count مرحله محوری تکمیل می‌شود. پاسخ‌ها برای پیگیری همین درخواست استفاده خواهند شد.</p>
+                <p>پرسشنامه در @Model.Questionnaire.Sections.Count مرحله تکمیل می‌شود و شش حوزه‌ی مدیریت، برنامه‌ریزی تولید، کنترل کیفیت، انبار، نیروی انسانی و مالی را مرور می‌کند. پاسخ‌ها برای محاسبه‌ی نتیجه‌ی اولیه و پیگیری همین درخواست استفاده می‌شوند.</p>
                 @if (!string.IsNullOrWhiteSpace(Model.LookupMessage))
                 {
                     <div class="public-note" role="status">@Model.LookupMessage</div>
@@ -68,7 +68,7 @@
                         <label class="public-field full"><span>نام کارخانه یا کارگاه</span><input asp-for="Input.FactoryName" data-step-required /><span asp-validation-for="Input.FactoryName"></span></label>
                         <label class="public-field"><span>شهر</span><input asp-for="Input.City" data-step-required /><span asp-validation-for="Input.City"></span></label>
                         <label class="public-field"><span>نوع فعالیت</span><input asp-for="Input.BusinessType" placeholder="مثلاً تولید تیرچه صنعتی" /></label>
-                        <label class="public-field"><span>ظرفیت تولید ماهانه (متر)</span><input asp-for="Input.MonthlyCapacity" type="number" min="0" step="0.01" /></label>
+                        <label class="public-field"><span>ظرفیت تولید ماهانه (متر)</span><input asp-for="Input.MonthlyCapacity" type="number" min="0" step="0.01" /><small>اگر ظرفیت را با واحد دیگری ثبت می‌کنید، نوع فعالیت را هم بنویسید.</small></label>
                         <label class="public-field"><span>سابقه فعالیت (سال)</span><input asp-for="Input.YearsOperating" type="number" min="0" max="200" /></label>
                         <div class="assessment-step-actions"><span></span><button class="public-button" type="button" data-assessment-next>ادامه</button></div>
                     </section>
@@ -116,7 +116,7 @@
 
                     <section class="assessment-step" data-assessment-step data-step-title="اطلاعات تماس" hidden>
                         <h3>دریافت نتیجه و پیگیری</h3>
-                        <p>نتیجه اولیه پس از ثبت نمایش داده می‌شود. تیم ما برای گفت‌وگو درباره اولویت‌ها با شما تماس می‌گیرد.</p>
+                        <p>پس از ثبت پاسخ‌ها، نتیجه‌ی اولیه را می‌بینید. تیم برای گفت‌وگو درباره‌ی اولویت‌های کارخانه با شما تماس می‌گیرد.</p>
                         <label class="public-field"><span>نام و نام خانوادگی</span><input asp-for="Input.ContactName" data-step-required autocomplete="name" /><span asp-validation-for="Input.ContactName"></span></label>
                         <label class="public-field"><span>شماره همراه</span><input asp-for="Input.Phone" data-step-required type="tel" inputmode="tel" autocomplete="tel" placeholder="۰۹۱۲..." /><span asp-validation-for="Input.Phone"></span></label>
                         <label class="assessment-consent"><input asp-for="Input.Consent" data-step-required /> با ذخیره اطلاعات برای ارائه نتیجه و پیگیری درخواست موافقم.</label>
@@ -135,11 +135,27 @@
                 <ul class="public-list">
                     <li>نقاط قابل بهبود تولید و تصمیم‌گیری را مشخص کنید.</li>
                     <li>نتیجه اولیه را برای گفت‌وگوی تخصصی با خود نگه دارید.</li>
-                    <li>اطلاعات تماس و پاسخ‌ها فقط در پنل ارزیابی قابل مشاهده‌اند.</li>
+                    <li>اطلاعات تماس و پاسخ‌ها فقط برای کاربران مجاز پنل ارزیابی قابل مشاهده‌اند.</li>
                 </ul>
                 <div class="public-note">این پرسشنامه یک ارزیابی اولیه است؛ نتیجه آن نظر فنی قطعی درباره سازه یا گواهی استاندارد نیست.</div>
             </aside>
         </div>
+    }
+
+    @if (Model.Result is null)
+    {
+        <section class="public-section">
+            <div class="public-section-heading">
+                <div><p class="public-kicker">چرا ارزیابی اولیه؟</p><h2>پیش از انتخاب راهکار، وضعیت فعلی را بشناسید.</h2></div>
+                <p>ارزیابی برای ایجاد یک نقطه‌ی شروع مشترک است؛ نه صدور حکم قطعی درباره‌ی عملکرد یا کیفیت فنی محصولات کارخانه.</p>
+            </div>
+            <div class="public-card-grid">
+                <article class="public-card"><h3>مرور چند حوزه‌ی مدیریتی</h3><p>پرسش‌ها موضوع‌هایی از مدیریت و ساختار تا تولید، کیفیت، انبار، نیروی انسانی و سودآوری را پوشش می‌دهند.</p></article>
+                <article class="public-card"><h3>نتیجه‌ی فوری و قابل پیگیری</h3><p>پس از ثبت، امتیاز کلی و امتیاز هر محور نمایش داده می‌شود. کد پیگیری را نگه دارید تا بعداً نتیجه را دوباره ببینید.</p></article>
+                <article class="public-card"><h3>شروع گفت‌وگوی تخصصی</h3><p>نتیجه کمک می‌کند درباره‌ی اولویت‌های بهبود گفت‌وگوی دقیق‌تری داشته باشید و در صورت نیاز مسیر منتورینگ یا ارزیابی حضوری را بررسی کنید.</p></article>
+            </div>
+            <div class="public-note">این پرسشنامه جایگزین ممیزی استاندارد، بررسی مهندسی، بازرسی ایمنی یا بازدید فنی کارخانه نیست. امتیازها بر اساس پاسخ‌های ثبت‌شده محاسبه می‌شوند.</div>
+        </section>
     }
 </div>
 

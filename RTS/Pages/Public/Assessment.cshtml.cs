@@ -21,6 +21,7 @@ public sealed class AssessmentModel(IRtsAssessmentService assessmentService) : P
         LoadPageData();
         if (!string.IsNullOrWhiteSpace(trackingCode))
         {
+            ViewData["Robots"] = "noindex,nofollow";
             Result = assessmentService.GetPublicResult(trackingCode.Trim().ToUpperInvariant());
             if (Result is null)
                 LookupMessage = "نتیجه‌ای با این کد پیگیری پیدا نشد.";
@@ -73,8 +74,8 @@ public sealed class AssessmentModel(IRtsAssessmentService assessmentService) : P
     {
         Questionnaire = assessmentService.GetPublishedQuestionnaire();
         ViewData["Title"] = "ارزیابی کارخانه یا کارگاه";
-        ViewData["SeoTitle"] = "ارزیابی اولیه کارخانه | جمال رحیمی";
-        ViewData["MetaDescription"] = "با ارزیابی اولیه مدیریت، تولید و سودآوری، اولویت‌های بهبود کارخانه را پیدا کنید.";
+        ViewData["SeoTitle"] = "ارزیابی کارخانه تیرچه | جمال رحیمی‌پور و RTS";
+        ViewData["MetaDescription"] = "وضعیت مدیریت، تولید، کنترل کیفیت، انبار، نیروی انسانی و سودآوری کارخانه‌ی تیرچه را در ارزیابی اولیه RTS بررسی کنید.";
         ViewData["CanonicalUrl"] = "https://jamalrahimi.com/assessment";
         EnsureAnswersMatchQuestionnaire();
     }

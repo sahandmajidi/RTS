@@ -23,13 +23,11 @@ public sealed class PriceModel(IRtsPricingService pricingService) : PublicPageMo
     public IActionResult OnGet(string? trackingCode)
     {
         LoadProducts();
-        ViewData["Title"] = "محاسبه قیمت تیرچه";
-        ViewData["SeoTitle"] = "محاسبه قیمت تیرچه | جمال رحیمی";
-        ViewData["MetaDescription"] = "برآورد بهای تمام‌شده یا قیمت خرید تیرچه بر اساس recipe محصول و نرخ‌های فعال ثبت‌شده.";
-        ViewData["CanonicalUrl"] = "https://jamalrahimi.com/price";
+        SetSeoMetadata();
 
         if (!string.IsNullOrWhiteSpace(trackingCode))
         {
+            ViewData["Robots"] = "noindex,nofollow";
             Calculation = pricingService.GetCalculation(trackingCode.Trim().ToUpperInvariant());
             if (Calculation is null)
                 LookupMessage = "محاسبه‌ای با این کد پیگیری پیدا نشد.";
@@ -41,10 +39,7 @@ public sealed class PriceModel(IRtsPricingService pricingService) : PublicPageMo
     public IActionResult OnPostCalculate()
     {
         LoadProducts();
-        ViewData["Title"] = "محاسبه قیمت تیرچه";
-        ViewData["SeoTitle"] = "محاسبه قیمت تیرچه | جمال رحیمی";
-        ViewData["MetaDescription"] = "برآورد بهای تمام‌شده یا قیمت خرید تیرچه بر اساس recipe محصول و نرخ‌های فعال ثبت‌شده.";
-        ViewData["CanonicalUrl"] = "https://jamalrahimi.com/price";
+        SetSeoMetadata();
 
         if (!ModelState.IsValid)
             return Page();
@@ -66,6 +61,14 @@ public sealed class PriceModel(IRtsPricingService pricingService) : PublicPageMo
     }
 
     private void LoadProducts() => Products = pricingService.GetEnabledProducts();
+
+    private void SetSeoMetadata()
+    {
+        ViewData["Title"] = "محاسبه قیمت تیرچه";
+        ViewData["SeoTitle"] = "محاسبه قیمت تیرچه | برآورد بهای تولید و خرید";
+        ViewData["MetaDescription"] = "برآورد بهای تمام‌شده تولید یا قیمت خرید تیرچه را بر اساس recipe محصول، نرخ‌های ثبت‌شده، طول سفارش و شهر مقصد بررسی کنید.";
+        ViewData["CanonicalUrl"] = "https://jamalrahimi.com/price";
+    }
 
     public sealed class CalculatorInput
     {

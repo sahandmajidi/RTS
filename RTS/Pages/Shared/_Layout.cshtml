@@ -1,5 +1,49 @@
 @{
     var pageStyles = ViewData["PageStyles"] as string;
+    var title = ViewData["SeoTitle"] as string;
+    if (string.IsNullOrWhiteSpace(title))
+        title = $"{ViewData["Title"]} | جمال رحیمی‌پور";
+    var description = ViewData["MetaDescription"] as string;
+    if (string.IsNullOrWhiteSpace(description))
+        description = "جمال رحیمی‌پور؛ کارآفرین صنعتی و منتور کارخانه‌های تیرچه در مسیر استانداردسازی تولید، سیستم‌سازی مدیریت و رشد سودآور.";
+    var canonical = ViewData["CanonicalUrl"] as string;
+    if (string.IsNullOrWhiteSpace(canonical))
+        canonical = $"https://jamalrahimi.com{Context.Request.PathBase}{Context.Request.Path}";
+    var robots = ViewData["Robots"] as string ?? "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1";
+    var schema = new Dictionary<string, object>
+    {
+        ["@context"] = "https://schema.org",
+        ["@graph"] = new object[]
+        {
+            new Dictionary<string, object>
+            {
+                ["@type"] = "Person",
+                ["@id"] = "https://jamalrahimi.com/#person",
+                ["name"] = "جمال رحیمی‌پور",
+                ["url"] = "https://jamalrahimi.com/about",
+                ["jobTitle"] = "کارآفرین صنعتی و منتور تخصصی صنعت تیرچه",
+                ["knowsAbout"] = new[] { "مدیریت کارخانه تیرچه", "استانداردسازی تولید", "سیستم‌سازی", "کنترل کیفیت", "بهای تمام‌شده و سودآوری" }
+            },
+            new Dictionary<string, object>
+            {
+                ["@type"] = "WebSite",
+                ["@id"] = "https://jamalrahimi.com/#website",
+                ["name"] = "جمال رحیمی‌پور | Rahimi Tircheh System",
+                ["url"] = "https://jamalrahimi.com/",
+                ["inLanguage"] = "fa-IR",
+                ["publisher"] = new Dictionary<string, string> { ["@id"] = "https://jamalrahimi.com/#person" }
+            },
+            new Dictionary<string, object>
+            {
+                ["@type"] = "WebPage",
+                ["url"] = canonical,
+                ["name"] = title,
+                ["description"] = description,
+                ["inLanguage"] = "fa-IR",
+                ["isPartOf"] = new Dictionary<string, string> { ["@id"] = "https://jamalrahimi.com/#website" }
+            }
+        }
+    };
 }
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
@@ -7,8 +51,20 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#123c32" />
-    <meta name="description" content="جمال رحیمی؛ منتور تخصصی صنعت تیرچه برای استانداردسازی، سیستم‌سازی و سودآوری کارخانه‌ها." />
-    <title>@ViewData["Title"] - جمال رحیمی</title>
+    <meta name="description" content="@description" />
+    <meta name="robots" content="@robots" />
+    <link rel="canonical" href="@canonical" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="جمال رحیمی‌پور | RTS" />
+    <meta property="og:title" content="@title" />
+    <meta property="og:description" content="@description" />
+    <meta property="og:url" content="@canonical" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="@title" />
+    <meta name="twitter:description" content="@description" />
+    <title>@title</title>
+    <script type="application/ld+json">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(schema))</script>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     @if (!string.IsNullOrWhiteSpace(pageStyles))
     {

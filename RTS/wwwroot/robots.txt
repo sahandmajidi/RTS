@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /App/
+Disallow: /Login
+Disallow: /Logout
+
+Sitemap: https://jamalrahimi.com/sitemap.xml
