@@ -265,11 +265,11 @@ public sealed class PricesModel(IRtsPricingService pricingService) : RtsPermissi
 
     private static IReadOnlyList<(PricingComponentKind Kind, string Code, string Title, decimal Amount)> StarterSpecifications() =>
     [
-        (PricingComponentKind.TircheRebarOption, "REBAR-08", "میلگرد ۸", 55350m),
-        (PricingComponentKind.TircheRebarOption, "REBAR-10", "میلگرد ۱۰", 83500m),
-        (PricingComponentKind.TircheRebarOption, "REBAR-12", "میلگرد ۱۲", 120150m),
-        (PricingComponentKind.TircheRebarOption, "REBAR-14", "میلگرد ۱۴", 157400m),
-        (PricingComponentKind.TircheRebarOption, "REBAR-16", "میلگرد ۱۶", 206400m),
+        (PricingComponentKind.TircheRebarOption, "REBAR-08", "میلگرد A36 سایز ۸", 55350m),
+        (PricingComponentKind.TircheRebarOption, "REBAR-10", "میلگرد A36 سایز ۱۰", 83500m),
+        (PricingComponentKind.TircheRebarOption, "REBAR-12", "میلگرد A36 سایز ۱۲", 120150m),
+        (PricingComponentKind.TircheRebarOption, "REBAR-14", "میلگرد A36 سایز ۱۴", 157400m),
+        (PricingComponentKind.TircheRebarOption, "REBAR-16", "میلگرد A36 سایز ۱۶", 206400m),
         (PricingComponentKind.TircheZigzagOption, "ZIGZAG-DOUBLE-4", "زیگزاگ دوبل ۴", 83800m),
         (PricingComponentKind.TircheZigzagOption, "ZIGZAG-DOUBLE-4.3", "زیگزاگ دوبل ۴٫۳", 97000m),
         (PricingComponentKind.TircheZigzagOption, "ZIGZAG-DOUBLE-4.5", "زیگزاگ دوبل ۴٫۵", 107300m),

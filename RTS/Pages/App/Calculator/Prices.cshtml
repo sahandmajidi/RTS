@@ -32,7 +32,7 @@
     <form method="post" asp-page-handler="Add" class="admin-form">
         <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
         <label class="admin-field">نوع نرخ<select asp-for="Rate.Kind" asp-items="Html.GetEnumSelectList<PricingComponentKind>()"></select></label>
-        <label class="admin-field">کد مشخصات<input asp-for="Rate.SpecificationCode" dir="ltr" placeholder="REBAR-12-A3" /><span asp-validation-for="Rate.SpecificationCode"></span></label>
+        <label class="admin-field">کد مشخصات<input asp-for="Rate.SpecificationCode" dir="ltr" placeholder="REBAR-12" /><span asp-validation-for="Rate.SpecificationCode"></span></label>
         <label class="admin-field">عنوان نرخ<input asp-for="Rate.Title" /><span asp-validation-for="Rate.Title"></span></label>
         <label class="admin-field">واحد نرخ<input asp-for="Rate.Unit" placeholder="کیلوگرم، مترمکعب، متر" /><span asp-validation-for="Rate.Unit"></span></label>
         <label class="admin-field">مبلغ<input asp-for="Rate.Amount" type="number" min="0.01" step="0.01" /><span asp-validation-for="Rate.Amount"></span></label>
