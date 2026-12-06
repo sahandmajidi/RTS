@@ -1,0 +1,34 @@
+@page
+@model RTS.Pages.App.Content.Articles.EditModel
+@{
+    ViewData["Title"] = Model.Article.Id == 0 ? "مقاله جدید" : "ویرایش مقاله";
+    ViewData["ActiveNav"] = "content";
+}
+
+<div class="page-heading">
+    <div><p class="admin-eyebrow">CONTENT / ARTICLE EDITOR</p><h1>@ViewData["Title"]</h1><p>محتوای مقاله به‌صورت متن ساده ذخیره می‌شود؛ هر پاراگراف را در یک خط جداگانه وارد کنید.</p></div>
+    <a class="admin-button secondary" asp-page="/App/Content/Articles">بازگشت به مقالات</a>
+</div>
+
+<section class="admin-card form-card">
+    <form method="post" asp-page-handler="Save" class="admin-form">
+        <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
+        <input asp-for="Article.Id" type="hidden" />
+        <label class="admin-field full">عنوان مقاله<input asp-for="Article.Title" maxlength="180" /><span asp-validation-for="Article.Title"></span></label>
+        <label class="admin-field">Slug لاتین<input asp-for="Article.Slug" dir="ltr" maxlength="180" /><span asp-validation-for="Article.Slug"></span></label>
+        <label class="admin-field">دسته‌بندی<select asp-for="Article.CategoryId"><option value="0">انتخاب دسته‌بندی</option>@foreach (var category in Model.Categories){<option value="@category.Id">@category.Name</option>}</select></label>
+        <label class="admin-field full">خلاصه مقاله<textarea asp-for="Article.Excerpt" rows="3" maxlength="800"></textarea><span asp-validation-for="Article.Excerpt"></span></label>
+        <label class="admin-field full">متن مقاله<textarea asp-for="Article.Body" rows="16"></textarea><span asp-validation-for="Article.Body"></span></label>
+        <label class="admin-field">نام نویسنده<input asp-for="Article.AuthorName" maxlength="120" /></label>
+        <label class="admin-field">تصویر شاخص<select asp-for="Article.FeaturedMediaId"><option value="">بدون تصویر</option>@foreach (var asset in Model.MediaAssets){<option value="@asset.Id">@asset.Title</option>}</select></label>
+        <label class="admin-field">عنوان SEO<input asp-for="Article.SeoTitle" maxlength="180" /><span asp-validation-for="Article.SeoTitle"></span></label>
+        <label class="admin-field">توضیحات SEO<textarea asp-for="Article.SeoDescription" rows="3" maxlength="320"></textarea><span asp-validation-for="Article.SeoDescription"></span></label>
+        <label class="admin-checkbox full"><input asp-for="Article.IsPublished" /> مقاله منتشر شود</label>
+        <button class="admin-button full" type="submit">ذخیره مقاله</button>
+    </form>
+</section>
+
+@if (Model.MediaAssets.Count == 0)
+{
+    <p class="admin-note">برای افزودن تصویر شاخص، ابتدا از <a asp-page="/App/Content/Media">کتابخانه رسانه</a> تصویری بارگذاری کنید.</p>
+}

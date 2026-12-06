@@ -22,6 +22,7 @@ builder.Services.AddCommonApplicationServices<RtsDbContext>(
     typeof(Program).Assembly);
 
 builder.Services.AddScoped<ITimeService, RtsTimeService>();
+builder.Services.AddScoped<RtsMediaStorage>();
 
 var app = builder.Build();
 
@@ -38,6 +39,7 @@ using (var scope = app.Services.CreateScope())
     RtsMenuSeeder.Seed(db);
     RtsContentSeeder.Seed(db);
     RtsAssessmentSeeder.Seed(db);
+    RtsCmsSeeder.Seed(db);
 }
 
 // Configure the HTTP request pipeline.
@@ -49,6 +51,8 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseStaticFiles();
 
 app.UseRouting();
 

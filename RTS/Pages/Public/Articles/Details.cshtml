@@ -1,0 +1,31 @@
+@page "/articles/{slug}"
+@model RTS.Pages.Public.Articles.DetailsModel
+@{
+    ViewData["Title"] = Model.Article.Title;
+}
+
+<article class="public-container public-article-detail">
+    <nav class="public-breadcrumb" aria-label="مسیر صفحه"><a href="/">خانه</a><span>/</span><a href="/articles">مقالات</a><span>/</span><span>@Model.Article.Title</span></nav>
+    <header class="public-article-heading">
+        <span class="public-kicker">@Model.Article.Category?.Name</span>
+        <h1>@Model.Article.Title</h1>
+        <p class="public-lead">@Model.Article.Excerpt</p>
+        <div class="public-article-meta"><span>نویسنده: @Model.Article.AuthorName</span><time datetime="@Model.Article.PublishedAtUtc?.ToString("yyyy-MM-dd")">@Model.Article.PublishedAtUtc?.ToLocalTime().ToString("yyyy/MM/dd")</time></div>
+    </header>
+    @if (Model.Article.FeaturedMedia is not null)
+    {
+        <figure class="public-article-cover"><img src="@Model.Article.FeaturedMedia.Url" alt="@Model.Article.FeaturedMedia.AltText" /><figcaption>@Model.Article.FeaturedMedia.Title</figcaption></figure>
+    }
+    <div class="public-article-content">
+        @foreach (var paragraph in Model.BodyParagraphs)
+        {
+            <p>@paragraph</p>
+        }
+    </div>
+    <section class="public-card public-article-cta">
+        <p class="public-kicker">گام بعدی</p><h2>اولویت کارخانه‌ات را روشن کن</h2>
+        <p>برای بررسی وضعیت تولید، مدیریت و کیفیت کارخانه می‌توانی ارزیابی اولیه را تکمیل کنی.</p>
+        <a class="public-button" href="/assessment">شروع ارزیابی کارخانه</a>
+        <a class="text-link" href="/articles">بازگشت به مقالات</a>
+    </section>
+</article>

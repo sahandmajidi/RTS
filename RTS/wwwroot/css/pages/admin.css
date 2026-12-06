@@ -167,6 +167,19 @@ body.admin-body { min-height: 100vh; color: var(--admin-text); background: var(-
 .assessment-admin-details p { margin: 0 0 10px; line-height: 1.8; }
 .assessment-admin-details p:last-child { margin-bottom: 0; }
 .assessment-option-editor { grid-template-columns: minmax(0, 1fr) minmax(90px, .35fr) auto; align-items: end; padding: 12px; border: 1px solid var(--admin-border); border-radius: 10px; background: var(--admin-field); }
+.cms-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cms-actions form { margin: 0; }
+.table-subtitle { display: block; margin-top: 4px; color: var(--admin-muted); font-size: .62rem; }
+.admin-empty-state, .admin-note { margin: 12px 0; padding: 14px; border: 1px solid var(--admin-border); border-radius: 10px; color: var(--admin-muted); background: var(--admin-field); font-size: .72rem; line-height: 1.8; }
+.admin-note a { color: var(--admin-accent); }
+.cms-media-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.cms-media-card { overflow: hidden; border: 1px solid var(--admin-border); border-radius: 11px; background: var(--admin-field); }
+.cms-media-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--admin-surface); }
+.cms-media-card > div { display: grid; gap: 5px; padding: 10px; color: var(--admin-muted); font-size: .61rem; }
+.cms-media-card strong { color: var(--admin-text); font-size: .69rem; }
+.cms-media-card code { overflow-wrap: anywhere; color: var(--admin-muted); }
+.cms-gallery-row { display: flex; align-items: center; gap: 9px; }
+.cms-gallery-row img { width: 52px; height: 42px; border-radius: 6px; object-fit: cover; }
 .assessment-option-editor .admin-checkbox { white-space: nowrap; }
 .content-modules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
 .module-card { position: relative; min-height: 190px; display: flex; flex-direction: column; padding: 20px; border: 1px solid var(--admin-border); border-radius: 14px; background: var(--admin-surface); }
@@ -203,6 +216,7 @@ body.admin-body { min-height: 100vh; color: var(--admin-text); background: var(-
   .topbar-status { display: none; }
   .admin-form { grid-template-columns: 1fr; }
   .assessment-option-editor { grid-template-columns: 1fr; }
+  .cms-media-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .admin-field.full { grid-column: auto; }
   .card-header, .card-body, .form-card { padding-inline: 15px; }
   .content-intro-card { align-items: flex-start; flex-direction: column; }

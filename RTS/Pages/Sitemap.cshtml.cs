@@ -5,7 +5,7 @@ using Services.Content;
 
 namespace RTS.Pages;
 
-public sealed class SitemapModel(IRtsContentService contentService) : PageModel
+public sealed class SitemapModel(IRtsContentService contentService, IRtsCmsService cmsService) : PageModel
 {
     private const string SiteRoot = "https://jamalrahimi.com";
 
@@ -19,15 +19,25 @@ public sealed class SitemapModel(IRtsContentService contentService) : PageModel
             SitemapUrl(sitemap, "/services", "0.9"),
             SitemapUrl(sitemap, "/assessment", "0.8"),
             SitemapUrl(sitemap, "/price", "0.7"),
-            SitemapUrl(sitemap, "/articles", "0.8"),
-            SitemapUrl(sitemap, "/gallery", "0.6"),
             SitemapUrl(sitemap, "/seminars", "0.7")
         };
+
+        if (cmsService.HasPublishedArticles())
+            urls.Add(SitemapUrl(sitemap, "/articles", "0.8"));
+        if (cmsService.HasPublishedGalleryItems())
+            urls.Add(SitemapUrl(sitemap, "/gallery", "0.6"));
 
         urls.AddRange(contentService.GetPublishedPackages().Select(package =>
         {
             var url = SitemapUrl(sitemap, $"/services/{Uri.EscapeDataString(package.Slug)}", "0.7");
             url.Add(new XElement(sitemap + "lastmod", package.UpdatedAtUtc.ToString("yyyy-MM-dd")));
+            return url;
+        }));
+
+        urls.AddRange(cmsService.GetPublishedArticlesForSitemap().Select(article =>
+        {
+            var url = SitemapUrl(sitemap, $"/articles/{Uri.EscapeDataString(article.Slug)}", "0.7");
+            url.Add(new XElement(sitemap + "lastmod", article.UpdatedAtUtc.ToString("yyyy-MM-dd")));
             return url;
         }));
 

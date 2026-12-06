@@ -1,0 +1,38 @@
+@page
+@model RTS.Pages.App.Content.MediaModel
+@{
+    ViewData["Title"] = "کتابخانه رسانه";
+    ViewData["ActiveNav"] = "content";
+}
+
+<div class="page-heading">
+    <div><p class="admin-eyebrow">CONTENT / MEDIA LIBRARY</p><h1>کتابخانه رسانه</h1><p>تصویرهای مقالات و گالری را بارگذاری و متن جایگزین آن‌ها را برای دسترس‌پذیری و SEO ثبت کنید.</p></div>
+    <a class="admin-button secondary" asp-page="/App/Content">بازگشت به محتوا</a>
+</div>
+
+<section class="admin-card form-card">
+    <form method="post" asp-page-handler="Upload" enctype="multipart/form-data" class="admin-form">
+        <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
+        <label class="admin-field full">فایل تصویر<input asp-for="Upload" type="file" accept="image/jpeg,image/png,image/webp,image/gif" /><span asp-validation-for="Upload"></span><small>قالب‌های JPG، PNG، WebP و GIF؛ حداکثر ۱۰ مگابایت.</small></label>
+        <label class="admin-field">عنوان رسانه<input asp-for="Title" maxlength="160" /><span asp-validation-for="Title"></span></label>
+        <label class="admin-field">متن جایگزین تصویر<input asp-for="AltText" maxlength="240" /><span asp-validation-for="AltText"></span></label>
+        <button class="admin-button full" type="submit">بارگذاری تصویر</button>
+    </form>
+</section>
+
+<section class="admin-card table-card">
+    <div class="section-heading"><div><p class="admin-eyebrow">UPLOADED MEDIA</p><h2>فایل‌های رسانه</h2></div><span class="badge">@Model.Assets.Count فایل</span></div>
+    @if (Model.Assets.Count == 0)
+    {
+        <p class="admin-empty-state">هنوز تصویری بارگذاری نشده است.</p>
+    }
+    else
+    {
+        <div class="cms-media-grid">
+            @foreach (var asset in Model.Assets)
+            {
+                <article class="cms-media-card"><img src="@asset.Url" alt="@asset.AltText" loading="lazy" /><div><strong>@asset.Title</strong><span>@asset.ContentType · @((asset.SizeBytes / 1024).ToString("N0")) KB</span><code dir="ltr">@asset.Url</code><span>@asset.UploadedAtUtc.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</span></div></article>
+            }
+        </div>
+    }
+</section>

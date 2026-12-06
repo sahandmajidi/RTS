@@ -3,6 +3,7 @@ using Persistence.Common;
 using Entities;
 using Entities.Pricing;
 using Entities.Assessment;
+using Entities.Content;
 
 namespace Persistence;
 
@@ -29,6 +30,10 @@ public sealed class RtsDbContext(DbContextOptions<RtsDbContext> options) : Commo
     public DbSet<AssessmentScore> AssessmentScores { get; set; } = null!;
     public DbSet<Lead> Leads { get; set; } = null!;
     public DbSet<LeadActivity> LeadActivities { get; set; } = null!;
+    public DbSet<ContentCategory> ContentCategories { get; set; } = null!;
+    public DbSet<MediaAsset> MediaAssets { get; set; } = null!;
+    public DbSet<Article> Articles { get; set; } = null!;
+    public DbSet<GalleryItem> GalleryItems { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

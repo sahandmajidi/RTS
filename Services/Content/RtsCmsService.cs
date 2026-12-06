@@ -1,0 +1,230 @@
+using Entities.Content;
+using Microsoft.EntityFrameworkCore;
+using Services.Common;
+
+namespace Services.Content;
+
+public sealed class RtsCmsService(IDb db) : IRtsCmsService
+{
+    public IReadOnlyList<Article> GetPublishedArticles(string? categorySlug = null, int page = 1, int pageSize = 9)
+    {
+        IQueryable<Article> query = db.Query<Article>().AsNoTracking()
+            .Include(item => item.Category)
+            .Include(item => item.FeaturedMedia)
+            .Where(item => item.IsPublished && item.PublishedAtUtc != null && item.Category != null && item.Category.IsActive);
+
+        if (!string.IsNullOrWhiteSpace(categorySlug))
+            query = query.Where(item => item.Category != null && item.Category.Slug == categorySlug && item.Category.IsActive);
+
+        var safePageSize = Math.Clamp(pageSize, 1, 50);
+        var safePage = Math.Clamp(page, 1, int.MaxValue / safePageSize);
+        return query.OrderByDescending(item => item.PublishedAtUtc)
+            .Skip((safePage - 1) * safePageSize)
+            .Take(safePageSize)
+            .ToList();
+    }
+
+    public int CountPublishedArticles(string? categorySlug = null)
+    {
+        var query = db.Query<Article>().Where(item => item.IsPublished && item.PublishedAtUtc != null && item.Category != null && item.Category.IsActive);
+        if (!string.IsNullOrWhiteSpace(categorySlug))
+            query = query.Where(item => item.Category != null && item.Category.Slug == categorySlug);
+        return query.Count();
+    }
+
+    public IReadOnlyList<Article> GetPublishedArticlesForSitemap() => db.Query<Article>()
+        .AsNoTracking()
+        .Where(item => item.IsPublished && item.PublishedAtUtc != null && item.Category != null && item.Category.IsActive)
+        .OrderByDescending(item => item.UpdatedAtUtc)
+        .ToList();
+
+    public bool HasPublishedArticles() => db.Query<Article>()
+        .Any(item => item.IsPublished && item.PublishedAtUtc != null && item.Category != null && item.Category.IsActive);
+
+    public Article? GetPublishedArticle(string slug) => db.Query<Article>().AsNoTracking()
+        .Include(item => item.Category)
+        .Include(item => item.FeaturedMedia)
+        .SingleOrDefault(item => item.Slug == slug && item.IsPublished && item.PublishedAtUtc != null && item.Category != null && item.Category.IsActive);
+
+    public IReadOnlyList<Article> GetArticlesForManagement() => db.Query<Article>()
+        .Include(item => item.Category)
+        .Include(item => item.FeaturedMedia)
+        .OrderByDescending(item => item.UpdatedAtUtc)
+        .ToList();
+
+    public Article? GetArticleForManagement(int id) => db.Query<Article>()
+        .Include(item => item.Category)
+        .Include(item => item.FeaturedMedia)
+        .SingleOrDefault(item => item.Id == id);
+
+    public void SaveArticle(Article article)
+    {
+        article.Slug = NormalizeSlug(article.Slug);
+        if (db.Query<Article>().Any(item => item.Id != article.Id && item.Slug == article.Slug))
+            throw new InvalidOperationException("این نشانی برای مقالهٔ دیگری ثبت شده است.");
+
+        if (!db.Query<ContentCategory>().Any(item => item.Id == article.CategoryId && item.Kind == ContentCategoryKind.Article && item.IsActive))
+            throw new InvalidOperationException("دسته‌بندی انتخاب‌شده برای مقاله معتبر نیست.");
+
+        if (article.FeaturedMediaId is not null && !db.Query<MediaAsset>().Any(item => item.Id == article.FeaturedMediaId))
+            throw new InvalidOperationException("رسانهٔ شاخص انتخاب‌شده پیدا نشد.");
+
+        var stored = article.Id > 0 ? db.Set<Article>().SingleOrDefault(item => item.Id == article.Id) : null;
+        if (article.Id > 0 && stored is null)
+            throw new InvalidOperationException("مقاله پیدا نشد.");
+
+        var wasPublished = stored?.IsPublished == true;
+        var target = stored ?? db.Set<Article>().Add(new Article()).Entity;
+        target.CategoryId = article.CategoryId;
+        target.FeaturedMediaId = article.FeaturedMediaId;
+        target.Title = article.Title.Trim();
+        target.Slug = article.Slug;
+        target.Excerpt = article.Excerpt.Trim();
+        target.Body = article.Body.Trim();
+        target.AuthorName = string.IsNullOrWhiteSpace(article.AuthorName) ? "جمال رحیمی‌پور" : article.AuthorName.Trim();
+        target.SeoTitle = article.SeoTitle.Trim();
+        target.SeoDescription = article.SeoDescription.Trim();
+        target.IsPublished = article.IsPublished;
+        target.UpdatedAtUtc = DateTime.UtcNow;
+        if (target.IsPublished)
+            target.PublishedAtUtc = wasPublished ? target.PublishedAtUtc ?? DateTime.UtcNow : DateTime.UtcNow;
+        else
+            target.PublishedAtUtc = null;
+
+        db.Save();
+    }
+
+    public void DeleteArticle(int id)
+    {
+        var article = db.Set<Article>().SingleOrDefault(item => item.Id == id)
+            ?? throw new InvalidOperationException("مقاله پیدا نشد.");
+        db.Set<Article>().Remove(article);
+        db.Save();
+    }
+
+    public IReadOnlyList<ContentCategory> GetCategories(ContentCategoryKind kind, bool activeOnly = true)
+    {
+        var query = db.Query<ContentCategory>().AsNoTracking().Where(item => item.Kind == kind);
+        if (activeOnly)
+            query = query.Where(item => item.IsActive);
+        return query.OrderBy(item => item.SortOrder).ThenBy(item => item.Name).ToList();
+    }
+
+    public void SaveCategory(ContentCategory category)
+    {
+        if (!Enum.IsDefined(category.Kind))
+            throw new InvalidOperationException("نوع دسته‌بندی معتبر نیست.");
+
+        category.Slug = NormalizeSlug(category.Slug);
+        if (db.Query<ContentCategory>().Any(item => item.Id != category.Id && item.Kind == category.Kind && item.Slug == category.Slug))
+            throw new InvalidOperationException("این نشانی برای دسته‌بندی دیگری استفاده شده است.");
+
+        var stored = category.Id > 0 ? db.Set<ContentCategory>().SingleOrDefault(item => item.Id == category.Id) : null;
+        if (category.Id > 0 && stored is null)
+            throw new InvalidOperationException("دسته‌بندی پیدا نشد.");
+
+        if (stored is not null && stored.Kind != category.Kind)
+            throw new InvalidOperationException("نوع دسته‌بندی پس از ایجاد قابل تغییر نیست.");
+
+        var target = stored ?? db.Set<ContentCategory>().Add(new ContentCategory()).Entity;
+        target.Kind = category.Kind;
+        target.Name = category.Name.Trim();
+        target.Slug = category.Slug;
+        target.Description = category.Description.Trim();
+        target.SortOrder = category.SortOrder;
+        target.IsActive = category.IsActive;
+        db.Save();
+    }
+
+    public IReadOnlyList<MediaAsset> GetMediaAssets() => db.Query<MediaAsset>()
+        .AsNoTracking()
+        .OrderByDescending(item => item.UploadedAtUtc)
+        .ToList();
+
+    public MediaAsset SaveMediaAsset(MediaAsset asset)
+    {
+        asset.Title = asset.Title.Trim();
+        asset.AltText = asset.AltText.Trim();
+        asset.UploadedAtUtc = DateTime.UtcNow;
+        db.Set<MediaAsset>().Add(asset);
+        db.Save();
+        return asset;
+    }
+
+    public IReadOnlyList<GalleryItem> GetPublishedGalleryItems(string? categorySlug = null, int page = 1, int pageSize = 12)
+    {
+        IQueryable<GalleryItem> query = db.Query<GalleryItem>().AsNoTracking()
+            .Include(item => item.Category)
+            .Include(item => item.MediaAsset)
+            .Where(item => item.IsPublished && item.PublishedAtUtc != null && item.Category != null && item.Category.IsActive);
+
+        if (!string.IsNullOrWhiteSpace(categorySlug))
+            query = query.Where(item => item.Category != null && item.Category.Slug == categorySlug && item.Category.IsActive);
+
+        var safePageSize = Math.Clamp(pageSize, 1, 50);
+        var safePage = Math.Clamp(page, 1, int.MaxValue / safePageSize);
+        return query.OrderBy(item => item.SortOrder).ThenByDescending(item => item.PublishedAtUtc)
+            .Skip((safePage - 1) * safePageSize)
+            .Take(safePageSize)
+            .ToList();
+    }
+
+    public int CountPublishedGalleryItems(string? categorySlug = null)
+    {
+        var query = db.Query<GalleryItem>().Where(item => item.IsPublished && item.PublishedAtUtc != null && item.Category != null && item.Category.IsActive);
+        if (!string.IsNullOrWhiteSpace(categorySlug))
+            query = query.Where(item => item.Category != null && item.Category.Slug == categorySlug);
+        return query.Count();
+    }
+
+    public bool HasPublishedGalleryItems() => db.Query<GalleryItem>()
+        .Any(item => item.IsPublished && item.PublishedAtUtc != null && item.Category != null && item.Category.IsActive);
+
+    public IReadOnlyList<GalleryItem> GetGalleryItemsForManagement() => db.Query<GalleryItem>()
+        .Include(item => item.Category)
+        .Include(item => item.MediaAsset)
+        .OrderBy(item => item.SortOrder)
+        .ThenByDescending(item => item.UpdatedAtUtc)
+        .ToList();
+
+    public GalleryItem? GetGalleryItemForManagement(int id) => db.Query<GalleryItem>()
+        .Include(item => item.Category)
+        .Include(item => item.MediaAsset)
+        .SingleOrDefault(item => item.Id == id);
+
+    public void SaveGalleryItem(GalleryItem item)
+    {
+        if (!db.Query<ContentCategory>().Any(category => category.Id == item.CategoryId && category.Kind == ContentCategoryKind.Gallery && category.IsActive))
+            throw new InvalidOperationException("دسته‌بندی انتخاب‌شده برای گالری معتبر نیست.");
+        if (!db.Query<MediaAsset>().Any(asset => asset.Id == item.MediaAssetId))
+            throw new InvalidOperationException("تصویر انتخاب‌شده در کتابخانهٔ رسانه پیدا نشد.");
+
+        var stored = item.Id > 0 ? db.Set<GalleryItem>().SingleOrDefault(existing => existing.Id == item.Id) : null;
+        if (item.Id > 0 && stored is null)
+            throw new InvalidOperationException("مورد گالری پیدا نشد.");
+
+        var wasPublished = stored?.IsPublished == true;
+        var target = stored ?? db.Set<GalleryItem>().Add(new GalleryItem()).Entity;
+        target.CategoryId = item.CategoryId;
+        target.MediaAssetId = item.MediaAssetId;
+        target.Title = item.Title.Trim();
+        target.Caption = item.Caption.Trim();
+        target.SortOrder = item.SortOrder;
+        target.IsPublished = item.IsPublished;
+        target.UpdatedAtUtc = DateTime.UtcNow;
+        target.PublishedAtUtc = target.IsPublished
+            ? wasPublished ? target.PublishedAtUtc ?? DateTime.UtcNow : DateTime.UtcNow
+            : null;
+        db.Save();
+    }
+
+    public void DeleteGalleryItem(int id)
+    {
+        var item = db.Set<GalleryItem>().SingleOrDefault(existing => existing.Id == id)
+            ?? throw new InvalidOperationException("مورد گالری پیدا نشد.");
+        db.Set<GalleryItem>().Remove(item);
+        db.Save();
+    }
+
+    private static string NormalizeSlug(string slug) => slug.Trim().ToLowerInvariant();
+}

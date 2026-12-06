@@ -1,10 +1,7 @@
 @page "/articles"
-@model RTS.Pages.Public.PublicPageModel
+@model RTS.Pages.Public.ArticlesModel
 @{
     ViewData["Title"] = "مقالات مدیریت و تولید کارخانه تیرچه";
-    ViewData["SeoTitle"] = "مقالات صنعت تیرچه | کیفیت، مدیریت و بهای تمام‌شده";
-    ViewData["MetaDescription"] = "راهنماهای کاربردی برای مدیران کارخانه‌های تیرچه درباره‌ی کنترل کیفیت تولید، محاسبه بهای تمام‌شده، سیستم‌سازی و برنامه‌ریزی کارخانه.";
-    ViewData["CanonicalUrl"] = "https://jamalrahimi.com/articles";
 }
 
 <section class="public-page-heading">
@@ -16,38 +13,50 @@
 </section>
 
 <div class="public-container public-page-body">
-    <section class="public-card-grid" aria-label="موضوع‌های مقالات">
-        <article class="public-card"><span class="public-card-icon">کیفیت</span><h2><a href="#quality-guide">کنترل کیفیت تیرچه صنعتی از کجا شروع می‌شود؟</a></h2><p>مواد اولیه، نقاط کنترل فرایند، ثبت نتایج و پیگیری محصول نامنطبق.</p></article>
-        <article class="public-card"><span class="public-card-icon">هزینه</span><h2><a href="#cost-guide">بهای تمام‌شده تیرچه را چطور شفاف‌تر ببینیم؟</a></h2><p>داده‌ی مصرف، نرخ‌های معتبر، دستمزد، سربار و محدودیت‌های یک برآورد.</p></article>
-        <article class="public-card"><span class="public-card-icon">مدیریت</span><h2><a href="#systems-guide">سیستم‌سازی در کارخانه تیرچه یعنی چه؟</a></h2><p>نقش‌ها، روش انجام کار و شاخص‌هایی که مدیریت را قابل پیگیری می‌کنند.</p></article>
-    </section>
+    @if (Model.Categories.Count > 0)
+    {
+        <nav class="public-category-filter" aria-label="دسته‌بندی مقالات">
+            <a class="@(Model.SelectedCategory is null ? "is-active" : "")" href="/articles">همه مقاله‌ها</a>
+            @foreach (var category in Model.Categories)
+            {
+                <a class="@(Model.SelectedCategory == category.Slug ? "is-active" : "")" href="/articles?category=@Uri.EscapeDataString(category.Slug)">@category.Name</a>
+            }
+        </nav>
+    }
 
-    <article class="public-card public-section" id="quality-guide">
-        <p class="public-kicker">مدیریت کیفیت تولید</p>
-        <h2>کنترل کیفیت تیرچه صنعتی از کجا شروع می‌شود؟</h2>
-        <p>کنترل کیفیت فقط با بررسی محصول در پایان خط شکل نمی‌گیرد. برای اینکه ایرادها زودتر دیده شوند، کارخانه باید بداند چه موادی وارد تولید شده‌اند، در هر مرحله چه چیزی باید کنترل شود و نتیجه‌ی بررسی کجا ثبت می‌شود. این اطلاعات کمک می‌کند مسئله از یک تجربه‌ی شفاهی به داده‌ای قابل پیگیری تبدیل شود.</p>
-        <p>یک نقطه‌ی شروع عملی، ترسیم مسیر تولید و مشخص‌کردن نقاط حساس آن است: دریافت مواد اولیه، آماده‌سازی، اتصال اجزا، تولید و کنترل محصول نهایی. در هر مرحله باید مسئول بررسی، روش ثبت نتیجه و نحوه‌ی برخورد با مورد نامنطبق روشن باشد. این کار به معنی جایگزینی الزامات استاندارد نیست؛ معیارهای پذیرش باید با استاندارد ملی معتبر، مشخصات فنی مصوب و نظر مهندس مسئول تطبیق داده شوند.</p>
-        <p>وقتی سوابق کنترل کیفیت منظم باشند، مدیر می‌تواند تغییرات را با گذر زمان مقایسه کند، تکرار ایرادها را ببیند و آموزش یا اصلاح فرایند را بر اساس شواهد انجام دهد. در نتیجه، گفت‌وگو درباره‌ی کیفیت از «به نظر می‌رسد بهتر شده» به «این شاخص در این بازه تغییر کرده» نزدیک‌تر می‌شود.</p>
-        <a class="text-link" href="/services/standardization-90">آشنایی با مسیر استانداردسازی ۹۰روزه</a>
-    </article>
+    @if (Model.Articles.Count == 0)
+    {
+        <section class="public-card public-empty-state"><h2>مقاله‌ای در این دسته منتشر نشده است.</h2><p>برای دیدن همه‌ی مطالب، دسته‌بندی دیگری را انتخاب کنید.</p><a class="text-link" href="/articles">نمایش همه مقاله‌ها</a></section>
+    }
+    else
+    {
+        <section class="public-article-grid" aria-label="مقالات تخصصی صنعت تیرچه">
+            @foreach (var article in Model.Articles)
+            {
+                <article class="public-card public-article-card">
+                    @if (article.FeaturedMedia is not null)
+                    {
+                        <a class="public-article-image" href="/articles/@article.Slug"><img src="@article.FeaturedMedia.Url" alt="@article.FeaturedMedia.AltText" loading="lazy" /></a>
+                    }
+                    <div class="public-article-card-body">
+                        <div class="public-article-meta"><span>@article.Category?.Name</span><time datetime="@article.PublishedAtUtc?.ToString("yyyy-MM-dd")">@article.PublishedAtUtc?.ToLocalTime().ToString("yyyy/MM/dd")</time></div>
+                        <h2><a href="/articles/@article.Slug">@article.Title</a></h2>
+                        <p>@article.Excerpt</p>
+                        <a class="text-link" href="/articles/@article.Slug">خواندن مقاله</a>
+                    </div>
+                </article>
+            }
+        </section>
+    }
 
-    <article class="public-card public-section" id="cost-guide">
-        <p class="public-kicker">بهای تمام‌شده و تصمیم مالی</p>
-        <h2>بهای تمام‌شده‌ی تیرچه را چطور شفاف‌تر ببینیم؟</h2>
-        <p>قیمت‌گذاری زمانی قابل اتکاتر می‌شود که مدیر بداند هر محصول چه مقدار ماده و زمان تولید مصرف می‌کند و نرخ هر جزء بر چه مبنایی ثبت شده است. اگر مقدار مصرف یا نرخ خرید قدیمی باشد، نتیجه‌ی محاسبه هم ممکن است فاصله‌ی زیادی با وضعیت امروز کارخانه داشته باشد.</p>
-        <p>برای شروع، اجزای recipe هر محصول را مشخص کنید؛ سپس واحد مصرف، مقدار مصرف، پرت ثبت‌شده و نرخ معتبر هر جزء را کنار تاریخ و منبع نرخ نگه دارید. دستمزد، انرژی، تعمیرات، سربار، حمل، مالیات و حاشیه‌ی سود نیز باید جداگانه بررسی شوند. یک محاسبه‌گر ساده فقط همان بخش‌هایی را حساب می‌کند که داده‌ی معتبرشان وارد شده است؛ بنابراین خروجی آن لزوماً معادل قیمت فروش یا سود خالص نیست.</p>
-        <p>محاسبه‌گر قیمت RTS بر پایه‌ی recipe و نرخ‌های ثبت‌شده کار می‌کند. تا وقتی اطلاعات معتبر برای همه‌ی اجزای لازم موجود نباشد، عدد نهایی تولید نمی‌کند. این محدودیت عمدی است تا عدد ساختگی به جای اطلاعات واقعی تصمیم‌گیری نشود.</p>
-        <a class="text-link" href="/price">رفتن به محاسبه‌گر قیمت تیرچه</a>
-    </article>
-
-    <article class="public-card public-section" id="systems-guide">
-        <p class="public-kicker">سیستم‌سازی و مدیریت</p>
-        <h2>سیستم‌سازی در کارخانه‌ی تیرچه یعنی چه؟</h2>
-        <p>سیستم‌سازی به معنی اضافه‌کردن فرم و جلسه‌ی بیشتر نیست. یعنی کارهای اصلی کارخانه روش روشن داشته باشند، مسئول هر تصمیم معلوم باشد و مدیر بتواند بفهمد کار طبق انتظار پیش می‌رود یا نیاز به مداخله دارد. اگر همه‌ی پاسخ‌ها فقط نزد مدیر باشند، کوچک‌ترین غیبت او می‌تواند جریان کار را کند کند.</p>
-        <p>برای هر فرایند کلیدی سه سؤال را پاسخ دهید: خروجی مورد انتظار چیست؟ چه کسی مسئول انجام و کنترل آن است؟ چه نشانه‌ای می‌گوید کار درست پیش رفته است؟ پاسخ‌های کوتاه و عملی را مستند کنید، سپس در یک بازه‌ی مشخص مرور کنید که آیا روش واقعاً قابل اجراست. اگر تیم از یک دستورالعمل استفاده نمی‌کند، مسئله فقط «عدم رعایت» نیست؛ شاید روش مبهم، دشوار یا ناسازگار با واقعیت خط تولید باشد.</p>
-        <p>سیستم پایدار با مشارکت کسانی ساخته می‌شود که کار را انجام می‌دهند. ساده شروع کنید، نتایج را بسنجید و روش‌ها را بهبود دهید. هدف این است که تجربه‌ی افراد به دانشی مشترک تبدیل شود و رشد کارخانه فقط به اضافه‌کاری و حضور دائمی مدیر وابسته نماند.</p>
-        <a class="text-link" href="/services/tirche-star">جزئیات منتورینگ تیرچه استار</a>
-    </article>
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="public-pagination" aria-label="صفحه‌بندی مقالات">
+            @if (Model.CurrentPage > 1){<a asp-page="/Public/Articles" asp-route-category="@Model.SelectedCategory" asp-route-page="@(Model.CurrentPage - 1)">قبلی</a>}
+            <span>صفحه @Model.CurrentPage از @Model.TotalPages</span>
+            @if (Model.CurrentPage < Model.TotalPages){<a asp-page="/Public/Articles" asp-route-category="@Model.SelectedCategory" asp-route-page="@(Model.CurrentPage + 1)">بعدی</a>}
+        </nav>
+    }
 
     <section class="public-card public-section">
         <p class="public-kicker">از مطالعه تا اقدام</p>

@@ -1,0 +1,36 @@
+@page
+@model RTS.Pages.App.Content.CategoriesModel
+@using Entities.Content
+@{
+    ViewData["Title"] = "دسته‌بندی محتوا";
+    ViewData["ActiveNav"] = "content";
+}
+
+<div class="page-heading">
+    <div><p class="admin-eyebrow">CONTENT / CATEGORIES</p><h1>دسته‌بندی محتوا</h1><p>دسته‌بندی مقاله‌ها و تصاویر گالری را در این بخش تعریف کنید.</p></div>
+    <a class="admin-button secondary" asp-page="/App/Content">بازگشت به محتوا</a>
+</div>
+
+<section class="admin-card form-card">
+    <form method="post" asp-page-handler="Save" class="admin-form">
+        <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
+        <input asp-for="Category.Id" type="hidden" />
+        <label class="admin-field">نوع محتوا<select asp-for="Category.Kind"><option value="1">مقاله</option><option value="2">گالری</option></select></label>
+        <label class="admin-field">ترتیب<input asp-for="Category.SortOrder" type="number" /></label>
+        <label class="admin-field full">نام دسته‌بندی<input asp-for="Category.Name" /><span asp-validation-for="Category.Name"></span></label>
+        <label class="admin-field">Slug<input asp-for="Category.Slug" dir="ltr" /><span asp-validation-for="Category.Slug"></span></label>
+        <label class="admin-checkbox"><input asp-for="Category.IsActive" /> فعال</label>
+        <label class="admin-field full">توضیحات<textarea asp-for="Category.Description" rows="3"></textarea><span asp-validation-for="Category.Description"></span></label>
+        <button class="admin-button full" type="submit">ذخیره دسته‌بندی</button>
+    </form>
+</section>
+
+<section class="admin-card table-card">
+    <div class="section-heading"><div><p class="admin-eyebrow">CONTENT TAXONOMY</p><h2>دسته‌بندی‌های موجود</h2></div><span class="badge">@Model.Categories.Count مورد</span></div>
+    <div class="table-scroll"><table class="admin-table"><thead><tr><th>نام</th><th>نوع</th><th>Slug</th><th>وضعیت</th><th></th></tr></thead><tbody>
+    @foreach (var category in Model.Categories)
+    {
+        <tr><td>@category.Name</td><td>@(category.Kind == ContentCategoryKind.Article ? "مقاله" : "گالری")</td><td dir="ltr">@category.Slug</td><td><span class="badge">@(category.IsActive ? "فعال" : "غیرفعال")</span></td><td><form method="post" asp-page-handler="Edit"><input type="hidden" name="id" value="@category.Id" /><button class="admin-button secondary" type="submit">ویرایش</button></form></td></tr>
+    }
+    </tbody></table></div>
+</section>
