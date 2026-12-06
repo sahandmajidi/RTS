@@ -6,21 +6,22 @@ namespace Services.Assessment;
 
 public sealed class RtsCrmService(IDb db, ILogger<RtsCrmService> logger) : IRtsCrmService
 {
-    public IReadOnlyList<CrmLeadRow> GetLeads(LeadStatus? status = null, LeadRequestType? requestType = null, string? search = null)
+    public IReadOnlyList<CrmLeadRow> GetLeads(
+        LeadStatus? status = null,
+        LeadRequestType? requestType = null,
+        string? search = null,
+        int page = 1,
+        int pageSize = 50)
     {
-        var query = db.Query<Lead>();
-        if (status is not null)
-            query = query.Where(lead => lead.Status == status.Value);
-        if (requestType is not null)
-            query = query.Where(lead => lead.RequestType == requestType.Value);
-        if (!string.IsNullOrWhiteSpace(search))
-        {
-            var term = search.Trim();
-            query = query.Where(lead => lead.ContactName.Contains(term) || lead.Phone.Contains(term) ||
-                                        lead.Company.Contains(term) || lead.City.Contains(term));
-        }
-
-        var leads = query.OrderByDescending(lead => lead.CreatedAtUtc).Take(500).ToList();
+        var safePageSize = Math.Clamp(pageSize, 1, 100);
+        var safePage = Math.Clamp(page, 1, int.MaxValue / safePageSize);
+        var query = BuildLeadsQuery(status, requestType, search);
+        var leads = query
+            .OrderByDescending(lead => lead.CreatedAtUtc)
+            .ThenByDescending(lead => lead.Id)
+            .Skip((safePage - 1) * safePageSize)
+            .Take(safePageSize)
+            .ToList();
         var leadIds = leads.Select(lead => lead.Id).ToArray();
         var tasks = db.Query<LeadActivity>()
             .Where(activity => leadIds.Contains(activity.LeadId) && activity.Type == LeadActivityType.FollowUpTask && !activity.IsCompleted)
@@ -39,6 +40,27 @@ public sealed class RtsCrmService(IDb db, ILogger<RtsCrmService> logger) : IRtsC
                 NextTaskDueAtUtc = openTasks.FirstOrDefault()?.DueAtUtc
             };
         }).ToList();
+    }
+
+    public int CountLeads(LeadStatus? status = null, LeadRequestType? requestType = null, string? search = null) =>
+        BuildLeadsQuery(status, requestType, search).Count();
+
+    private IQueryable<Lead> BuildLeadsQuery(LeadStatus? status, LeadRequestType? requestType, string? search)
+    {
+        var query = db.Query<Lead>();
+        if (status is not null)
+            query = query.Where(lead => lead.Status == status.Value);
+        if (requestType is not null)
+            query = query.Where(lead => lead.RequestType == requestType.Value);
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            if (term.Length > 100)
+                term = term[..100];
+            query = query.Where(lead => lead.ContactName.Contains(term) || lead.Phone.Contains(term) ||
+                                        lead.Company.Contains(term) || lead.City.Contains(term));
+        }
+        return query;
     }
 
     public CrmLeadDetails? GetLeadDetails(int leadId)

@@ -6,6 +6,8 @@ namespace RTS.Pages.App.Content;
 
 public sealed class GalleryModel(IRtsCmsService cmsService) : RtsPermissionPageModel
 {
+    private const int PageSize = 50;
+
     protected override string RequiredPermission => "rts.content.manage";
 
     [BindProperty]
@@ -14,8 +16,11 @@ public sealed class GalleryModel(IRtsCmsService cmsService) : RtsPermissionPageM
     public IReadOnlyList<GalleryItem> Items { get; private set; } = [];
     public IReadOnlyList<ContentCategory> Categories { get; private set; } = [];
     public IReadOnlyList<MediaAsset> MediaAssets { get; private set; } = [];
+    public int PageNumber { get; private set; } = 1;
+    public int TotalItemCount { get; private set; }
+    public int PageCount => Math.Max(1, (int)Math.Ceiling(TotalItemCount / (double)PageSize));
 
-    public IActionResult OnGet(int? id)
+    public IActionResult OnGet(int? id, int page = 1)
     {
         if (id is not null)
         {
@@ -24,15 +29,15 @@ public sealed class GalleryModel(IRtsCmsService cmsService) : RtsPermissionPageM
                 return NotFound();
             Item = item;
         }
-        LoadOptions();
+        LoadOptions(page);
         return Page();
     }
 
-    public IActionResult OnPostSave()
+    public IActionResult OnPostSave(int page = 1)
     {
         if (!ModelState.IsValid)
         {
-            LoadOptions();
+            LoadOptions(page);
             return Page();
         }
 
@@ -40,17 +45,17 @@ public sealed class GalleryModel(IRtsCmsService cmsService) : RtsPermissionPageM
         {
             cmsService.SaveGalleryItem(Item);
             TempData["SuccessMessage"] = "مورد گالری ذخیره شد.";
-            return RedirectToPage();
+            return RedirectToPage(new { page = Math.Max(1, page) });
         }
         catch (InvalidOperationException exception)
         {
             ModelState.AddModelError(string.Empty, exception.Message);
-            LoadOptions();
+            LoadOptions(page);
             return Page();
         }
     }
 
-    public IActionResult OnPostDelete(int id)
+    public IActionResult OnPostDelete(int id, int page = 1)
     {
         try
         {
@@ -61,12 +66,14 @@ public sealed class GalleryModel(IRtsCmsService cmsService) : RtsPermissionPageM
         {
             TempData["ErrorMessage"] = exception.Message;
         }
-        return RedirectToPage();
+        return RedirectToPage(new { page = Math.Max(1, page) });
     }
 
-    private void LoadOptions()
+    private void LoadOptions(int page = 1)
     {
-        Items = cmsService.GetGalleryItemsForManagement();
+        TotalItemCount = cmsService.CountGalleryItemsForManagement();
+        PageNumber = Math.Clamp(page, 1, PageCount);
+        Items = cmsService.GetGalleryItemsForManagement(PageNumber, PageSize);
         Categories = cmsService.GetCategories(ContentCategoryKind.Gallery);
         MediaAssets = cmsService.GetMediaAssets();
     }

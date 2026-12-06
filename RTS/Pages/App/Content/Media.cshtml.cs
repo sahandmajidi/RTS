@@ -9,6 +9,8 @@ namespace RTS.Pages.App.Content;
 [RequestFormLimits(MultipartBodyLengthLimit = 27 * 1024 * 1024)]
 public sealed class MediaModel(IRtsCmsService cmsService, RtsMediaStorage mediaStorage, ILogger<MediaModel> logger) : RtsPermissionPageModel
 {
+    private const int PageSize = 40;
+
     protected override string RequiredPermission => "rts.content.manage";
 
     [BindProperty]
@@ -20,7 +22,12 @@ public sealed class MediaModel(IRtsCmsService cmsService, RtsMediaStorage mediaS
     [BindProperty]
     public string AltText { get; set; } = string.Empty;
 
+    [BindProperty(SupportsGet = true)]
+    public int PageNumber { get; set; } = 1;
+
     public IReadOnlyList<MediaAsset> Assets { get; private set; } = [];
+    public int TotalAssetCount { get; private set; }
+    public int PageCount => Math.Max(1, (int)Math.Ceiling(TotalAssetCount / (double)PageSize));
 
     public void OnGet() => LoadAssets();
 
@@ -94,5 +101,10 @@ public sealed class MediaModel(IRtsCmsService cmsService, RtsMediaStorage mediaS
         }
     }
 
-    private void LoadAssets() => Assets = cmsService.GetMediaAssets();
+    private void LoadAssets()
+    {
+        TotalAssetCount = cmsService.CountMediaAssets();
+        PageNumber = Math.Clamp(PageNumber, 1, PageCount);
+        Assets = cmsService.GetMediaAssetsPage(PageNumber, PageSize);
+    }
 }

@@ -8,6 +8,8 @@ namespace RTS.Pages.App.CRM;
 
 public sealed class IndexModel(IRtsCrmService crmService) : RtsPermissionPageModel
 {
+    private const int PageSize = 50;
+
     protected override string RequiredPermission => "rts.leads.manage";
 
     [BindProperty(SupportsGet = true)]
@@ -19,9 +21,14 @@ public sealed class IndexModel(IRtsCrmService crmService) : RtsPermissionPageMod
     [BindProperty(SupportsGet = true)]
     public string Search { get; set; } = string.Empty;
 
+    [BindProperty(SupportsGet = true)]
+    public int PageNumber { get; set; } = 1;
+
     public IReadOnlyList<CrmLeadRow> Leads { get; private set; } = [];
     public IReadOnlyList<CrmTaskRow> OpenTasks { get; private set; } = [];
     public CrmPipelineReport Report { get; private set; } = new();
+    public int TotalLeadCount { get; private set; }
+    public int PageCount => Math.Max(1, (int)Math.Ceiling(TotalLeadCount / (double)PageSize));
 
     public void OnGet()
     {
@@ -29,7 +36,12 @@ public sealed class IndexModel(IRtsCrmService crmService) : RtsPermissionPageMod
             StatusFilter = null;
         if (RequestTypeFilter is not null && !Enum.IsDefined(RequestTypeFilter.Value))
             RequestTypeFilter = null;
-        Leads = crmService.GetLeads(StatusFilter, RequestTypeFilter, Search);
+        Search = Search?.Trim() ?? string.Empty;
+        if (Search.Length > 100)
+            Search = Search[..100];
+        TotalLeadCount = crmService.CountLeads(StatusFilter, RequestTypeFilter, Search);
+        PageNumber = Math.Clamp(PageNumber, 1, PageCount);
+        Leads = crmService.GetLeads(StatusFilter, RequestTypeFilter, Search, PageNumber, PageSize);
         OpenTasks = crmService.GetOpenTasks(20);
         Report = crmService.GetPipelineReport();
     }

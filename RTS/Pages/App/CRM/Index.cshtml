@@ -31,7 +31,7 @@
 
 <section class="admin-card crm-filter-card">
     <form method="get" class="crm-filter-form">
-        <label class="admin-field">جست‌وجو<input name="Search" value="@Model.Search" placeholder="نام، تلفن، شرکت یا شهر" /></label>
+        <label class="admin-field">جست‌وجو<input name="Search" value="@Model.Search" maxlength="100" placeholder="نام، تلفن، شرکت یا شهر" /></label>
         <label class="admin-field">وضعیت<select name="StatusFilter"><option value="">همه وضعیت‌ها</option>@foreach (var status in Enum.GetValues<LeadStatus>()) { <option value="@((int)status)" selected="@(Model.StatusFilter == status)">@IndexModel.DisplayName(status)</option> }</select></label>
         <label class="admin-field">نوع درخواست<select name="RequestTypeFilter"><option value="">همه درخواست‌ها</option>@foreach (var type in Enum.GetValues<LeadRequestType>()) { <option value="@((int)type)" selected="@(Model.RequestTypeFilter == type)">@IndexModel.DisplayName(type)</option> }</select></label>
         <button class="admin-button" type="submit">اعمال فیلتر</button>
@@ -40,7 +40,7 @@
 </section>
 
 <section class="admin-card crm-leads-card">
-    <div class="card-header"><div><h2>سرنخ‌ها</h2><p>@Model.Leads.Count مورد در این فهرست (حداکثر ۵۰۰ مورد اخیر)</p></div></div>
+    <div class="card-header"><div><h2>سرنخ‌ها</h2><p>@Model.TotalLeadCount نتیجه؛ @Model.Leads.Count مورد در صفحه @Model.PageNumber از @Model.PageCount</p></div></div>
     @if (Model.Leads.Count == 0)
     {
         <div class="empty-state">درخواستی با این فیلترها پیدا نشد.</div>
@@ -62,6 +62,21 @@
         </table></div>
     }
 </section>
+
+@if (Model.PageCount > 1)
+{
+    <nav class="admin-pagination" aria-label="صفحه‌بندی سرنخ‌ها">
+        @if (Model.PageNumber > 1)
+        {
+            <a class="admin-button secondary" asp-page="/App/CRM/Index" asp-route-StatusFilter="@Model.StatusFilter" asp-route-RequestTypeFilter="@Model.RequestTypeFilter" asp-route-Search="@Model.Search" asp-route-PageNumber="@(Model.PageNumber - 1)">جدیدتر</a>
+        }
+        <span>صفحه @Model.PageNumber از @Model.PageCount</span>
+        @if (Model.PageNumber < Model.PageCount)
+        {
+            <a class="admin-button secondary" asp-page="/App/CRM/Index" asp-route-StatusFilter="@Model.StatusFilter" asp-route-RequestTypeFilter="@Model.RequestTypeFilter" asp-route-Search="@Model.Search" asp-route-PageNumber="@(Model.PageNumber + 1)">قدیمی‌تر</a>
+        }
+    </nav>
+}
 
 <section class="admin-card crm-tasks-card">
     <div class="card-header"><div><h2>یادآوری‌های پیگیری</h2><p>وظایف باز، مرتب‌شده بر اساس موعد</p></div></div>

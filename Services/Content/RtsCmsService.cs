@@ -46,11 +46,20 @@ public sealed class RtsCmsService(IDb db) : IRtsCmsService
         .Include(item => item.FeaturedMedia)
         .SingleOrDefault(item => item.Slug == slug && item.IsPublished && item.PublishedAtUtc != null && item.Category != null && item.Category.IsActive);
 
-    public IReadOnlyList<Article> GetArticlesForManagement() => db.Query<Article>()
-        .Include(item => item.Category)
-        .Include(item => item.FeaturedMedia)
-        .OrderByDescending(item => item.UpdatedAtUtc)
-        .ToList();
+    public IReadOnlyList<Article> GetArticlesForManagement(int page = 1, int pageSize = 50)
+    {
+        var (safePage, safePageSize) = SafePage(page, pageSize, 100);
+        return db.Query<Article>()
+            .Include(item => item.Category)
+            .Include(item => item.FeaturedMedia)
+            .OrderByDescending(item => item.UpdatedAtUtc)
+            .ThenByDescending(item => item.Id)
+            .Skip((safePage - 1) * safePageSize)
+            .Take(safePageSize)
+            .ToList();
+    }
+
+    public int CountArticlesForManagement() => db.Query<Article>().Count();
 
     public Article? GetArticleForManagement(int id) => db.Query<Article>()
         .Include(item => item.Category)
@@ -141,6 +150,20 @@ public sealed class RtsCmsService(IDb db) : IRtsCmsService
         .OrderByDescending(item => item.UploadedAtUtc)
         .ToList();
 
+    public IReadOnlyList<MediaAsset> GetMediaAssetsPage(int page, int pageSize)
+    {
+        var (safePage, safePageSize) = SafePage(page, pageSize, 100);
+        return db.Query<MediaAsset>()
+            .AsNoTracking()
+            .OrderByDescending(item => item.UploadedAtUtc)
+            .ThenByDescending(item => item.Id)
+            .Skip((safePage - 1) * safePageSize)
+            .Take(safePageSize)
+            .ToList();
+    }
+
+    public int CountMediaAssets() => db.Query<MediaAsset>().Count();
+
     public MediaAsset SaveMediaAsset(MediaAsset asset)
     {
         asset.Title = asset.Title.Trim();
@@ -180,12 +203,21 @@ public sealed class RtsCmsService(IDb db) : IRtsCmsService
     public bool HasPublishedGalleryItems() => db.Query<GalleryItem>()
         .Any(item => item.IsPublished && item.PublishedAtUtc != null && item.Category != null && item.Category.IsActive);
 
-    public IReadOnlyList<GalleryItem> GetGalleryItemsForManagement() => db.Query<GalleryItem>()
-        .Include(item => item.Category)
-        .Include(item => item.MediaAsset)
-        .OrderBy(item => item.SortOrder)
-        .ThenByDescending(item => item.UpdatedAtUtc)
-        .ToList();
+    public IReadOnlyList<GalleryItem> GetGalleryItemsForManagement(int page = 1, int pageSize = 50)
+    {
+        var (safePage, safePageSize) = SafePage(page, pageSize, 100);
+        return db.Query<GalleryItem>()
+            .Include(item => item.Category)
+            .Include(item => item.MediaAsset)
+            .OrderBy(item => item.SortOrder)
+            .ThenByDescending(item => item.UpdatedAtUtc)
+            .ThenByDescending(item => item.Id)
+            .Skip((safePage - 1) * safePageSize)
+            .Take(safePageSize)
+            .ToList();
+    }
+
+    public int CountGalleryItemsForManagement() => db.Query<GalleryItem>().Count();
 
     public GalleryItem? GetGalleryItemForManagement(int id) => db.Query<GalleryItem>()
         .Include(item => item.Category)
@@ -227,4 +259,11 @@ public sealed class RtsCmsService(IDb db) : IRtsCmsService
     }
 
     private static string NormalizeSlug(string slug) => slug.Trim().ToLowerInvariant();
+
+    private static (int Page, int PageSize) SafePage(int page, int pageSize, int maxPageSize)
+    {
+        var safePageSize = Math.Clamp(pageSize, 1, maxPageSize);
+        var safePage = Math.Clamp(page, 1, int.MaxValue / safePageSize);
+        return (safePage, safePageSize);
+    }
 }

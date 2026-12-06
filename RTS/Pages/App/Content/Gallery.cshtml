@@ -14,6 +14,7 @@
     <form method="post" asp-page-handler="Save" class="admin-form">
         <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
         <input asp-for="Item.Id" type="hidden" />
+        <input type="hidden" name="page" value="@Model.PageNumber" />
         <label class="admin-field full">عنوان تصویر<input asp-for="Item.Title" maxlength="180" /><span asp-validation-for="Item.Title"></span></label>
         <label class="admin-field">دسته‌بندی<select asp-for="Item.CategoryId"><option value="0">انتخاب دسته‌بندی</option>@foreach (var category in Model.Categories){<option value="@category.Id">@category.Name</option>}</select></label>
         <label class="admin-field">تصویر<select asp-for="Item.MediaAssetId"><option value="0">انتخاب از کتابخانه رسانه</option>@foreach (var asset in Model.MediaAssets){<option value="@asset.Id">@asset.Title</option>}</select></label>
@@ -29,7 +30,7 @@
 </section>
 
 <section class="admin-card table-card">
-    <div class="section-heading"><div><p class="admin-eyebrow">GALLERY ITEMS</p><h2>تصویرهای گالری</h2></div><span class="badge">@Model.Items.Count مورد</span></div>
+    <div class="section-heading"><div><p class="admin-eyebrow">GALLERY ITEMS</p><h2>تصویرهای گالری</h2></div><span class="badge">@Model.TotalItemCount مورد · صفحه @Model.PageNumber از @Model.PageCount</span></div>
     @if (Model.Items.Count == 0)
     {
         <p class="admin-empty-state">هنوز محتوایی برای گالری ثبت نشده است.</p>
@@ -39,8 +40,22 @@
         <div class="table-scroll"><table class="admin-table"><thead><tr><th>تصویر</th><th>دسته‌بندی</th><th>وضعیت</th><th>ترتیب</th><th>عملیات</th></tr></thead><tbody>
         @foreach (var item in Model.Items)
         {
-            <tr><td class="cms-gallery-row"><img src="@item.MediaAsset?.Url" alt="@item.MediaAsset?.AltText" /><strong>@item.Title</strong></td><td>@item.Category?.Name</td><td><span class="badge">@(item.IsPublished ? "منتشرشده" : "پیش‌نویس")</span></td><td>@item.SortOrder</td><td class="cms-actions"><a class="admin-button secondary" asp-page="/App/Content/Gallery" asp-route-id="@item.Id">ویرایش</a><form method="post" asp-page-handler="Delete" asp-route-id="@item.Id" onsubmit="return confirm('این مورد گالری حذف شود؟');"><button class="admin-button danger" type="submit">حذف</button></form></td></tr>
+            <tr><td class="cms-gallery-row"><img src="@item.MediaAsset?.Url" alt="@item.MediaAsset?.AltText" /><strong>@item.Title</strong></td><td>@item.Category?.Name</td><td><span class="badge">@(item.IsPublished ? "منتشرشده" : "پیش‌نویس")</span></td><td>@item.SortOrder</td><td class="cms-actions"><a class="admin-button secondary" asp-page="/App/Content/Gallery" asp-route-id="@item.Id" asp-route-page="@Model.PageNumber">ویرایش</a><form method="post" asp-page-handler="Delete" asp-route-id="@item.Id"><input type="hidden" name="page" value="@Model.PageNumber" /><button class="admin-button danger" type="submit" onclick="return confirm('این مورد گالری حذف شود؟');">حذف</button></form></td></tr>
         }
         </tbody></table></div>
+    }
+    @if (Model.PageCount > 1)
+    {
+        <nav class="admin-pagination" aria-label="صفحه‌بندی گالری">
+            @if (Model.PageNumber > 1)
+            {
+                <a class="admin-button secondary" asp-page="/App/Content/Gallery" asp-route-page="@(Model.PageNumber - 1)">قبلی</a>
+            }
+            <span>صفحه @Model.PageNumber از @Model.PageCount</span>
+            @if (Model.PageNumber < Model.PageCount)
+            {
+                <a class="admin-button secondary" asp-page="/App/Content/Gallery" asp-route-page="@(Model.PageNumber + 1)">بعدی</a>
+            }
+        </nav>
     }
 </section>

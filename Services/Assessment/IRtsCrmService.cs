@@ -4,7 +4,13 @@ namespace Services.Assessment;
 
 public interface IRtsCrmService
 {
-    IReadOnlyList<CrmLeadRow> GetLeads(LeadStatus? status = null, LeadRequestType? requestType = null, string? search = null);
+    IReadOnlyList<CrmLeadRow> GetLeads(
+        LeadStatus? status = null,
+        LeadRequestType? requestType = null,
+        string? search = null,
+        int page = 1,
+        int pageSize = 50);
+    int CountLeads(LeadStatus? status = null, LeadRequestType? requestType = null, string? search = null);
     CrmLeadDetails? GetLeadDetails(int leadId);
     CrmPipelineReport GetPipelineReport();
     IReadOnlyList<CrmTaskRow> GetOpenTasks(int take = 20);

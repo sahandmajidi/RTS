@@ -11,11 +11,25 @@
 </div>
 
 <section class="admin-card table-card">
-    <div class="section-heading"><div><p class="admin-eyebrow">EDITORIAL WORKFLOW</p><h2>فهرست مقالات</h2></div><span class="badge">@Model.Articles.Count مقاله</span></div>
+    <div class="section-heading"><div><p class="admin-eyebrow">EDITORIAL WORKFLOW</p><h2>فهرست مقالات</h2></div><span class="badge">@Model.TotalCount مقاله · صفحه @Model.PageNumber از @Model.PageCount</span></div>
     <div class="table-scroll"><table class="admin-table"><thead><tr><th>عنوان</th><th>دسته‌بندی</th><th>وضعیت</th><th>آخرین ویرایش</th><th>عملیات</th></tr></thead><tbody>
     @foreach (var article in Model.Articles)
     {
-        <tr><td><strong>@article.Title</strong><small class="table-subtitle" dir="ltr">/articles/@article.Slug</small></td><td>@article.Category?.Name</td><td><span class="badge">@(article.IsPublished ? "منتشرشده" : "پیش‌نویس")</span></td><td>@article.UpdatedAtUtc.ToLocalTime().ToString("yyyy/MM/dd")</td><td class="cms-actions"><a class="admin-button secondary" asp-page="/App/Content/Articles/Edit" asp-route-id="@article.Id">ویرایش</a><form method="post" asp-page-handler="Delete" asp-route-id="@article.Id" onsubmit="return confirm('این مقاله حذف شود؟');"><button class="admin-button danger" type="submit">حذف</button></form>@if (article.IsPublished){<a class="admin-button secondary" href="/articles/@article.Slug" target="_blank" rel="noopener">نمایش</a>}</td></tr>
+        <tr><td><strong>@article.Title</strong><small class="table-subtitle" dir="ltr">/articles/@article.Slug</small></td><td>@article.Category?.Name</td><td><span class="badge">@(article.IsPublished ? "منتشرشده" : "پیش‌نویس")</span></td><td>@article.UpdatedAtUtc.ToLocalTime().ToString("yyyy/MM/dd")</td><td class="cms-actions"><a class="admin-button secondary" asp-page="/App/Content/Articles/Edit" asp-route-id="@article.Id">ویرایش</a><form method="post" asp-page-handler="Delete" asp-route-id="@article.Id"><input type="hidden" name="page" value="@Model.PageNumber" /><button class="admin-button danger" type="submit" onclick="return confirm('این مقاله حذف شود؟');">حذف</button></form>@if (article.IsPublished){<a class="admin-button secondary" href="/articles/@article.Slug" target="_blank" rel="noopener">نمایش</a>}</td></tr>
     }
     </tbody></table></div>
+    @if (Model.PageCount > 1)
+    {
+        <nav class="admin-pagination" aria-label="صفحه‌بندی مقالات">
+            @if (Model.PageNumber > 1)
+            {
+                <a class="admin-button secondary" asp-page="/App/Content/Articles" asp-route-page="@(Model.PageNumber - 1)">جدیدتر</a>
+            }
+            <span>صفحه @Model.PageNumber از @Model.PageCount</span>
+            @if (Model.PageNumber < Model.PageCount)
+            {
+                <a class="admin-button secondary" asp-page="/App/Content/Articles" asp-route-page="@(Model.PageNumber + 1)">قدیمی‌تر</a>
+            }
+        </nav>
+    }
 </section>
