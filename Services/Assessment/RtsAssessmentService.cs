@@ -319,6 +319,7 @@ public sealed class RtsAssessmentService(IDb db) : IRtsAssessmentService
             Phone = submission.Phone,
             Company = submission.FactoryName,
             City = submission.City,
+            RequestType = LeadRequestType.Assessment,
             Source = "factory-assessment",
             Status = LeadStatus.New,
             CreatedAtUtc = DateTime.UtcNow

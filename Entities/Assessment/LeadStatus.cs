@@ -13,6 +13,9 @@ public enum LeadStatus
     [Display(Name = "تماس انجام شد")]
     Contacted = 3,
 
-    [Display(Name = "بسته شد")]
-    Closed = 4
+    [Display(Name = "بسته‌شده")]
+    Closed = 4,
+
+    [Display(Name = "تبدیل‌شده به همکاری")]
+    Converted = 5
 }

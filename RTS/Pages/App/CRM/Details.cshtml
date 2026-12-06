@@ -1,0 +1,95 @@
+@page
+@model RTS.Pages.App.CRM.DetailsModel
+@using Entities.Assessment
+@using RTS.Infrastructure
+@{
+    ViewData["Title"] = "پرونده سرنخ";
+    ViewData["ActiveNav"] = "crm";
+    var lead = Model.Details!.Lead;
+}
+
+<div class="page-heading">
+    <div><p class="admin-eyebrow">CRM / LEAD DETAILS</p><h1>@lead.ContactName</h1><p>ثبت‌شده در @RtsIranTime.ToTehran(lead.CreatedAtUtc).ToString("yyyy/MM/dd HH:mm")</p></div>
+    <a class="admin-button secondary" asp-page="/App/CRM/Index">بازگشت به فهرست درخواست‌ها</a>
+</div>
+
+<div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="flash-message flash-success">@successMessage</div>
+}
+
+<section class="admin-grid crm-detail-grid">
+    <article class="admin-card">
+        <div class="card-header"><div><h2>اطلاعات درخواست</h2><p>@DetailsModel.DisplayName(lead.RequestType)</p></div><span class="badge accent">@DetailsModel.DisplayName(lead.Status)</span></div>
+        <div class="card-body crm-contact-data">
+            <p><strong>شماره همراه</strong><a href="tel:@lead.Phone" dir="ltr">@lead.Phone</a></p>
+            <p><strong>شرکت یا کارخانه</strong><span>@(string.IsNullOrWhiteSpace(lead.Company) ? "ثبت نشده" : lead.Company)</span></p>
+            <p><strong>شهر</strong><span>@(string.IsNullOrWhiteSpace(lead.City) ? "ثبت نشده" : lead.City)</span></p>
+            <p><strong>سمت</strong><span>@(string.IsNullOrWhiteSpace(lead.JobTitle) ? "ثبت نشده" : lead.JobTitle)</span></p>
+            <p><strong>منبع</strong><span>@lead.Source</span></p>
+            @if (lead.AssessmentSubmissionId is not null)
+            {
+                <p><strong>فرم ارزیابی مرتبط</strong><span>شماره ثبت @lead.AssessmentSubmissionId</span></p>
+            }
+            @if (!string.IsNullOrWhiteSpace(lead.Message))
+            {
+                <div class="crm-message"><strong>توضیح متقاضی</strong><p>@lead.Message</p></div>
+            }
+            <form method="post" asp-page-handler="UpdateStatus" asp-route-leadId="@Model.LeadId" class="crm-status-form">
+                <label class="admin-field">وضعیت پیگیری<select asp-for="StatusUpdate.Status">@foreach (var status in Enum.GetValues<LeadStatus>()) { <option value="@((int)status)">@DetailsModel.DisplayName(status)</option> }</select></label>
+                <button class="admin-button" type="submit">ذخیره وضعیت</button>
+            </form>
+        </div>
+    </article>
+
+    <article class="admin-card">
+        <div class="card-header"><div><h2>افزودن پیگیری</h2><p>یادداشت و اقدام داخلی برای همین سرنخ</p></div></div>
+        <div class="card-body crm-action-forms">
+            <form method="post" asp-page-handler="AddTask" asp-route-leadId="@Model.LeadId" class="crm-action-form">
+                <h3>وظیفه پیگیری</h3>
+                <label class="admin-field">شرح وظیفه<textarea asp-for="FollowUp.Description" rows="3" required></textarea><span asp-validation-for="FollowUp.Description"></span></label>
+                <label class="admin-field">موعد (به وقت تهران)<input asp-for="FollowUp.DueAtLocal" type="datetime-local" /><span asp-validation-for="FollowUp.DueAtLocal"></span></label>
+                <button class="admin-button" type="submit">ثبت وظیفه</button>
+            </form>
+            <form method="post" asp-page-handler="AddNote" asp-route-leadId="@Model.LeadId" class="crm-action-form">
+                <h3>یادداشت داخلی</h3>
+                <label class="admin-field">متن یادداشت<textarea asp-for="Note.Text" rows="4" required></textarea><span asp-validation-for="Note.Text"></span></label>
+                <button class="admin-button secondary" type="submit">ثبت یادداشت</button>
+            </form>
+        </div>
+    </article>
+</section>
+
+<section class="admin-card crm-activity-card">
+    <div class="card-header"><div><h2>تاریخچه و وظایف</h2><p>یادداشت‌های داخلی فقط برای کاربران مجاز پنل نمایش داده می‌شود.</p></div></div>
+    @if (Model.Details.Activities.Count == 0)
+    {
+        <div class="empty-state">هنوز فعالیتی ثبت نشده است.</div>
+    }
+    else
+    {
+        <div class="activity-list crm-activity-list">
+        @foreach (var activity in Model.Details.Activities)
+        {
+            <article class="activity-item crm-activity-item">
+                <span class="activity-dot"></span>
+                <div class="crm-activity-content">
+                    <strong>@DetailsModel.ActivityTitle(activity.Type)</strong>
+                    <p>@activity.Description</p>
+                    <small>@DetailsModel.LocalDate(activity.CreatedAtUtc) · @(string.IsNullOrWhiteSpace(activity.PerformedBy) ? "سامانه" : activity.PerformedBy)</small>
+                    @if (activity.Type == LeadActivityType.FollowUpTask)
+                    {
+                        <div class="crm-task-state"><span class="badge @(activity.IsCompleted ? "success" : "accent")">@(activity.IsCompleted ? "انجام‌شده" : "باز")</span><span>@DetailsModel.LocalDate(activity.DueAtUtc)</span>
+                            @if (!activity.IsCompleted)
+                            {
+                                <form method="post" asp-page-handler="CompleteTask" asp-route-leadId="@Model.LeadId" asp-route-activityId="@activity.Id"><button class="admin-button secondary" type="submit">علامت‌گذاری به‌عنوان انجام‌شده</button></form>
+                            }
+                        </div>
+                    }
+                </div>
+            </article>
+        }
+        </div>
+    }
+</section>

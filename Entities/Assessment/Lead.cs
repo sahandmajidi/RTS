@@ -20,6 +20,14 @@ public sealed class Lead : IEntity
     [StringLength(100)]
     public string City { get; set; } = string.Empty;
 
+    public LeadRequestType RequestType { get; set; } = LeadRequestType.Assessment;
+
+    [StringLength(120)]
+    public string JobTitle { get; set; } = string.Empty;
+
+    [StringLength(2000)]
+    public string Message { get; set; } = string.Empty;
+
     [Required, StringLength(60)]
     public string Source { get; set; } = string.Empty;
 

@@ -1,0 +1,60 @@
+@page "/contact"
+@model RTS.Pages.Public.ContactModel
+@using Entities.Assessment
+
+<section class="public-page-heading">
+    <div class="public-container">
+        <p class="public-kicker">CONTACT / COOPERATION</p>
+        <h1>برای قدم بعدی کارخانه‌تان گفت‌وگو کنیم</h1>
+        <p>نوع همکاری موردنظرتان را انتخاب کنید. درخواست شما ثبت می‌شود و برای هماهنگی زمان گفت‌وگو با شما تماس می‌گیریم.</p>
+    </div>
+</section>
+
+<div class="public-container public-page-body">
+    <div class="public-split">
+        <section class="public-form-card">
+            <p class="public-kicker">ثبت درخواست همکاری</p>
+            <h2>اطلاعات تماس و موضوع درخواست</h2>
+            <p>ثبت این فرم رایگان است و به معنی تأیید قطعی جلسه یا شروع همکاری نیست.</p>
+            @if (Model.Submitted)
+            {
+                <div class="public-success-state" role="status"><strong>درخواست شما ثبت شد.</strong><p>برای هماهنگی و بررسی جزئیات با شما تماس می‌گیریم.</p></div>
+            }
+            else
+            {
+                <form method="post" class="public-request-form">
+                    <div asp-validation-summary="ModelOnly" class="field-validation-error" role="alert"></div>
+                    <label class="public-field full"><span>موضوع درخواست</span>
+                        <select asp-for="Input.RequestType">
+                            <option value="2">مشاوره اولیه رایگان</option>
+                            <option value="3">جلسه منتورینگ</option>
+                            <option value="4">ارزیابی حضوری کارخانه</option>
+                        </select>
+                        <span asp-validation-for="Input.RequestType"></span>
+                    </label>
+                    <label class="public-field"><span>نام و نام خانوادگی *</span><input asp-for="Input.ContactName" autocomplete="name" required /><span asp-validation-for="Input.ContactName"></span></label>
+                    <label class="public-field"><span>شماره همراه *</span><input asp-for="Input.Phone" type="tel" autocomplete="tel" dir="ltr" required /><span asp-validation-for="Input.Phone"></span></label>
+                    <label class="public-field"><span>نام کارخانه یا شرکت</span><input asp-for="Input.Company" autocomplete="organization" /></label>
+                    <label class="public-field"><span>شهر</span><input asp-for="Input.City" autocomplete="address-level2" /></label>
+                    <label class="public-field full"><span>سمت شما در مجموعه</span><input asp-for="Input.JobTitle" placeholder="مثلاً مدیر کارخانه یا مالک" /></label>
+                    <label class="public-field full"><span>توضیح کوتاه درباره نیاز یا مسئله کارخانه</span><textarea asp-for="Input.Message" rows="4" maxlength="2000"></textarea><span asp-validation-for="Input.Message"></span></label>
+                    <label class="assessment-consent full"><input asp-for="Input.Consent" required /> موافقم از اطلاعات تماس من فقط برای بررسی و پیگیری این درخواست استفاده شود.</label>
+                    <span asp-validation-for="Input.Consent"></span>
+                    <div class="contact-honeypot" aria-hidden="true"><label>وب‌سایت<input asp-for="Input.Website" tabindex="-1" autocomplete="off" /></label></div>
+                    <button class="public-button full" type="submit">ثبت درخواست و هماهنگی تماس</button>
+                </form>
+            }
+        </section>
+
+        <aside class="public-form-card">
+            <p class="public-kicker">مسیرهای همکاری</p>
+            <h2>چه درخواستی ثبت کنم؟</h2>
+            <ul class="public-list">
+                <li><strong>مشاوره اولیه رایگان:</strong> برای روشن‌کردن مسئله و انتخاب نقطه شروع مناسب.</li>
+                <li><strong>جلسه منتورینگ:</strong> برای بررسی مسیر همراهی و اولویت‌های اجرایی کارخانه.</li>
+                <li><strong>ارزیابی حضوری:</strong> برای هماهنگی بازدید و شناخت میدانی وضعیت مجموعه.</li>
+            </ul>
+            <div class="public-note">اگر می‌خواهید پرسشنامه ارزیابی اولیه را تکمیل و نتیجه را همان‌جا مشاهده کنید، از <a href="/assessment">صفحه ارزیابی کارخانه</a> استفاده کنید.</div>
+        </aside>
+    </div>
+</div>

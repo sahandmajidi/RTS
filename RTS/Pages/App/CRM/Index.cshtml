@@ -1,0 +1,81 @@
+@page
+@model RTS.Pages.App.CRM.IndexModel
+@using Entities.Assessment
+@{
+    ViewData["Title"] = "مدیریت درخواست‌ها و سرنخ‌ها";
+    ViewData["ActiveNav"] = "crm";
+}
+
+<div class="page-heading">
+    <div><p class="admin-eyebrow">CRM / LEAD PIPELINE</p><h1>درخواست‌ها و پیگیری‌ها</h1><p>درخواست‌های مشاوره، منتورینگ و ارزیابی در یک صف پیگیری ثبت می‌شوند.</p></div>
+    <a class="admin-button secondary" href="/contact" target="_blank" rel="noopener">مشاهده فرم عمومی</a>
+</div>
+
+<section class="stats-grid crm-stats">
+    <article class="stat-card"><span class="stat-label">کل سرنخ‌ها</span><strong class="stat-value">@Model.Report.Total</strong><span class="stat-meta">درخواست‌های ثبت‌شده</span></article>
+    <article class="stat-card"><span class="stat-label">در انتظار پیگیری</span><strong class="stat-value">@Model.Report.New</strong><span class="stat-meta">وضعیت جدید</span></article>
+    <article class="stat-card"><span class="stat-label">تبدیل به همکاری</span><strong class="stat-value">@Model.Report.Converted</strong><span class="stat-meta">@Model.Report.ConversionPercent.ToString("0.#")٪ از کل سرنخ‌ها</span></article>
+    <article class="stat-card"><span class="stat-label">وظایف باز</span><strong class="stat-value">@Model.Report.OpenTaskCount</strong><span class="stat-meta">موارد نیازمند اقدام داخلی</span></article>
+</section>
+
+<section class="admin-card crm-funnel-card">
+    <div class="card-header"><div><h2>گزارش مراحل پیگیری</h2><p>تبدیل‌شده یعنی درخواست به همکاری رسیده است؛ بسته‌شده یعنی پیگیری بدون تبدیل پایان یافته است.</p></div></div>
+    <div class="crm-funnel-grid">
+        <div><span>جدید</span><strong>@Model.Report.New</strong></div>
+        <div><span>در حال پیگیری</span><strong>@Model.Report.InProgress</strong></div>
+        <div><span>تماس انجام‌شده</span><strong>@Model.Report.Contacted</strong></div>
+        <div><span>تبدیل‌شده</span><strong>@Model.Report.Converted</strong></div>
+        <div><span>بسته‌شده</span><strong>@Model.Report.Closed</strong></div>
+    </div>
+</section>
+
+<section class="admin-card crm-filter-card">
+    <form method="get" class="crm-filter-form">
+        <label class="admin-field">جست‌وجو<input name="Search" value="@Model.Search" placeholder="نام، تلفن، شرکت یا شهر" /></label>
+        <label class="admin-field">وضعیت<select name="StatusFilter"><option value="">همه وضعیت‌ها</option>@foreach (var status in Enum.GetValues<LeadStatus>()) { <option value="@((int)status)" selected="@(Model.StatusFilter == status)">@IndexModel.DisplayName(status)</option> }</select></label>
+        <label class="admin-field">نوع درخواست<select name="RequestTypeFilter"><option value="">همه درخواست‌ها</option>@foreach (var type in Enum.GetValues<LeadRequestType>()) { <option value="@((int)type)" selected="@(Model.RequestTypeFilter == type)">@IndexModel.DisplayName(type)</option> }</select></label>
+        <button class="admin-button" type="submit">اعمال فیلتر</button>
+        <a class="admin-button secondary" asp-page="/App/CRM/Index">پاک‌کردن</a>
+    </form>
+</section>
+
+<section class="admin-card crm-leads-card">
+    <div class="card-header"><div><h2>سرنخ‌ها</h2><p>@Model.Leads.Count مورد در این فهرست (حداکثر ۵۰۰ مورد اخیر)</p></div></div>
+    @if (Model.Leads.Count == 0)
+    {
+        <div class="empty-state">درخواستی با این فیلترها پیدا نشد.</div>
+    }
+    else
+    {
+        <div class="table-wrap"><table class="admin-table crm-leads-table">
+            <thead><tr><th>متقاضی</th><th>درخواست</th><th>وضعیت</th><th>پیگیری بعدی</th><th></th></tr></thead>
+            <tbody>@foreach (var row in Model.Leads)
+            {
+                <tr>
+                    <td><strong>@row.Lead.ContactName</strong><small><a href="tel:@row.Lead.Phone" dir="ltr">@row.Lead.Phone</a> · @row.Lead.Company</small><small>@row.Lead.City · @IndexModel.LocalDate(row.Lead.CreatedAtUtc)</small></td>
+                    <td><span class="badge accent">@IndexModel.DisplayName(row.Lead.RequestType)</span><small>@row.Lead.Source</small></td>
+                    <td>@IndexModel.DisplayName(row.Lead.Status)</td>
+                    <td>@row.OpenTaskCount وظیفه باز<small>@IndexModel.LocalDate(row.NextTaskDueAtUtc)</small></td>
+                    <td><a class="admin-button secondary" asp-page="/App/CRM/Details" asp-route-leadId="@row.Lead.Id">جزئیات و پیگیری</a></td>
+                </tr>
+            }</tbody>
+        </table></div>
+    }
+</section>
+
+<section class="admin-card crm-tasks-card">
+    <div class="card-header"><div><h2>یادآوری‌های پیگیری</h2><p>وظایف باز، مرتب‌شده بر اساس موعد</p></div></div>
+    @if (Model.OpenTasks.Count == 0)
+    {
+        <div class="empty-state">وظیفه پیگیری بازی ثبت نشده است.</div>
+    }
+    else
+    {
+        <div class="table-wrap"><table class="admin-table"><thead><tr><th>وظیفه</th><th>سرنخ</th><th>موعد</th><th></th></tr></thead><tbody>
+        @foreach (var task in Model.OpenTasks)
+        {
+            <tr><td>@task.Activity.Description</td><td>@task.Lead.ContactName · <a href="tel:@task.Lead.Phone" dir="ltr">@task.Lead.Phone</a></td><td><span class="@(IndexModel.IsOverdue(task.Activity.DueAtUtc) ? "badge danger" : "badge")">@IndexModel.LocalDate(task.Activity.DueAtUtc)@(IndexModel.IsOverdue(task.Activity.DueAtUtc) ? " · معوق" : "")</span></td><td><a asp-page="/App/CRM/Details" asp-route-leadId="@task.Lead.Id">بازکردن پرونده</a></td></tr>
+        }
+        </tbody></table></div>
+    }
+</section>
