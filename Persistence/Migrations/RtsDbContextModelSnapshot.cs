@@ -1444,6 +1444,239 @@ namespace Persistence.Migrations
                     b.ToTable("PublicContentPages");
                 });
 
+            modelBuilder.Entity("Entities.Seminars.SeminarEvent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Capacity")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("EndsAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("PosterMediaId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("PublishedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("RegistrationClosesAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("RegistrationOpensAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ReservedSeats")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SeoDescription")
+                        .IsRequired()
+                        .HasMaxLength(320)
+                        .HasColumnType("character varying(320)");
+
+                    b.Property<string>("SeoTitle")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.Property<DateTime>("StartsAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasMaxLength(800)
+                        .HasColumnType("character varying(800)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Venue")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PosterMediaId");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "StartsAtUtc");
+
+                    b.ToTable("SeminarEvents");
+                });
+
+            modelBuilder.Entity("Entities.Seminars.SeminarEventSpeaker", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("SeminarEventId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SeminarSpeakerId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SeminarSpeakerId");
+
+                    b.HasIndex("SeminarEventId", "SeminarSpeakerId")
+                        .IsUnique();
+
+                    b.HasIndex("SeminarEventId", "SortOrder");
+
+                    b.ToTable("SeminarEventSpeakers");
+                });
+
+            modelBuilder.Entity("Entities.Seminars.SeminarRegistration", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Company")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<string>("ContactName")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("JobTitle")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("NormalizedPhone")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<int>("SeminarEventId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("StatusChangedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TrackingCode")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrackingCode")
+                        .IsUnique();
+
+                    b.HasIndex("SeminarEventId", "NormalizedPhone")
+                        .IsUnique();
+
+                    b.HasIndex("SeminarEventId", "Status", "CreatedAtUtc");
+
+                    b.ToTable("SeminarRegistrations");
+                });
+
+            modelBuilder.Entity("Entities.Seminars.SeminarSpeaker", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Bio")
+                        .IsRequired()
+                        .HasMaxLength(800)
+                        .HasColumnType("character varying(800)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("JobTitle")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<int?>("PhotoMediaId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PhotoMediaId");
+
+                    b.ToTable("SeminarSpeakers");
+                });
+
             modelBuilder.Entity("Entities.ServicePackage", b =>
                 {
                     b.Property<int>("Id")
@@ -1743,6 +1976,56 @@ namespace Persistence.Migrations
                     b.Navigation("TircheProduct");
                 });
 
+            modelBuilder.Entity("Entities.Seminars.SeminarEvent", b =>
+                {
+                    b.HasOne("Entities.Content.MediaAsset", "PosterMedia")
+                        .WithMany()
+                        .HasForeignKey("PosterMediaId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("PosterMedia");
+                });
+
+            modelBuilder.Entity("Entities.Seminars.SeminarEventSpeaker", b =>
+                {
+                    b.HasOne("Entities.Seminars.SeminarEvent", "SeminarEvent")
+                        .WithMany("Speakers")
+                        .HasForeignKey("SeminarEventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Entities.Seminars.SeminarSpeaker", "SeminarSpeaker")
+                        .WithMany()
+                        .HasForeignKey("SeminarSpeakerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("SeminarEvent");
+
+                    b.Navigation("SeminarSpeaker");
+                });
+
+            modelBuilder.Entity("Entities.Seminars.SeminarRegistration", b =>
+                {
+                    b.HasOne("Entities.Seminars.SeminarEvent", "SeminarEvent")
+                        .WithMany()
+                        .HasForeignKey("SeminarEventId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("SeminarEvent");
+                });
+
+            modelBuilder.Entity("Entities.Seminars.SeminarSpeaker", b =>
+                {
+                    b.HasOne("Entities.Content.MediaAsset", "PhotoMedia")
+                        .WithMany()
+                        .HasForeignKey("PhotoMediaId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("PhotoMedia");
+                });
+
             modelBuilder.Entity("Entities.Pricing.PriceCalculation", b =>
                 {
                     b.Navigation("Lines");
@@ -1751,6 +2034,11 @@ namespace Persistence.Migrations
             modelBuilder.Entity("Entities.Pricing.TircheProduct", b =>
                 {
                     b.Navigation("RecipeComponents");
+                });
+
+            modelBuilder.Entity("Entities.Seminars.SeminarEvent", b =>
+                {
+                    b.Navigation("Speakers");
                 });
 #pragma warning restore 612, 618
         }

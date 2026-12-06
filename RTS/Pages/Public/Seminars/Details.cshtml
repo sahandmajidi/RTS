@@ -1,37 +1,80 @@
 @page "/seminars/{slug}"
-@model RTS.Pages.Public.PublicPageModel
+@model RTS.Pages.Public.Seminars.DetailsModel
 @{
-    ViewData["Title"] = "موضوع‌های نشست تخصصی صنعت تیرچه";
-    ViewData["SeoTitle"] = "نشست تخصصی مدیران کارخانه تیرچه | RTS";
-    ViewData["MetaDescription"] = "موضوع‌های آموزشی نشست‌های RTS برای کارخانه‌های تیرچه: استانداردسازی، کنترل کیفیت، مدیریت تولید و سودآوری.";
-    ViewData["CanonicalUrl"] = "https://jamalrahimi.com/seminars";
-    ViewData["Robots"] = "noindex,follow";
+    ViewData["Title"] = Model.Seminar.Title;
 }
 
-<section class="public-page-heading">
-    <div class="public-container">
-        <p class="public-kicker">نشست تخصصی صنعت تیرچه</p>
-        <h1>از مسئله‌ی واقعی کارخانه تا تصمیم اجرایی</h1>
-        <p>نشست‌های تخصصی RTS فضایی برای یادگیری و تبادل تجربه میان مدیران و فعالان تولید تیرچه هستند؛ با تمرکز بر موضوع‌هایی که مستقیماً بر کیفیت، عملیات و رشد کارخانه اثر می‌گذارند.</p>
-    </div>
-</section>
+<article class="public-container public-seminar-detail">
+    <nav class="public-breadcrumb" aria-label="مسیر صفحه"><a href="/">خانه</a><span>/</span><a href="/seminars">سمینارها</a><span>/</span><span>@Model.Seminar.Title</span></nav>
+    <header class="public-seminar-heading">
+        <p class="public-kicker">رویداد تخصصی صنعت تیرچه</p>
+        <h1>@Model.Seminar.Title</h1>
+        <p class="public-lead">@Model.Seminar.Summary</p>
+        <div class="public-seminar-facts">
+            <span><strong>زمان</strong>@DetailsModel.LocalDate(Model.Seminar.StartsAtUtc) تا @DetailsModel.LocalDate(Model.Seminar.EndsAtUtc)</span>
+            <span><strong>مکان</strong>@Model.Seminar.City · @Model.Seminar.Venue</span>
+            <span><strong>ظرفیت</strong>@Model.Seminar.ReservedSeats از @Model.Seminar.Capacity نفر ثبت‌نام کرده‌اند</span>
+        </div>
+    </header>
+    @if (Model.Seminar.PosterMedia is not null)
+    {
+        <figure class="public-seminar-poster"><img src="@Model.Seminar.PosterMedia.Url" alt="@Model.Seminar.PosterMedia.AltText" /><figcaption>@Model.Seminar.PosterMedia.Title</figcaption></figure>
+    }
 
-<div class="public-container public-page-body">
-    <div class="public-split">
+    <div class="public-split public-seminar-content">
         <section class="public-card">
-            <p class="public-kicker">محورهای گفت‌وگو</p>
-            <h2>دانش کاربردی برای تصمیم‌های روزمره‌ی تولید</h2>
-            <p>محتوای هر نشست بر اساس نیاز مخاطب و برنامه‌ی همان رویداد تنظیم می‌شود. موضوع‌های قابل طرح شامل سازمان‌دهی فرایندهای تولید، ثبت و پیگیری کنترل کیفیت، برنامه‌ریزی ظرفیت، مدیریت تیم و شناخت بهای تمام‌شده است.</p>
-            <p>هدف این نیست که یک فرمول واحد برای همه‌ی کارخانه‌ها ارائه شود؛ هدف، کمک به شناسایی مسئله و انتخاب گام بعدی متناسب با محصول، منابع و وضعیت مجموعه است.</p>
-            <ul class="public-list"><li>استانداردسازی محصول و کنترل کیفیت تولید</li><li>برنامه‌ریزی تولید و مدیریت گلوگاه‌ها</li><li>سیستم‌سازی و روشن‌شدن مسئولیت‌ها</li><li>بهای تمام‌شده و تصمیم‌گیری برای رشد</li></ul>
+            <p class="public-kicker">درباره‌ی رویداد</p>
+            <h2>موضوع‌ها و برنامه</h2>
+            @foreach (var paragraph in Model.DescriptionParagraphs)
+            {
+                <p>@paragraph</p>
+            }
+            @if (Model.Seminar.Speakers.Count > 0)
+            {
+                <h2>سخنران‌ها</h2>
+                <div class="public-speaker-grid">
+                    @foreach (var link in Model.Seminar.Speakers.OrderBy(item => item.SortOrder))
+                    {
+                        var speaker = link.SeminarSpeaker;
+                        if (speaker is not null)
+                        {
+                            <article class="public-speaker-card">
+                                @if (speaker.PhotoMedia is not null){<img src="@speaker.PhotoMedia.Url" alt="@speaker.PhotoMedia.AltText" loading="lazy" />}
+                                <div><strong>@speaker.Name</strong><span>@speaker.JobTitle</span><p>@speaker.Bio</p></div>
+                            </article>
+                        }
+                    }
+                </div>
+            }
         </section>
-        <section class="public-form-card">
-            <p class="public-kicker">زمان و ثبت‌نام</p>
-            <h2>جزئیات هر رویداد جداگانه اعلام می‌شود</h2>
-            <p>در حال حاضر تاریخ، محل و ظرفیت ثبت‌نام این صفحه منتشر نشده است. هنگام اعلام رویداد بعدی، اطلاعات قطعی و شرایط شرکت در همین وبسایت قرار می‌گیرد.</p>
-            <p>اگر برای کارخانه‌ی خود به راهنمایی نیاز دارید، ارزیابی اولیه‌ی RTS را تکمیل کنید تا نتیجه‌ی اولیه را ببینید و گفت‌وگو را از مسئله‌های واقعی مجموعه آغاز کنید.</p>
-            <a class="public-button" href="/assessment">ارزیابی اولیه‌ی کارخانه</a>
-            <a class="public-button secondary" href="/seminars">بازگشت به موضوع‌های سمینارها</a>
-        </section>
+
+        <aside class="public-form-card public-seminar-registration">
+            <p class="public-kicker">ثبت‌نام بدون پرداخت آنلاین</p>
+            <h2>برای حضور درخواست ثبت کن</h2>
+            @if (!string.IsNullOrWhiteSpace(Model.RegistrationCode))
+            {
+                <div class="public-success-state"><strong>درخواستت ثبت شد.</strong><p>کد پیگیری را نگه‌دار؛ وضعیت اولیه‌ی درخواست «در انتظار بررسی» است.</p><code dir="ltr">@Model.RegistrationCode</code></div>
+            }
+            @if (Model.RegistrationOpen)
+            {
+                <p>ثبت‌نام تا تکمیل ظرفیت یا زمان بسته‌شدن فرم باز است. هر شماره موبایل برای این رویداد یک ثبت‌نام دارد.</p>
+                <form method="post" asp-page-handler="Register" class="public-form seminar-registration-form">
+                    <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
+                    <label class="public-field">نام و نام خانوادگی<input asp-for="Registration.ContactName" autocomplete="name" maxlength="160" required /><span asp-validation-for="Registration.ContactName"></span></label>
+                    <label class="public-field">شماره موبایل<input asp-for="Registration.Phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required /><span asp-validation-for="Registration.Phone"></span></label>
+                    <label class="public-field">شهر<input asp-for="Registration.City" autocomplete="address-level2" maxlength="100" /></label>
+                    <label class="public-field">نام کارخانه<input asp-for="Registration.Company" autocomplete="organization" maxlength="160" /></label>
+                    <label class="public-field full">سمت<input asp-for="Registration.JobTitle" maxlength="120" /></label>
+                    <label class="public-field full">توضیح یا نیاز دسترس‌پذیری<textarea asp-for="Registration.Notes" rows="3" maxlength="1000"></textarea></label>
+                    <button class="public-button full" type="submit">ثبت درخواست حضور</button>
+                </form>
+            }
+            else
+            {
+                <p>ثبت‌نام این رویداد در حال حاضر باز نیست یا ظرفیت آن تکمیل شده است.</p>
+                <a class="public-button secondary" href="/seminars">مشاهده‌ی رویدادهای دیگر</a>
+            }
+            <p class="public-note">ثبت درخواست به معنی تأیید نهایی حضور نیست. وضعیت از پنل رویدادها بررسی و به‌روزرسانی می‌شود.</p>
+        </aside>
     </div>
-</div>
+</article>

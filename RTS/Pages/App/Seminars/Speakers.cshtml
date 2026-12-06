@@ -1,0 +1,34 @@
+@page
+@model RTS.Pages.App.Seminars.SpeakersModel
+@{
+    ViewData["Title"] = "مدیریت سخنران‌ها";
+    ViewData["ActiveNav"] = "seminars";
+}
+
+<div class="page-heading">
+    <div><p class="admin-eyebrow">EVENTS / SPEAKERS</p><h1>مدیریت سخنران‌ها</h1><p>پروفایل سخنران‌ها در رویدادهای منتشرشده نمایش داده می‌شود.</p></div>
+    <a class="admin-button secondary" asp-page="/App/Seminars/Index">بازگشت به رویدادها</a>
+</div>
+
+<section class="admin-card form-card">
+    <form method="post" asp-page-handler="Save" class="admin-form">
+        <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
+        <input asp-for="Speaker.Id" type="hidden" />
+        <label class="admin-field">نام سخنران<input asp-for="Speaker.Name" maxlength="160" /><span asp-validation-for="Speaker.Name"></span></label>
+        <label class="admin-field">سمت یا تخصص<input asp-for="Speaker.JobTitle" maxlength="180" /></label>
+        <label class="admin-field full">معرفی کوتاه<textarea asp-for="Speaker.Bio" rows="4" maxlength="800"></textarea></label>
+        <label class="admin-field">تصویر<select asp-for="Speaker.PhotoMediaId"><option value="">بدون تصویر</option>@foreach (var media in Model.MediaAssets){<option value="@media.Id">@media.Title</option>}</select></label>
+        <label class="admin-checkbox"><input asp-for="Speaker.IsActive" /> برای انتخاب رویدادها فعال باشد</label>
+        <button class="admin-button full" type="submit">ذخیره سخنران</button>
+    </form>
+</section>
+
+<section class="admin-card table-card">
+    <div class="section-heading"><div><p class="admin-eyebrow">SPEAKER DIRECTORY</p><h2>سخنران‌ها</h2></div><span class="badge">@Model.Speakers.Count نفر</span></div>
+    <div class="table-scroll"><table class="admin-table"><thead><tr><th>نام</th><th>سمت</th><th>وضعیت</th><th></th></tr></thead><tbody>
+    @foreach (var speaker in Model.Speakers)
+    {
+        <tr><td>@speaker.Name</td><td>@speaker.JobTitle</td><td><span class="badge">@(speaker.IsActive ? "فعال" : "غیرفعال")</span></td><td class="cms-actions"><a class="admin-button secondary" asp-page="/App/Seminars/Speakers" asp-route-id="@speaker.Id">ویرایش</a>@if(speaker.IsActive){<form method="post" asp-page-handler="Deactivate" asp-route-id="@speaker.Id"><button class="admin-button danger" type="submit">غیرفعال‌کردن</button></form>}</td></tr>
+    }
+    </tbody></table></div>
+</section>

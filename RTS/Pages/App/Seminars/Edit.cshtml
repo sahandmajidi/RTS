@@ -1,0 +1,41 @@
+@page
+@model RTS.Pages.App.Seminars.EditModel
+@using Entities.Seminars
+@{
+    ViewData["Title"] = Model.Seminar.Id == 0 ? "رویداد جدید" : "ویرایش رویداد";
+    ViewData["ActiveNav"] = "seminars";
+}
+
+<div class="page-heading">
+    <div><p class="admin-eyebrow">EVENTS / EVENT EDITOR</p><h1>@ViewData["Title"]</h1><p>زمان‌ها را به وقت تهران وارد کنید. تا وقتی وضعیت رویداد منتشرشده نباشد، صفحه عمومی و ثبت‌نام فعال نمی‌شوند.</p></div>
+    <a class="admin-button secondary" asp-page="/App/Seminars/Index">بازگشت به رویدادها</a>
+</div>
+
+<section class="admin-card form-card">
+    <form method="post" asp-page-handler="Save" class="admin-form">
+        <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
+        <input asp-for="Seminar.Id" type="hidden" />
+        <label class="admin-field full">عنوان رویداد<input asp-for="Seminar.Title" maxlength="180" /><span asp-validation-for="Seminar.Title"></span></label>
+        <label class="admin-field">Slug لاتین<input asp-for="Seminar.Slug" dir="ltr" maxlength="180" /><span asp-validation-for="Seminar.Slug"></span></label>
+        <label class="admin-field">وضعیت<select asp-for="Seminar.Status"><option value="1">پیش‌نویس</option><option value="2">منتشرشده</option><option value="3">لغوشده</option><option value="4">برگزارشده</option></select></label>
+        <label class="admin-field full">خلاصه رویداد<textarea asp-for="Seminar.Summary" rows="3" maxlength="800"></textarea><span asp-validation-for="Seminar.Summary"></span></label>
+        <label class="admin-field full">توضیحات کامل<textarea asp-for="Seminar.Description" rows="9"></textarea><span asp-validation-for="Seminar.Description"></span></label>
+        <label class="admin-field">شهر<input asp-for="Seminar.City" maxlength="100" /></label>
+        <label class="admin-field">محل برگزاری<input asp-for="Seminar.Venue" maxlength="180" /></label>
+        <label class="admin-field">شروع رویداد — وقت تهران<input type="datetime-local" name="StartsAtLocal" value="@Model.StartsAtLocal" required /><span asp-validation-for="StartsAtLocal"></span></label>
+        <label class="admin-field">پایان رویداد — وقت تهران<input type="datetime-local" name="EndsAtLocal" value="@Model.EndsAtLocal" required /><span asp-validation-for="EndsAtLocal"></span></label>
+        <label class="admin-field">شروع ثبت‌نام — اختیاری<input type="datetime-local" name="RegistrationOpensAtLocal" value="@Model.RegistrationOpensAtLocal" /><span asp-validation-for="RegistrationOpensAtLocal"></span></label>
+        <label class="admin-field">پایان ثبت‌نام — پیش‌فرض زمان شروع رویداد<input type="datetime-local" name="RegistrationClosesAtLocal" value="@Model.RegistrationClosesAtLocal" /><span asp-validation-for="RegistrationClosesAtLocal"></span></label>
+        <label class="admin-field">ظرفیت<input asp-for="Seminar.Capacity" type="number" min="1" /><span asp-validation-for="Seminar.Capacity"></span></label>
+        <label class="admin-field">پوستر رویداد<select asp-for="Seminar.PosterMediaId"><option value="">بدون پوستر</option>@foreach (var media in Model.MediaAssets){<option value="@media.Id">@media.Title</option>}</select></label>
+        <label class="admin-field full">سخنران‌ها<select asp-for="SpeakerIds" multiple size="5">@foreach (var speaker in Model.Speakers){<option value="@speaker.Id">@speaker.Name — @speaker.JobTitle@(speaker.IsActive ? "" : " (غیرفعال؛ فقط برای حفظ سابقه)")</option>}</select><small>برای انتخاب چند نفر، کلید Ctrl را نگه دارید.</small></label>
+        <label class="admin-field">عنوان SEO<input asp-for="Seminar.SeoTitle" maxlength="180" /></label>
+        <label class="admin-field">توضیحات SEO<textarea asp-for="Seminar.SeoDescription" rows="2" maxlength="320"></textarea></label>
+        <button class="admin-button full" type="submit">ذخیره رویداد</button>
+    </form>
+</section>
+
+@if (Model.Speakers.Count == 0)
+{
+    <p class="admin-note">برای افزودن سخنران، ابتدا از <a asp-page="/App/Seminars/Speakers">مدیریت سخنران‌ها</a> استفاده کنید.</p>
+}

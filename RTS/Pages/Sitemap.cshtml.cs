@@ -2,10 +2,11 @@ using System.Xml.Linq;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Services.Content;
+using Services.Seminars;
 
 namespace RTS.Pages;
 
-public sealed class SitemapModel(IRtsContentService contentService, IRtsCmsService cmsService) : PageModel
+public sealed class SitemapModel(IRtsContentService contentService, IRtsCmsService cmsService, IRtsSeminarService seminarService) : PageModel
 {
     private const string SiteRoot = "https://jamalrahimi.com";
 
@@ -38,6 +39,13 @@ public sealed class SitemapModel(IRtsContentService contentService, IRtsCmsServi
         {
             var url = SitemapUrl(sitemap, $"/articles/{Uri.EscapeDataString(article.Slug)}", "0.7");
             url.Add(new XElement(sitemap + "lastmod", article.UpdatedAtUtc.ToString("yyyy-MM-dd")));
+            return url;
+        }));
+
+        urls.AddRange(seminarService.GetPublicSeminars().Select(seminar =>
+        {
+            var url = SitemapUrl(sitemap, $"/seminars/{Uri.EscapeDataString(seminar.Slug)}", "0.7");
+            url.Add(new XElement(sitemap + "lastmod", seminar.UpdatedAtUtc.ToString("yyyy-MM-dd")));
             return url;
         }));
 

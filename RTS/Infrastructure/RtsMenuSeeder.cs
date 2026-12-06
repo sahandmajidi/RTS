@@ -188,8 +188,11 @@ public static class RtsMenuSeeder
             new MenuDefinition("admin", "assessments", "ارزیابی‌های کارخانه", "/App/Assessments/Index", "◎", 28, "rts.assessments.manage"),
             new MenuDefinition("admin", "assessment-questions", "پرسشنامه ارزیابی", "/App/Assessments/Questions", "▦", 29, "rts.assessments.manage"),
             new MenuDefinition("admin", "access", "نقش‌ها و دسترسی‌ها", "/App/Access", "⚙", 30, "rts.roles.manage"),
-            new MenuDefinition("admin", "users", "کاربران و دسترسی", "/App/Users/Index", "◉", 30, "rts.users.manage"),
-            new MenuDefinition("admin", "security", "امنیت و لاگ‌ها", "/App/Security", "◈", 40, "rts.security.view")
+            new MenuDefinition("admin", "seminars-manage", "مدیریت سمینارها", "/App/Seminars/Index", "✦", 31, "rts.seminars.manage"),
+            new MenuDefinition("admin", "seminar-speakers", "سخنران‌ها", "/App/Seminars/Speakers", "◉", 32, "rts.seminars.manage"),
+            new MenuDefinition("admin", "seminar-registrations", "ثبت‌نام و حضور", "/App/Seminars/Registrations", "▤", 33, "rts.seminars.manage"),
+            new MenuDefinition("admin", "users", "کاربران و دسترسی", "/App/Users/Index", "◉", 40, "rts.users.manage"),
+            new MenuDefinition("admin", "security", "امنیت و لاگ‌ها", "/App/Security", "◈", 50, "rts.security.view")
         };
 
         foreach (var definition in definitions)

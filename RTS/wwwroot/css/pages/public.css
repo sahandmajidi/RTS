@@ -164,6 +164,39 @@ body.public-body { min-height: 100vh; color: var(--public-text); background: var
 .cms-public-gallery-card figcaption strong, .cms-public-gallery-card figcaption span { position: static; }
 .cms-public-gallery-card figcaption .public-card-icon { display: inline-flex; margin-bottom: 6px; }
 .cms-public-gallery-card figcaption > span:last-child { color: var(--public-muted); font-size: .66rem; line-height: 1.7; }
+.public-event-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+.public-event-card { overflow: hidden; padding: 0; }
+.public-event-poster, .public-event-poster img { display: block; width: 100%; }
+.public-event-poster img { aspect-ratio: 16 / 8; object-fit: cover; background: var(--public-field); }
+.public-event-card-body { padding: 17px; }
+.public-event-card h2 { margin: 8px 0; font-size: .96rem; line-height: 1.8; }
+.public-event-card h2 a { color: var(--public-text); }
+.public-event-card-body > p { color: var(--public-muted); font-size: .71rem; line-height: 1.9; }
+.public-event-meta { display: grid; gap: 4px; margin: 12px 0; color: var(--public-muted); font-size: .66rem; }
+.public-event-speakers { font-size: .65rem !important; }
+.public-seminar-detail { padding-top: 25px; padding-bottom: 45px; }
+.public-seminar-heading { max-width: 900px; margin: 0 auto 24px; text-align: center; }
+.public-seminar-heading h1 { margin: 10px 0; font-size: clamp(1.5rem, 3vw, 2.4rem); line-height: 1.7; }
+.public-seminar-facts { display: flex; justify-content: center; flex-wrap: wrap; gap: 9px; margin-top: 18px; }
+.public-seminar-facts > span { display: grid; gap: 3px; padding: 10px 13px; border: 1px solid var(--public-border); border-radius: 10px; color: var(--public-muted); background: var(--public-panel); font-size: .66rem; }
+.public-seminar-facts strong { color: var(--public-text); }
+.public-seminar-poster { max-width: 1000px; margin: 0 auto 24px; }
+.public-seminar-poster img { display: block; width: 100%; max-height: 520px; border-radius: 17px; object-fit: cover; }
+.public-seminar-poster figcaption { margin-top: 5px; color: var(--public-muted); font-size: .63rem; }
+.public-seminar-content { align-items: start; }
+.public-seminar-content > section > p { color: var(--public-muted); font-size: .75rem; line-height: 2; white-space: pre-wrap; }
+.public-speaker-grid { display: grid; gap: 10px; margin-top: 12px; }
+.public-speaker-card { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border: 1px solid var(--public-border); border-radius: 11px; background: var(--public-field); }
+.public-speaker-card img { width: 62px; height: 62px; flex: 0 0 62px; border-radius: 50%; object-fit: cover; }
+.public-speaker-card strong, .public-speaker-card span { display: block; }
+.public-speaker-card span { margin-top: 2px; color: var(--public-accent); font-size: .64rem; }
+.public-speaker-card p { margin: 6px 0 0; color: var(--public-muted); font-size: .64rem; line-height: 1.8; }
+.public-seminar-registration { position: sticky; top: 16px; }
+.seminar-registration-form { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 13px; }
+.seminar-registration-form .public-field.full { grid-column: 1 / -1; }
+.public-success-state { margin: 12px 0; padding: 12px; border: 1px solid color-mix(in srgb, #38a879 50%, var(--public-border)); border-radius: 10px; color: var(--public-text); background: color-mix(in srgb, #38a879 9%, var(--public-panel)); font-size: .72rem; }
+.public-success-state p { margin: 5px 0; color: var(--public-muted); }
+.public-success-state code { display: inline-block; padding: 5px 8px; border-radius: 6px; color: var(--public-accent); background: var(--public-field); }
 .public-footer { border-top: 1px solid var(--public-border); background: var(--public-surface); }
 .public-footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 35px; padding: 35px 0; }
 .public-footer strong { display: block; font-size: .78rem; }
@@ -189,11 +222,15 @@ body.public-body { min-height: 100vh; color: var(--public-text); background: var
   .public-hero-visual { min-height: 260px; }
   .public-card-grid, .public-split, .public-gallery-grid, .public-footer-grid { grid-template-columns: 1fr; }
   .public-article-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .public-event-grid { grid-template-columns: 1fr; }
   .public-stat-grid { grid-template-columns: 1fr; }
   .public-section-heading { display: block; }
   .public-form { grid-template-columns: 1fr; }
   .public-field.full { grid-column: auto; }
   .public-article-grid { grid-template-columns: 1fr; }
+  .seminar-registration-form { grid-template-columns: 1fr; }
+  .seminar-registration-form .public-field.full { grid-column: auto; }
+  .public-seminar-registration { position: static; }
   .assessment-step, .assessment-score-grid { grid-template-columns: 1fr; }
   .assessment-progress { align-items: flex-start; flex-direction: column; }
   .public-footer-bottom { display: block; }

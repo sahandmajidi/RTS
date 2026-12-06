@@ -1,41 +1,44 @@
 @page "/seminars"
-@model RTS.Pages.Public.PublicPageModel
+@model RTS.Pages.Public.SeminarsModel
 @{
     ViewData["Title"] = "سمینار و آموزش صنعت تیرچه";
-    ViewData["SeoTitle"] = "سمینار صنعت تیرچه و آموزش مدیران کارخانه | RTS";
-    ViewData["MetaDescription"] = "موضوع‌های نشست و سمینار RTS برای مدیران کارخانه‌های تیرچه: استانداردسازی، مدیریت تولید، کنترل کیفیت، سیستم‌سازی و سودآوری.";
-    ViewData["CanonicalUrl"] = "https://jamalrahimi.com/seminars";
 }
 
 <section class="public-page-heading">
     <div class="public-container">
         <p class="public-kicker">یادگیری و ارتباط در صنعت تیرچه</p>
         <h1>دانش وقتی ماندگار می‌شود که به کار کارخانه برگردد.</h1>
-        <p>نشست‌ها و سمینارهای RTS برای به‌اشتراک‌گذاشتن تجربه‌های تولید و گفت‌وگو درباره‌ی چالش‌هایی طراحی می‌شوند که مدیران کارخانه هر روز با آن‌ها روبه‌رو هستند. محتوای رویدادها بر مثال و مسئله‌ی اجرایی تمرکز دارد.</p>
+        <p>رویدادهای RTS برای به‌اشتراک‌گذاشتن تجربه‌های تولید و گفت‌وگو درباره‌ی چالش‌های روز مدیران کارخانه طراحی می‌شوند. تاریخ، ظرفیت، محل و سخنران هر برنامه پس از نهایی‌شدن در همین صفحه اعلام می‌شود.</p>
     </div>
 </section>
 
 <div class="public-container public-page-body">
-    <section class="public-card-grid">
-        <article class="public-card"><span class="public-card-icon">۱</span><p class="public-kicker">کیفیت و استانداردسازی</p><h2>از مواد اولیه تا محصول نهایی</h2><p>مرور این‌که کنترل کیفیت در کدام مرحله‌ها انجام می‌شود، چه سوابقی باید نگه داشته شوند و چطور می‌توان تکرار عیب‌ها را کاهش داد. الزامات فنی هر محصول باید با استاندارد و نظر متخصص ذی‌صلاح تطبیق داده شوند.</p></article>
-        <article class="public-card"><span class="public-card-icon">۲</span><p class="public-kicker">مدیریت تولید</p><h2>برنامه، ظرفیت و توقف‌های خط</h2><p>گفت‌وگو درباره‌ی برنامه‌ریزی تولید، پایش تحقق برنامه، شناسایی گلوگاه و هماهنگی میان انبار، تولید و کنترل کیفیت؛ با تمرکز بر داده‌هایی که مدیر می‌تواند در تصمیم روزانه استفاده کند.</p></article>
-        <article class="public-card"><span class="public-card-icon">۳</span><p class="public-kicker">سیستم‌سازی و سودآوری</p><h2>از وابستگی به مدیر تا کار تیمی</h2><p>بررسی نقش‌های کلیدی، شاخص‌های عملکرد، ثبت بهای تمام‌شده و ارتباط فروش با ظرفیت تولید؛ برای آن‌که تصمیم‌ها روشن‌تر و پیگیری نتیجه آسان‌تر شود.</p></article>
-    </section>
+    @if (Model.Seminars.Count == 0)
+    {
+        <section class="public-card public-empty-state"><h2>در حال حاضر رویداد منتشرشده‌ای در برنامه نیست.</h2><p>برنامه‌ی بعدی پس از نهایی‌شدن زمان و محل برگزاری در این صفحه منتشر خواهد شد.</p><a class="public-button" href="/assessment">درخواست گفت‌وگوی اولیه</a></section>
+    }
+    else
+    {
+        <section class="public-event-grid" aria-label="سمینارها و رویدادهای RTS">
+            @foreach (var seminar in Model.Seminars)
+            {
+                <article class="public-card public-event-card">
+                    @if (seminar.PosterMedia is not null){<a href="/seminars/@seminar.Slug" class="public-event-poster"><img src="@seminar.PosterMedia.Url" alt="@seminar.PosterMedia.AltText" loading="lazy" /></a>}
+                    <div class="public-event-card-body">
+                        @if (seminar.Status == Entities.Seminars.SeminarEventStatus.Completed){<span class="public-card-icon">برگزارشده</span>}
+                        <h2><a href="/seminars/@seminar.Slug">@seminar.Title</a></h2>
+                        <p>@seminar.Summary</p>
+                        <div class="public-event-meta"><time datetime="@seminar.StartsAtUtc.ToString("yyyy-MM-ddTHH:mm:ssZ")">@SeminarsModel.LocalDate(seminar.StartsAtUtc)</time><span>@seminar.City · @seminar.Venue</span></div>
+                        @if (seminar.Speakers.Count > 0){<p class="public-event-speakers">سخنران‌ها: @string.Join("، ", seminar.Speakers.OrderBy(item => item.SortOrder).Select(item => item.SeminarSpeaker?.Name))</p>}
+                        <a class="text-link" href="/seminars/@seminar.Slug">جزئیات و ثبت‌نام</a>
+                    </div>
+                </article>
+            }
+        </section>
+    }
 
     <section class="public-split public-section">
-        <article class="public-card">
-            <p class="public-kicker">مخاطبان رویداد</p>
-            <h2>برای چه کسانی مفید است؟</h2>
-            <p>این نشست‌ها برای مالکان و مدیران کارخانه‌های تیرچه، مسئولان تولید و کیفیت و کسانی مناسب‌اند که در تصمیم‌های عملیاتی یا توسعه‌ی کسب‌وکار نقش دارند. محتوا از تجربه‌ی کارخانه شروع می‌شود و به پرسش‌هایی می‌رسد که شرکت‌کننده بتواند پس از رویداد در مجموعه‌ی خود پیگیری کند.</p>
-            <p>سمینار جایگزین مشاوره‌ی اختصاصی، بازرسی فنی یا آموزش الزامی استاندارد نیست. شرایط هر کارخانه، مشخصات محصول و الزامات رسمی باید جداگانه بررسی شوند.</p>
-        </article>
-        <aside class="public-form-card">
-            <p class="public-kicker">اطلاع‌رسانی رویدادها</p>
-            <h2>برنامه‌ی بعدی را دنبال کنید</h2>
-            <p>تاریخ، محل، ظرفیت و شیوه‌ی ثبت‌نام هر رویداد پس از نهایی‌شدن اعلام می‌شود. در حال حاضر ثبت‌نامی برای رویداد مشخصی باز نیست.</p>
-            <p>برای گفت‌وگو درباره‌ی نیاز کارخانه یا دریافت راهنمایی اولیه، فرم ارزیابی کارخانه مسیر فعال وبسایت است.</p>
-            <a class="public-button" href="/assessment">ثبت درخواست گفت‌وگو</a>
-            <a class="public-button secondary" href="/articles">مطالعه‌ی مقالات صنعت تیرچه</a>
-        </aside>
+        <article class="public-card"><p class="public-kicker">مخاطبان رویداد</p><h2>برای چه کسانی مفید است؟</h2><p>این نشست‌ها برای مالکان و مدیران کارخانه‌های تیرچه، مسئولان تولید و کیفیت و کسانی مناسب‌اند که در تصمیم‌های عملیاتی یا توسعه‌ی کسب‌وکار نقش دارند. محتوا از تجربه‌ی کارخانه شروع می‌شود و به اقدام‌هایی می‌رسد که پس از رویداد قابل پیگیری باشند.</p><p>سمینار جایگزین مشاوره‌ی اختصاصی، بازرسی فنی یا آموزش الزامی استاندارد نیست.</p></article>
+        <aside class="public-form-card"><p class="public-kicker">دانش کاربردی</p><h2>تا رویداد بعدی، مسئله‌ی کارخانه را روشن کن</h2><p>ارزیابی اولیه کمک می‌کند موضوع‌های مهم‌تر برای گفت‌وگو درباره‌ی تولید، کیفیت و مدیریت مشخص شوند.</p><a class="public-button" href="/assessment">ارزیابی اولیه کارخانه</a><a class="public-button secondary" href="/articles">مطالعه‌ی مقالات صنعت تیرچه</a></aside>
     </section>
 </div>

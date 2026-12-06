@@ -1,0 +1,33 @@
+@page
+@model RTS.Pages.App.Seminars.IndexModel
+@{
+    ViewData["Title"] = "مدیریت سمینارها";
+    ViewData["ActiveNav"] = "seminars";
+}
+
+<div class="page-heading">
+    <div><p class="admin-eyebrow">EVENTS / SEMINARS</p><h1>مدیریت سمینارها</h1><p>رویداد، سخنران‌ها، ظرفیت و ثبت‌نام‌ها را مدیریت کنید.</p></div>
+    <a class="admin-button" asp-page="/App/Seminars/Edit">رویداد جدید</a>
+</div>
+
+<section class="admin-card table-card">
+    <div class="section-heading"><div><p class="admin-eyebrow">EVENT SCHEDULE</p><h2>رویدادها</h2></div><span class="badge">@Model.Seminars.Count رویداد</span></div>
+    @if (Model.Seminars.Count == 0)
+    {
+        <p class="admin-empty-state">هنوز رویدادی ثبت نشده است. برای نمایش برنامه در وبسایت، رویداد جدید بسازید و وضعیت آن را منتشرشده قرار دهید.</p>
+    }
+    else
+    {
+        <div class="table-scroll"><table class="admin-table"><thead><tr><th>عنوان</th><th>زمان شروع</th><th>مکان</th><th>ثبت‌نام‌ها</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
+        @foreach (var seminar in Model.Seminars)
+        {
+            <tr><td><strong>@seminar.Title</strong><small class="table-subtitle" dir="ltr">/seminars/@seminar.Slug</small></td><td>@IndexModel.FormatDate(seminar.StartsAtUtc)</td><td>@seminar.City · @seminar.Venue</td><td>@seminar.ReservedSeats از @seminar.Capacity</td><td><span class="badge">@IndexModel.StatusLabel(seminar.Status)</span></td><td class="cms-actions"><a class="admin-button secondary" asp-page="/App/Seminars/Edit" asp-route-id="@seminar.Id">ویرایش</a><a class="admin-button secondary" asp-page="/App/Seminars/Registrations" asp-route-eventId="@seminar.Id">ثبت‌نام‌ها</a>@if(seminar.Status is Entities.Seminars.SeminarEventStatus.Published or Entities.Seminars.SeminarEventStatus.Completed){<a class="admin-button secondary" href="/seminars/@seminar.Slug" target="_blank" rel="noopener">نمایش</a>}<form method="post" asp-page-handler="Delete" asp-route-id="@seminar.Id" onsubmit="return confirm('این رویداد حذف شود؟');"><button class="admin-button danger" type="submit">حذف</button></form></td></tr>
+        }
+        </tbody></table></div>
+    }
+</section>
+
+<section class="admin-card content-module-grid">
+    <article class="module-card"><span class="module-icon">✦</span><h2>سخنران‌ها</h2><p>مشخصات و تصویر سخنرانان رویدادها را مدیریت کنید.</p><a class="admin-button secondary" asp-page="/App/Seminars/Speakers">مدیریت سخنران‌ها</a></article>
+    <article class="module-card"><span class="module-icon">◉</span><h2>گزارش ثبت‌نام</h2><p>وضعیت ثبت‌نام، تأیید حضور و خروجی CSV را ببینید.</p><a class="admin-button secondary" asp-page="/App/Seminars/Registrations">مشاهده ثبت‌نام‌ها</a></article>
+</section>

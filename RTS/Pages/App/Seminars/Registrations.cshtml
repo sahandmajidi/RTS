@@ -1,0 +1,48 @@
+@page
+@model RTS.Pages.App.Seminars.RegistrationsModel
+@using Entities.Seminars
+@{
+    ViewData["Title"] = "ثبت‌نام‌های سمینار";
+    ViewData["ActiveNav"] = "seminars";
+}
+
+<div class="page-heading">
+    <div><p class="admin-eyebrow">EVENTS / REGISTRATIONS</p><h1>ثبت‌نام و حضور</h1><p>ثبت‌نام‌کنندگان را بررسی کنید، وضعیت تأیید را تغییر دهید و حضور رویداد را ثبت کنید.</p></div>
+    <a class="admin-button secondary" asp-page="/App/Seminars/Index">بازگشت به رویدادها</a>
+</div>
+
+<section class="stats-grid seminar-registration-stats">
+    <article class="stat-card"><span>در انتظار بررسی</span><strong>@Model.PendingCount</strong></article>
+    <article class="stat-card"><span>تأییدشده</span><strong>@Model.ConfirmedCount</strong></article>
+    <article class="stat-card"><span>حاضر</span><strong>@Model.AttendedCount</strong></article>
+    <article class="stat-card"><span>لغوشده</span><strong>@Model.CancelledCount</strong></article>
+</section>
+
+<section class="admin-card table-card">
+    <form method="get" class="admin-inline-form seminar-report-filter">
+        <label class="admin-field">رویداد<select name="eventId"><option value="">همه رویدادها</option>@foreach (var seminar in Model.Seminars){<option value="@seminar.Id" selected="@(Model.SelectedEventId == seminar.Id)">@seminar.Title</option>}</select></label>
+        <label class="admin-field">وضعیت<select name="status"><option value="">همه وضعیت‌ها</option>@foreach (var status in Enum.GetValues<SeminarRegistrationStatus>()){<option value="@((int)status)" selected="@(Model.SelectedStatus == status)">@RegistrationsModel.StatusLabel(status)</option>}</select></label>
+        <button class="admin-button secondary" type="submit">اعمال فیلتر</button>
+        <a class="admin-button secondary" asp-page-handler="Export" asp-route-eventId="@Model.SelectedEventId" asp-route-status="@Model.SelectedStatus">دریافت CSV</a>
+    </form>
+    <div class="section-heading"><div><p class="admin-eyebrow">REGISTRATION REPORT</p><h2>فهرست ثبت‌نام‌ها</h2></div><span class="badge">@Model.Registrations.Count نفر</span></div>
+    @if (Model.Registrations.Count == 0)
+    {
+        <p class="admin-empty-state">برای فیلتر انتخاب‌شده ثبت‌نامی وجود ندارد.</p>
+    }
+    else
+    {
+        <div class="table-scroll"><table class="admin-table"><thead><tr><th>متقاضی</th><th>رویداد و کد پیگیری</th><th>اطلاعات تماس</th><th>زمان ثبت</th><th>وضعیت و حضور</th></tr></thead><tbody>
+        @foreach (var registration in Model.Registrations)
+        {
+            <tr>
+                <td><strong>@registration.ContactName</strong><small class="table-subtitle">@registration.Company · @registration.JobTitle</small><small class="table-subtitle">@registration.City</small></td>
+                <td>@registration.SeminarEvent?.Title<small class="table-subtitle" dir="ltr">@registration.TrackingCode</small></td>
+                <td><a href="tel:@registration.Phone" dir="ltr">@registration.Phone</a></td>
+                <td>@RegistrationsModel.LocalDate(registration.CreatedAtUtc)</td>
+                <td><form method="post" asp-page-handler="ChangeStatus" class="seminar-status-form"><input type="hidden" name="registrationId" value="@registration.Id" /><input type="hidden" name="eventId" value="@Model.SelectedEventId" /><select name="status">@foreach (var status in Enum.GetValues<SeminarRegistrationStatus>()){<option value="@((int)status)" selected="@(registration.Status == status)">@RegistrationsModel.StatusLabel(status)</option>}</select><button class="admin-button secondary" type="submit">ذخیره</button></form>@if (!string.IsNullOrWhiteSpace(registration.Notes)){<details class="seminar-registration-notes"><summary>توضیح متقاضی</summary><p>@registration.Notes</p></details>}</td>
+            </tr>
+        }
+        </tbody></table></div>
+    }
+</section>
