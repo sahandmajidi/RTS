@@ -5,6 +5,7 @@ using Entities.Pricing;
 using Entities.Assessment;
 using Entities.Content;
 using Entities.Seminars;
+using Entities.Administration;
 
 namespace Persistence;
 
@@ -39,6 +40,7 @@ public sealed class RtsDbContext(DbContextOptions<RtsDbContext> options) : Commo
     public DbSet<SeminarSpeaker> SeminarSpeakers { get; set; } = null!;
     public DbSet<SeminarEventSpeaker> SeminarEventSpeakers { get; set; } = null!;
     public DbSet<SeminarRegistration> SeminarRegistrations { get; set; } = null!;
+    public DbSet<AdminOperationAudit> AdminOperationAudits { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

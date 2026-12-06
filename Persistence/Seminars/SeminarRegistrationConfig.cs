@@ -20,6 +20,7 @@ public sealed class SeminarRegistrationConfig : IEntityTypeConfiguration<Seminar
         builder.HasIndex(item => item.TrackingCode).IsUnique();
         builder.HasIndex(item => new { item.SeminarEventId, item.NormalizedPhone }).IsUnique();
         builder.HasIndex(item => new { item.SeminarEventId, item.Status, item.CreatedAtUtc });
+        builder.HasIndex(item => item.CreatedAtUtc);
         builder.HasOne(item => item.SeminarEvent).WithMany().HasForeignKey(item => item.SeminarEventId).OnDelete(DeleteBehavior.Restrict);
     }
 }

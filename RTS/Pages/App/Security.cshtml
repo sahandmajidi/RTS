@@ -20,6 +20,35 @@
     <article class="stat-card"><span class="stat-label">گزارش‌های امنیتی</span><strong class="stat-value">@Model.Security.RecentAuditLogs.Count</strong><span class="stat-meta">آخرین رویدادهای ثبت‌شده</span></article>
 </section>
 
+<section class="admin-card" style="margin-top:18px">
+    <div class="card-header"><div><h2>فعالیت‌های پنل مدیریت</h2><p>درخواست‌های تغییردهنده و خروجی‌های CSV؛ داده‌های فرم و اطلاعات مخاطبان ذخیره نمی‌شوند.</p></div></div>
+    @if (Model.RecentAdminOperations.Count == 0)
+    {
+        <div class="empty-state">فعالیت مدیریتی ثبت‌شده‌ای وجود ندارد.</div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>کاربر</th><th>عملیات</th><th>شناسه هدف</th><th>نتیجه درخواست</th><th>مبدأ</th><th>زمان</th></tr></thead>
+                <tbody>
+                @foreach (var operation in Model.RecentAdminOperations)
+                {
+                    <tr>
+                        <td>@operation.ActorName</td>
+                        <td dir="ltr">@operation.HttpMethod @operation.PagePath · @operation.HandlerName</td>
+                        <td dir="ltr">@(operation.TargetReference ?? "—")</td>
+                        <td><span class="badge accent">@SecurityModel.OutcomeTitle(operation.Outcome)</span></td>
+                        <td dir="ltr">@operation.IpAddress</td>
+                        <td>@operation.OccurredAtUtc.ToString("yyyy/MM/dd HH:mm")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
 <div class="security-grid">
     <section class="admin-card">
         <div class="card-header"><div><h2>جلسه‌های فعال</h2><p>اتصال‌های فعلی کاربران به پنل</p></div></div>

@@ -20,6 +20,7 @@ public sealed class LeadConfig : IEntityTypeConfiguration<Lead>
         builder.Property(item => item.Source).HasMaxLength(60).IsRequired();
         builder.HasIndex(item => item.AssessmentSubmissionId).IsUnique();
         builder.HasIndex(item => new { item.Status, item.CreatedAtUtc });
+        builder.HasIndex(item => item.CreatedAtUtc);
         builder.HasOne<AssessmentSubmission>()
             .WithMany()
             .HasForeignKey(item => item.AssessmentSubmissionId)

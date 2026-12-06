@@ -17,6 +17,7 @@ public sealed class ArticleConfig : IEntityTypeConfiguration<Article>
         builder.Property(item => item.SeoDescription).HasMaxLength(320);
         builder.HasIndex(item => item.Slug).IsUnique();
         builder.HasIndex(item => new { item.IsPublished, item.PublishedAtUtc });
+        builder.HasIndex(item => item.UpdatedAtUtc);
         builder.HasOne(item => item.Category).WithMany().HasForeignKey(item => item.CategoryId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(item => item.FeaturedMedia).WithMany().HasForeignKey(item => item.FeaturedMediaId).OnDelete(DeleteBehavior.SetNull);
     }
