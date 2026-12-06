@@ -222,6 +222,7 @@ body.admin-body { min-height: 100vh; color: var(--admin-text); background: var(-
 .seminar-status-form select { min-height: 36px; max-width: 145px; border: 1px solid var(--admin-border); border-radius: 8px; padding: 6px 8px; color: var(--admin-text); background: var(--admin-field); font-size: .63rem; }
 .seminar-registration-notes { max-width: 320px; margin-top: 7px; color: var(--admin-muted); font-size: .62rem; }
 .seminar-registration-notes p { margin: 5px 0 0; white-space: pre-wrap; }
+.admin-pagination { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 18px; color: var(--admin-muted); font-size: .7rem; }
 .assessment-option-editor .admin-checkbox { white-space: nowrap; }
 .content-modules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
 .module-card { position: relative; min-height: 190px; display: flex; flex-direction: column; padding: 20px; border: 1px solid var(--admin-border); border-radius: 14px; background: var(--admin-surface); }

@@ -11,6 +11,8 @@ namespace RTS.Pages.App.Seminars;
 
 public sealed class RegistrationsModel(IRtsSeminarService seminarService) : RtsPermissionPageModel
 {
+    private const int PageSize = 50;
+
     protected override string RequiredPermission => "rts.seminars.manage";
 
     public IReadOnlyList<SeminarEvent> Seminars { get; private set; } = [];
@@ -18,19 +20,29 @@ public sealed class RegistrationsModel(IRtsSeminarService seminarService) : RtsP
     public IReadOnlyList<SelectListItem> StatusOptions { get; private set; } = [];
     public int? SelectedEventId { get; private set; }
     public SeminarRegistrationStatus? SelectedStatus { get; private set; }
+    public int CurrentPage { get; private set; } = 1;
+    public int TotalCount { get; private set; }
+    public int PageCount => Math.Max(1, (int)Math.Ceiling(TotalCount / (double)PageSize));
     public int PendingCount => Registrations.Count(item => item.Status == SeminarRegistrationStatus.Pending);
     public int ConfirmedCount => Registrations.Count(item => item.Status == SeminarRegistrationStatus.Confirmed);
     public int CancelledCount => Registrations.Count(item => item.Status == SeminarRegistrationStatus.Cancelled);
     public int AttendedCount => Registrations.Count(item => item.Status == SeminarRegistrationStatus.Attended);
 
-    public void OnGet(int? eventId, SeminarRegistrationStatus? status)
+    public void OnGet(int? eventId, SeminarRegistrationStatus? status, int page = 1)
     {
-        SelectedEventId = eventId;
-        SelectedStatus = status;
+        SelectedEventId = eventId is > 0 ? eventId : null;
+        SelectedStatus = status is not null && Enum.IsDefined(status.Value) ? status : null;
+        TotalCount = seminarService.CountRegistrations(SelectedEventId, SelectedStatus);
+        CurrentPage = Math.Clamp(page, 1, PageCount);
         LoadData();
     }
 
-    public async Task<IActionResult> OnPostChangeStatusAsync(int registrationId, SeminarRegistrationStatus status, int? eventId)
+    public async Task<IActionResult> OnPostChangeStatusAsync(
+        int registrationId,
+        SeminarRegistrationStatus status,
+        int? eventId,
+        SeminarRegistrationStatus? filterStatus,
+        int page = 1)
     {
         try
         {
@@ -41,7 +53,7 @@ public sealed class RegistrationsModel(IRtsSeminarService seminarService) : RtsP
         {
             TempData["ErrorMessage"] = exception.Message;
         }
-        return RedirectToPage(new { eventId });
+        return RedirectToPage(new { eventId, status = filterStatus, page = Math.Max(1, page) });
     }
 
     public IActionResult OnGetExport(int? eventId, SeminarRegistrationStatus? status)
@@ -75,7 +87,7 @@ public sealed class RegistrationsModel(IRtsSeminarService seminarService) : RtsP
     private void LoadData()
     {
         Seminars = seminarService.GetSeminarsForManagement();
-        Registrations = seminarService.GetRegistrations(SelectedEventId, SelectedStatus);
+        Registrations = seminarService.GetRegistrationsPage(SelectedEventId, SelectedStatus, CurrentPage, PageSize);
         StatusOptions = Enum.GetValues<SeminarRegistrationStatus>()
             .Select(status => new SelectListItem(StatusLabel(status), ((int)status).ToString()))
             .ToList();

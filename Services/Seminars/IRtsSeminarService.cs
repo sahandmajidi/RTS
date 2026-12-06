@@ -19,5 +19,7 @@ public interface IRtsSeminarService
     bool CanRegister(SeminarEvent seminarEvent, DateTime? nowUtc = null);
     Task<string> RegisterAsync(int seminarEventId, SeminarRegistration registration, CancellationToken cancellationToken = default);
     IReadOnlyList<SeminarRegistration> GetRegistrations(int? seminarEventId = null, SeminarRegistrationStatus? status = null);
+    IReadOnlyList<SeminarRegistration> GetRegistrationsPage(int? seminarEventId, SeminarRegistrationStatus? status, int page, int pageSize);
+    int CountRegistrations(int? seminarEventId = null, SeminarRegistrationStatus? status = null);
     Task ChangeRegistrationStatusAsync(int registrationId, SeminarRegistrationStatus status, CancellationToken cancellationToken = default);
 }

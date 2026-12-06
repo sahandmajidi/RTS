@@ -243,12 +243,42 @@ public sealed class RtsSeminarService(IDb db) : IRtsSeminarService
 
     public IReadOnlyList<SeminarRegistration> GetRegistrations(int? seminarEventId = null, SeminarRegistrationStatus? status = null)
     {
-        IQueryable<SeminarRegistration> query = db.Query<SeminarRegistration>().AsNoTracking().Include(item => item.SeminarEvent);
+        var query = BuildRegistrationsQuery(seminarEventId, status).Include(item => item.SeminarEvent);
+        return query.OrderByDescending(item => item.CreatedAtUtc)
+            .ThenByDescending(item => item.Id)
+            .ToList();
+    }
+
+    public IReadOnlyList<SeminarRegistration> GetRegistrationsPage(
+        int? seminarEventId,
+        SeminarRegistrationStatus? status,
+        int page,
+        int pageSize)
+    {
+        var safePageSize = Math.Clamp(pageSize, 1, 100);
+        var safePage = Math.Clamp(page, 1, int.MaxValue / safePageSize);
+        return BuildRegistrationsQuery(seminarEventId, status)
+            .Include(item => item.SeminarEvent)
+            .OrderByDescending(item => item.CreatedAtUtc)
+            .ThenByDescending(item => item.Id)
+            .Skip((safePage - 1) * safePageSize)
+            .Take(safePageSize)
+            .ToList();
+    }
+
+    public int CountRegistrations(int? seminarEventId = null, SeminarRegistrationStatus? status = null) =>
+        BuildRegistrationsQuery(seminarEventId, status).Count();
+
+    private IQueryable<SeminarRegistration> BuildRegistrationsQuery(
+        int? seminarEventId,
+        SeminarRegistrationStatus? status)
+    {
+        IQueryable<SeminarRegistration> query = db.Query<SeminarRegistration>().AsNoTracking();
         if (seminarEventId is not null)
             query = query.Where(item => item.SeminarEventId == seminarEventId.Value);
         if (status is not null)
             query = query.Where(item => item.Status == status.Value);
-        return query.OrderByDescending(item => item.CreatedAtUtc).ToList();
+        return query;
     }
 
     public async Task ChangeRegistrationStatusAsync(int registrationId, SeminarRegistrationStatus status, CancellationToken cancellationToken = default)
