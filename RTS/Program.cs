@@ -80,6 +80,7 @@ using (var scope = app.Services.CreateScope())
     RtsContentSeeder.Seed(db);
     RtsAssessmentSeeder.Seed(db);
     RtsCmsSeeder.Seed(db);
+    RtsPricingSeeder.Seed(db);
 }
 
 // Configure the HTTP request pipeline.

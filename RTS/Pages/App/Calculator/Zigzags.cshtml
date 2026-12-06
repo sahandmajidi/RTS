@@ -1,0 +1,42 @@
+@page
+@model RTS.Pages.App.Calculator.ZigzagsModel
+@{
+    ViewData["Title"] = "نوع‌های زیگزاگ";
+    ViewData["ActiveNav"] = "pricing-zigzags";
+}
+
+<div class="page-heading">
+    <div><p class="admin-eyebrow">PRICING / ZIGZAG TYPES</p><h1>نوع‌های زیگزاگ</h1><p>وزن مصرفی هر تیرچه را یک‌بار مشخص کنید؛ قیمت روزِ هر کیلو سیم در صفحهٔ نرخ‌ها به‌صورت مشترک ثبت می‌شود.</p></div>
+    <div>
+        <a class="admin-button secondary" asp-page="/App/Calculator/Prices">نرخ روز سیم و مواد</a>
+        <a class="admin-button secondary" asp-page="/App/Calculator/History">تاریخچه</a>
+    </div>
+</div>
+
+<section class="admin-card form-card">
+    <p>برای زیگزاگ دوبل ۵٫۲ مقدار یک کیلوگرم در هر تیرچه ثبت شده است. وزن زیگزاگ ضربدری ۴٫۲ را از فایل محاسباتی وارد کنید. نوعی که وزن ندارد در برآورد عمومی نمایش داده نمی‌شود.</p>
+    <form method="post" asp-page-handler="Save" class="admin-form">
+        <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
+        <div class="full table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>کد ثابت</th><th>عنوان در محاسبه‌گر</th><th>کیلوگرم در هر تیرچه</th><th>فعال</th></tr></thead>
+                <tbody>
+                @for (var index = 0; index < Model.Specifications.Count; index++)
+                {
+                    <tr>
+                        <td>
+                            <input asp-for="Specifications[index].Id" type="hidden" />
+                            <input asp-for="Specifications[index].Code" dir="ltr" placeholder="ZIGZAG-CROSS-4.2" />
+                            <span asp-validation-for="Specifications[index].Code"></span>
+                        </td>
+                        <td><input asp-for="Specifications[index].Title" placeholder="زیگزاگ ضربدری ۴٫۲" /><span asp-validation-for="Specifications[index].Title"></span></td>
+                        <td><input asp-for="Specifications[index].KilogramsPerTirche" type="number" min="0.000001" step="0.000001" placeholder="از فایل محاسباتی" /><span asp-validation-for="Specifications[index].KilogramsPerTirche"></span></td>
+                        <td><input asp-for="Specifications[index].IsEnabled" type="checkbox" /></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <button class="admin-button full" type="submit">ذخیره نوع‌های زیگزاگ</button>
+    </form>
+</section>

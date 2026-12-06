@@ -12,9 +12,12 @@ public interface IRtsPricingService
     IReadOnlyList<PricingRate> GetRateOptions(PricingComponentKind kind, string city = "");
     IReadOnlyList<PricingRate> GetRateSpecifications();
     IReadOnlyList<PricingRate> GetLatestRateSet();
+    IReadOnlyList<TircheZigzagSpecification> GetZigzagSpecifications(bool enabledOnly = false);
+    TircheZigzagSpecification? GetZigzagSpecification(string code);
     IReadOnlyList<PriceCalculation> GetRecentCalculations(int take = 100);
     PriceCalculation? GetCalculation(string trackingCode);
     void SaveProduct(TircheProduct product, IReadOnlyCollection<ProductRecipeComponent> recipe);
+    void SaveZigzagSpecifications(IReadOnlyCollection<TircheZigzagSpecification> specifications);
     void AddRate(PricingRate rate, string recordedBy);
     Task<int> ImportRatesAsync(IReadOnlyCollection<PricingRate> rates, string recordedBy);
     PriceCalculationOutcome Calculate(PriceCalculationRequest request);

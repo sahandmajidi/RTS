@@ -15,6 +15,22 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
         .OrderBy(item => item.Title)
         .ToList();
 
+    public IReadOnlyList<TircheZigzagSpecification> GetZigzagSpecifications(bool enabledOnly = false)
+    {
+        var specifications = db.Query<TircheZigzagSpecification>();
+        if (enabledOnly)
+            specifications = specifications.Where(item => item.IsEnabled);
+
+        return specifications.OrderBy(item => item.Title).ToList();
+    }
+
+    public TircheZigzagSpecification? GetZigzagSpecification(string code)
+    {
+        var normalizedCode = (code ?? string.Empty).Trim().ToUpperInvariant();
+        return db.Query<TircheZigzagSpecification>()
+            .SingleOrDefault(item => item.Code == normalizedCode && item.IsEnabled);
+    }
+
     public TircheProduct? GetProductForManagement(int id) => db.Query<TircheProduct>()
         .SingleOrDefault(item => item.Id == id);
 
@@ -37,7 +53,8 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
         var normalizedCity = (city ?? string.Empty).Trim().ToUpperInvariant();
         var rates = db.Query<PricingRate>()
             .Where(item => item.Kind == kind && item.ValidFrom <= today &&
-                           (item.ValidUntil == null || item.ValidUntil >= today))
+                           (item.ValidUntil == null || item.ValidUntil >= today) &&
+                           (normalizedCity.Length > 0 ? item.City == normalizedCity || item.City == string.Empty : item.City == string.Empty))
             .ToList();
 
         return rates.GroupBy(item => item.SpecificationCode)
@@ -172,6 +189,50 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
         db.Save();
     }
 
+    public void SaveZigzagSpecifications(IReadOnlyCollection<TircheZigzagSpecification> specifications)
+    {
+        if (specifications.Count > 50)
+            throw new InvalidOperationException("در هر بار حداکثر ۵۰ نوع زیگزاگ ذخیره می‌شود.");
+
+        var specifiedCodes = specifications
+            .Where(item => !string.IsNullOrWhiteSpace(item.Code))
+            .Select(item => item.Code.Trim().ToUpperInvariant())
+            .ToArray();
+        if (specifiedCodes.Distinct(StringComparer.OrdinalIgnoreCase).Count() != specifiedCodes.Length)
+            throw new InvalidOperationException("کد هر نوع زیگزاگ باید یکتا باشد.");
+
+        var storedSpecifications = db.Set<TircheZigzagSpecification>().ToList();
+        foreach (var specification in specifications.Where(item => !string.IsNullOrWhiteSpace(item.Code)))
+        {
+            var code = specification.Code.Trim().ToUpperInvariant();
+            var title = (specification.Title ?? string.Empty).Trim();
+            if (title.Length == 0)
+                throw new InvalidOperationException($"عنوان نوع زیگزاگ «{code}» الزامی است.");
+            if (specification.KilogramsPerTirche is <= 0)
+                throw new InvalidOperationException($"وزن مصرفی «{title}» باید خالی یا بزرگ‌تر از صفر باشد.");
+
+            var stored = specification.Id > 0
+                ? storedSpecifications.SingleOrDefault(item => item.Id == specification.Id)
+                : storedSpecifications.SingleOrDefault(item => item.Code == code);
+            if (specification.Id > 0 && stored is null)
+                throw new InvalidOperationException("نوع زیگزاگ برای ویرایش پیدا نشد.");
+            if (stored is not null && !stored.Code.Equals(code, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("کد نوع زیگزاگ پس از ثبت قابل تغییر نیست.");
+            if (stored is null)
+            {
+                stored = db.Set<TircheZigzagSpecification>().Add(new TircheZigzagSpecification()).Entity;
+                stored.Code = code;
+            }
+
+            stored.Title = title;
+            stored.KilogramsPerTirche = specification.KilogramsPerTirche;
+            stored.IsEnabled = specification.IsEnabled;
+            stored.UpdatedAtUtc = DateTime.UtcNow;
+        }
+
+        db.Save();
+    }
+
     public void AddRate(PricingRate rate, string recordedBy)
     {
         if (!Enum.IsDefined(rate.Kind) || string.IsNullOrWhiteSpace(rate.SpecificationCode))
@@ -180,10 +241,28 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
             throw new InvalidOperationException("مبلغ نرخ باید بزرگ‌تر از صفر باشد.");
         if (string.IsNullOrWhiteSpace(rate.Title) || string.IsNullOrWhiteSpace(rate.Unit) || string.IsNullOrWhiteSpace(rate.Currency))
             throw new InvalidOperationException("عنوان، واحد نرخ و واحد پول الزامی هستند.");
+
+        var isTircheCalculatorRate = rate.Kind is PricingComponentKind.TircheRebarOption or
+            PricingComponentKind.ZigzagWirePerKilogram or PricingComponentKind.TircheHeelOption;
+        if (isTircheCalculatorRate && !rate.Currency.Trim().Equals("تومان", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("واحد پول نرخ‌های برآورد تیرچه باید تومان باشد.");
+        if (isTircheCalculatorRate && !string.IsNullOrWhiteSpace(rate.City))
+            throw new InvalidOperationException("نرخ‌های برآورد تیرچه به‌صورت سراسری ثبت می‌شوند؛ شهر را خالی بگذارید.");
+
+        var expectedUnit = rate.Kind switch
+        {
+            PricingComponentKind.TircheRebarOption or PricingComponentKind.TircheHeelOption => "تومان/متر",
+            PricingComponentKind.ZigzagWirePerKilogram => "تومان/کیلوگرم",
+            _ => null
+        };
+        if (expectedUnit is not null && !rate.Unit.Trim().Equals(expectedUnit, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException($"واحد این نرخ باید «{expectedUnit}» باشد.");
         if (rate.ValidUntil is DateOnly validUntil && validUntil < rate.ValidFrom)
             throw new InvalidOperationException("تاریخ پایان نمی‌تواند پیش از تاریخ شروع باشد.");
 
         rate.SpecificationCode = rate.SpecificationCode.Trim().ToUpperInvariant();
+        if (rate.Kind == PricingComponentKind.ZigzagWirePerKilogram && rate.SpecificationCode != "ZIGZAG-WIRE")
+            throw new InvalidOperationException("برای سیم زیگزاگ فقط یک نرخ مشترک با کد ثابت ZIGZAG-WIRE ثبت می‌شود.");
         rate.City = (rate.City ?? string.Empty).Trim().ToUpperInvariant();
         rate.Title = rate.Title.Trim();
         rate.Unit = rate.Unit.Trim();
@@ -195,7 +274,8 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
         var specificationRates = db.Query<PricingRate>()
             .Where(item => item.Kind == rate.Kind && item.SpecificationCode == rate.SpecificationCode)
             .ToList();
-        if (specificationRates.Any(item => !item.Unit.Equals(rate.Unit, StringComparison.OrdinalIgnoreCase)))
+        if (rate.Kind != PricingComponentKind.ZigzagWirePerKilogram &&
+            specificationRates.Any(item => !item.Unit.Equals(rate.Unit, StringComparison.OrdinalIgnoreCase)))
             throw new InvalidOperationException("واحد یک مشخصه باید در همه شهرها و نسخه‌های نرخ ثابت بماند.");
 
         var versions = db.Set<PricingRate>().Where(item =>
@@ -271,7 +351,6 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
                     if (string.IsNullOrWhiteSpace(rate.Currency)) rate.Currency = previous.Currency;
                     if (string.IsNullOrWhiteSpace(rate.Source)) rate.Source = previous.Source;
                     if (string.IsNullOrWhiteSpace(rate.Notes)) rate.Notes = previous.Notes;
-
                     if (previous.ValidUntil is null && previous.ValidFrom <= rate.ValidFrom &&
                         previous.Amount == rate.Amount && previous.Unit.Equals(rate.Unit, StringComparison.OrdinalIgnoreCase) &&
                         previous.Currency.Equals(rate.Currency, StringComparison.OrdinalIgnoreCase))
@@ -310,7 +389,9 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
         if (request.LengthMeters <= 0 || request.Quantity <= 0)
             return PriceCalculationOutcome.Failure("طول و تعداد باید بیشتر از صفر باشند.");
 
-        var product = db.Query<TircheProduct>().SingleOrDefault(item => item.Id == request.ProductId && item.IsEnabled);
+        var product = request.ProductId > 0
+            ? db.Query<TircheProduct>().SingleOrDefault(item => item.Id == request.ProductId && item.IsEnabled)
+            : db.Query<TircheProduct>().Where(item => item.IsEnabled).OrderBy(item => item.Id).FirstOrDefault();
         if (product is null)
             return PriceCalculationOutcome.Failure("این محصول برای محاسبه فعال نیست.");
 
@@ -423,45 +504,46 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
             !IsValidReinforcement(request.Reinforcement2Code, request.Reinforcement2Percent))
             return PriceCalculationOutcome.Failure("در صورت انتخاب تقویت، درصد آن باید یکی از مقادیر ۵۵، ۶۰، ۷۰، ۸۰، ۹۰ یا ۱۰۰ باشد.");
 
-        var selectedRates = new List<(PricingRate Rate, decimal Factor)>();
-        var requiredSelections = new[]
-        {
-            (PricingComponentKind.TircheRebarOption, request.BottomRebarCode, 2m, "میلگرد پایین"),
-            (PricingComponentKind.TircheRebarOption, request.TopRebarCode, 1m, "میلگرد بالا"),
-            (PricingComponentKind.TircheZigzagOption, request.ZigzagCode, 1m, "زیگزاگ"),
-            (PricingComponentKind.TircheHeelOption, request.HeelCode, 1m, "عرض پاشنه")
-        };
+        var bottom = FindRate(PricingComponentKind.TircheRebarOption, request.BottomRebarCode, city, today);
+        var top = FindRate(PricingComponentKind.TircheRebarOption, request.TopRebarCode, city, today);
+        var zigzagRate = FindRate(PricingComponentKind.ZigzagWirePerKilogram, "ZIGZAG-WIRE", city, today);
+        var zigzagSpecification = GetZigzagSpecification(request.ZigzagCode);
+        var heel = FindRate(PricingComponentKind.TircheHeelOption, request.HeelCode, city, today);
+        if (bottom is null || top is null || zigzagRate is null || zigzagSpecification is null || heel is null)
+            return PriceCalculationOutcome.Failure("یکی از نرخ‌های انتخاب‌شده برای امروز پیدا نشد.");
+        if (zigzagSpecification.KilogramsPerTirche is not > 0)
+            return PriceCalculationOutcome.Failure("وزن مصرفی هر تیرچه برای این نوع زیگزاگ ثبت نشده است.");
+        if (!zigzagRate.Unit.Equals("تومان/کیلوگرم", StringComparison.OrdinalIgnoreCase))
+            return PriceCalculationOutcome.Failure("واحد نرخ زیگزاگ باید به‌ازای کیلوگرم باشد؛ نرخ روز را در پنل اصلاح کنید.");
+        if (!bottom.Unit.Equals("تومان/متر", StringComparison.OrdinalIgnoreCase) ||
+            !top.Unit.Equals("تومان/متر", StringComparison.OrdinalIgnoreCase) ||
+            !heel.Unit.Equals("تومان/متر", StringComparison.OrdinalIgnoreCase))
+            return PriceCalculationOutcome.Failure("واحد نرخ میلگرد و پاشنه باید به‌ازای متر باشد.");
 
-        foreach (var (kind, code, factor, title) in requiredSelections)
+        var selectedRates = new List<(PricingRate Rate, decimal Factor)> { (bottom, 2m), (top, 1m), (heel, 1m) };
+        var reinforcementRates = new List<(PricingRate Rate, decimal Factor)>();
+        foreach (var reinforcement in new[]
+                 {
+                     (request.Reinforcement1Code, request.Reinforcement1Percent),
+                     (request.Reinforcement2Code, request.Reinforcement2Percent)
+                 })
         {
-            var rate = FindRate(kind, code, city, today);
+            if (string.IsNullOrWhiteSpace(reinforcement.Item1))
+                continue;
+
+            var rate = FindRate(PricingComponentKind.TircheRebarOption, reinforcement.Item1, city, today);
             if (rate is null)
-                return PriceCalculationOutcome.Failure($"گزینه معتبر «{title}» برای امروز پیدا نشد.");
-            selectedRates.Add((rate, factor));
+                return PriceCalculationOutcome.Failure("گزینهٔ میلگرد تقویتی برای امروز پیدا نشد.");
+            if (!rate.Unit.Equals("تومان/متر", StringComparison.OrdinalIgnoreCase))
+                return PriceCalculationOutcome.Failure("واحد نرخ میلگرد باید به‌ازای متر باشد.");
+            reinforcementRates.Add((rate, reinforcement.Item2 / 100m));
         }
 
-        if (!string.IsNullOrWhiteSpace(request.Reinforcement1Code))
-        {
-            var rate = FindRate(PricingComponentKind.TircheRebarOption, request.Reinforcement1Code, city, today);
-            if (rate is null)
-                return PriceCalculationOutcome.Failure("گزینه معتبر «تقویت اول» برای امروز پیدا نشد.");
-            selectedRates.Add((rate, request.Reinforcement1Percent / 100m));
-        }
-
-        if (!string.IsNullOrWhiteSpace(request.Reinforcement2Code))
-        {
-            var rate = FindRate(PricingComponentKind.TircheRebarOption, request.Reinforcement2Code, city, today);
-            if (rate is null)
-                return PriceCalculationOutcome.Failure("گزینه معتبر «تقویت دوم» برای امروز پیدا نشد.");
-            selectedRates.Add((rate, request.Reinforcement2Percent / 100m));
-        }
-
-        if (selectedRates.Select(item => item.Rate.Currency).Distinct(StringComparer.OrdinalIgnoreCase).Count() > 1)
+        if (selectedRates.Select(item => item.Rate.Currency)
+            .Append(zigzagRate.Currency)
+            .Concat(reinforcementRates.Select(item => item.Rate.Currency))
+            .Distinct(StringComparer.OrdinalIgnoreCase).Count() > 1)
             return PriceCalculationOutcome.Failure("واحد پول گزینه‌های انتخاب‌شده یکسان نیست.");
-        if (selectedRates.Select(item => item.Rate.Unit).Distinct(StringComparer.OrdinalIgnoreCase).Count() > 1)
-            return PriceCalculationOutcome.Failure("واحد محاسبه نرخ گزینه‌های میلگرد، زیگزاگ و پاشنه باید یکسان باشد.");
-
-        var basePricePerMeter = selectedRates.Sum(item => item.Rate.Amount * item.Factor);
         var totalLength = request.LengthMeters * request.Quantity;
         var lines = selectedRates.Select(item => new PriceCalculationLine
         {
@@ -476,17 +558,50 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
             LineAmount = decimal.Round(item.Rate.Amount * item.Factor * totalLength, 2, MidpointRounding.AwayFromZero)
         }).ToList();
 
-        var heightAmount = basePricePerMeter * request.TrussHeightFactor;
+        foreach (var (rate, factor) in reinforcementRates)
+        {
+            lines.Add(new PriceCalculationLine
+            {
+                PricingRateId = rate.Id,
+                Kind = rate.Kind,
+                SpecificationCode = rate.SpecificationCode,
+                TitleSnapshot = rate.Title,
+                UnitSnapshot = rate.Unit,
+                CurrencySnapshot = rate.Currency,
+                Quantity = decimal.Round(factor * totalLength, 6, MidpointRounding.AwayFromZero),
+                RateAmount = rate.Amount,
+                LineAmount = decimal.Round(rate.Amount * factor * totalLength, 2, MidpointRounding.AwayFromZero)
+            });
+        }
+
+        var zigzagKilograms = zigzagSpecification.KilogramsPerTirche.Value * request.Quantity;
+        lines.Add(new PriceCalculationLine
+        {
+            PricingRateId = zigzagRate.Id,
+            Kind = zigzagRate.Kind,
+            SpecificationCode = zigzagSpecification.Code,
+            TitleSnapshot = zigzagSpecification.Title,
+            UnitSnapshot = "کیلوگرم",
+            CurrencySnapshot = zigzagRate.Currency,
+            Quantity = decimal.Round(zigzagKilograms, 6, MidpointRounding.AwayFromZero),
+            RateAmount = zigzagRate.Amount,
+            LineAmount = decimal.Round(zigzagRate.Amount * zigzagKilograms, 2, MidpointRounding.AwayFromZero)
+        });
+
+        var basePricePerMeter = selectedRates.Sum(item => item.Rate.Amount * item.Factor) +
+                                reinforcementRates.Sum(item => item.Rate.Amount * item.Factor) +
+                                zigzagRate.Amount * zigzagSpecification.KilogramsPerTirche.Value / request.LengthMeters;
+
         lines.Add(new PriceCalculationLine
         {
             Kind = PricingComponentKind.OtherPerMeter,
             SpecificationCode = $"TRUSS-HEIGHT-{request.TrussHeightFactor * 100:0}",
             TitleSnapshot = $"افزایش قیمت ارتفاع خرپا ({request.TrussHeightFactor * 100:0}٪)",
             UnitSnapshot = "ضریب·متر",
-            CurrencySnapshot = selectedRates[0].Rate.Currency,
+            CurrencySnapshot = bottom.Currency,
             Quantity = decimal.Round(request.TrussHeightFactor * totalLength, 6, MidpointRounding.AwayFromZero),
             RateAmount = decimal.Round(basePricePerMeter, 2, MidpointRounding.AwayFromZero),
-            LineAmount = decimal.Round(heightAmount * totalLength, 2, MidpointRounding.AwayFromZero)
+            LineAmount = decimal.Round(basePricePerMeter * request.TrussHeightFactor * totalLength, 2, MidpointRounding.AwayFromZero)
         });
 
         var totalAmount = lines.Sum(item => item.LineAmount);
@@ -497,7 +612,7 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
             TircheProductId = product.Id,
             ProductCodeSnapshot = product.Code,
             ProductTitleSnapshot = product.Title,
-            CurrencySnapshot = selectedRates[0].Rate.Currency,
+            CurrencySnapshot = bottom.Currency,
             LengthMeters = request.LengthMeters,
             Quantity = request.Quantity,
             City = (request.City ?? string.Empty).Trim(),

@@ -1,0 +1,73 @@
+@page
+@model RTS.Pages.App.Calculator.HistoryModel
+@{
+    ViewData["Title"] = "تاریخچهٔ قیمت تیرچه";
+    ViewData["ActiveNav"] = "pricing-history";
+}
+
+<div class="page-heading">
+    <div><p class="admin-eyebrow">PRICING / HISTORY</p><h1>تاریخچهٔ قیمت تیرچه</h1><p>نسخه‌های قبلی نرخ‌ها و برآوردهای ثبت‌شده در این صفحه جدا از ورود نرخ روز نمایش داده می‌شوند.</p></div>
+    <div>
+        <a class="admin-button secondary" asp-page="/App/Calculator/Prices">نرخ‌های روز</a>
+        <a class="admin-button secondary" asp-page="/App/Calculator/Zigzags">نوع‌های زیگزاگ</a>
+        <a class="admin-button secondary" asp-page="/App/Calculator/Products">تیرچه‌ها</a>
+    </div>
+</div>
+
+<section class="admin-card role-access-card">
+    <div class="card-header"><div><h2>نسخه‌های نرخ</h2><p>@Model.RateHistory.Count نسخهٔ اخیر</p></div></div>
+    @if (Model.RateHistory.Count == 0)
+    {
+        <div class="empty-state">هنوز نرخی ثبت نشده است.</div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>نوع</th><th>مشخصه</th><th>نرخ</th><th>اعتبار</th><th>نسخه</th><th>ثبت‌کننده</th></tr></thead>
+                <tbody>
+                @foreach (var rate in Model.RateHistory)
+                {
+                    <tr>
+                        <td>@HistoryModel.KindTitle(rate.Kind)</td>
+                        <td>@rate.Title<small dir="ltr">@rate.SpecificationCode</small></td>
+                        <td>@rate.Amount.ToString("N0") @rate.Currency / @rate.Unit</td>
+                        <td>@rate.ValidFrom.ToString("yyyy/MM/dd") – @(rate.ValidUntil?.ToString("yyyy/MM/dd") ?? "بدون پایان")</td>
+                        <td>@rate.VersionNumber</td>
+                        <td>@rate.RecordedBy</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="admin-card role-access-card">
+    <div class="card-header"><div><h2>برآوردهای اخیر</h2><p>نتیجه و قیمت‌های استفاده‌شده هنگام محاسبه</p></div></div>
+    @if (Model.RecentCalculations.Count == 0)
+    {
+        <div class="empty-state">هنوز برآوردی ثبت نشده است.</div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>محصول</th><th>تعداد و طول</th><th>هر متر</th><th>هر شاخه</th><th>جمع</th><th>تاریخ</th></tr></thead>
+                <tbody>
+                @foreach (var calculation in Model.RecentCalculations)
+                {
+                    <tr>
+                        <td>@calculation.ProductTitleSnapshot</td>
+                        <td>@calculation.Quantity × @calculation.LengthMeters.ToString("N2") متر</td>
+                        <td>@calculation.AmountPerMeter.ToString("N0") @calculation.CurrencySnapshot</td>
+                        <td>@((calculation.AmountPerMeter * calculation.LengthMeters).ToString("N0")) @calculation.CurrencySnapshot</td>
+                        <td>@calculation.TotalAmount.ToString("N0") @calculation.CurrencySnapshot</td>
+                        <td>@calculation.CalculatedAtUtc.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

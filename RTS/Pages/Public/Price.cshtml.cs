@@ -1,7 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Entities.Pricing;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Services.Pricing;
 
 namespace RTS.Pages.Public;
@@ -11,44 +10,26 @@ public sealed class PriceModel(IRtsPricingService pricingService) : PublicPageMo
     [BindProperty]
     public CalculatorInput Input { get; set; } = new();
 
-    public IReadOnlyList<TircheProduct> Products { get; private set; } = [];
-    public IReadOnlyList<SelectListItem> BottomRebarOptions { get; private set; } = [];
-    public IReadOnlyList<SelectListItem> TopRebarOptions { get; private set; } = [];
-    public IReadOnlyList<SelectListItem> ZigzagOptions { get; private set; } = [];
-    public IReadOnlyList<SelectListItem> HeelOptions { get; private set; } = [];
-    public IReadOnlyList<SelectListItem> ReinforcementOptions { get; private set; } = [];
-    public bool HasFormulaRateOptions => BottomRebarOptions.Count > 0 && ZigzagOptions.Count > 0 && HeelOptions.Count > 0;
-    public IReadOnlyList<SelectListItem> ReinforcementPercentOptions { get; } = new List<SelectListItem>
-    {
-        new("انتخاب درصد", "0"), new("۵۵٪", "55"), new("۶۰٪", "60"), new("۷۰٪", "70"),
-        new("۸۰٪", "80"), new("۹۰٪", "90"), new("۱۰۰٪", "100")
-    };
-    public IReadOnlyList<SelectListItem> TrussHeightOptions { get; } = new List<SelectListItem>
-    {
-        new("۲۰ سانتی‌متر", "0.25"), new("۲۵ سانتی‌متر", "0.25"),
-        new("۳۰ سانتی‌متر", "0.30"), new("۳۵ سانتی‌متر", "0.35")
-    };
-    public PriceCalculation? Calculation { get; private set; }
-    public string? LookupMessage { get; private set; }
-    public List<SelectListItem> ProductOptions => Products.Select(item => new SelectListItem
-    {
-        Value = item.Id.ToString(),
-        Text = item.Title
-    }).ToList();
-
-    public IActionResult OnGet(string? trackingCode)
+    public IReadOnlyList<PricingOption> BottomRebarOptions { get; private set; } = [];
+    public IReadOnlyList<PricingOption> TopRebarOptions { get; private set; } = [];
+    public IReadOnlyList<ZigzagOption> ZigzagOptions { get; private set; } = [];
+    public IReadOnlyList<PricingOption> HeelOptions { get; private set; } = [];
+    public IReadOnlyList<PricingOption> ReinforcementOptions { get; private set; } = [];
+    public bool HasEnabledProduct { get; private set; }
+    public decimal ZigzagPricePerKilogram { get; private set; }
+    public bool HasFormulaRateOptions => BottomRebarOptions.Count > 0 && ZigzagOptions.Count > 0 && HeelOptions.Count > 0 && ZigzagPricePerKilogram > 0;
+    public IReadOnlyList<(string Title, int Value)> ReinforcementPercentOptions { get; } =
+    [
+        ("۵۵٪", 55), ("۶۰٪", 60), ("۷۰٪", 70), ("۸۰٪", 80), ("۹۰٪", 90), ("۱۰۰٪", 100)
+    ];
+    public IReadOnlyList<(string Title, decimal Value)> TrussHeightOptions { get; } =
+    [
+        ("۲۰ یا ۲۵ سانتی‌متر", 0.25m), ("۳۰ سانتی‌متر", 0.30m), ("۳۵ سانتی‌متر", 0.35m)
+    ];
+    public IActionResult OnGet()
     {
         LoadPageData();
         SetSeoMetadata();
-
-        if (!string.IsNullOrWhiteSpace(trackingCode))
-        {
-            ViewData["Robots"] = "noindex,nofollow";
-            Calculation = pricingService.GetCalculation(trackingCode.Trim().ToUpperInvariant());
-            if (Calculation is null)
-                LookupMessage = "محاسبه‌ای با این کد پیگیری پیدا نشد.";
-        }
-
         return Page();
     }
 
@@ -57,35 +38,32 @@ public sealed class PriceModel(IRtsPricingService pricingService) : PublicPageMo
         LoadPageData();
         SetSeoMetadata();
 
-        if (Input.Mode == PriceCalculationMode.TircheFormula)
-        {
-            if (string.IsNullOrWhiteSpace(Input.BottomRebarCode))
-                ModelState.AddModelError("Input.BottomRebarCode", "میلگرد پایین را انتخاب کنید.");
-            if (string.IsNullOrWhiteSpace(Input.TopRebarCode))
-                ModelState.AddModelError("Input.TopRebarCode", "میلگرد بالا را انتخاب کنید.");
-            if (string.IsNullOrWhiteSpace(Input.ZigzagCode))
-                ModelState.AddModelError("Input.ZigzagCode", "زیگزاگ را انتخاب کنید.");
-            if (string.IsNullOrWhiteSpace(Input.HeelCode))
-                ModelState.AddModelError("Input.HeelCode", "عرض پاشنه را انتخاب کنید.");
-            if (Input.TrussHeightFactor is not (0.25m or 0.30m or 0.35m))
-                ModelState.AddModelError("Input.TrussHeightFactor", "ارتفاع خرپا را انتخاب کنید.");
-            if ((!string.IsNullOrWhiteSpace(Input.Reinforcement1Code) && Input.Reinforcement1Percent is not (55 or 60 or 70 or 80 or 90 or 100)) ||
-                (string.IsNullOrWhiteSpace(Input.Reinforcement1Code) && Input.Reinforcement1Percent != 0))
-                ModelState.AddModelError("Input.Reinforcement1Percent", "درصد تقویت اول را متناسب با گزینهٔ انتخابی تعیین کنید.");
-            if ((!string.IsNullOrWhiteSpace(Input.Reinforcement2Code) && Input.Reinforcement2Percent is not (55 or 60 or 70 or 80 or 90 or 100)) ||
-                (string.IsNullOrWhiteSpace(Input.Reinforcement2Code) && Input.Reinforcement2Percent != 0))
-                ModelState.AddModelError("Input.Reinforcement2Percent", "درصد تقویت دوم را متناسب با گزینهٔ انتخابی تعیین کنید.");
-        }
+        if (string.IsNullOrWhiteSpace(Input.BottomRebarCode))
+            ModelState.AddModelError("Input.BottomRebarCode", "میلگرد پایین را انتخاب کنید.");
+        if (string.IsNullOrWhiteSpace(Input.TopRebarCode))
+            ModelState.AddModelError("Input.TopRebarCode", "میلگرد بالا را انتخاب کنید.");
+        if (string.IsNullOrWhiteSpace(Input.ZigzagCode))
+            ModelState.AddModelError("Input.ZigzagCode", "زیگزاگ را انتخاب کنید.");
+        if (string.IsNullOrWhiteSpace(Input.HeelCode))
+            ModelState.AddModelError("Input.HeelCode", "پاشنه را انتخاب کنید.");
+        if (Input.TrussHeightFactor is not (0.25m or 0.30m or 0.35m))
+            ModelState.AddModelError("Input.TrussHeightFactor", "ارتفاع خرپا را انتخاب کنید.");
+        if ((!string.IsNullOrWhiteSpace(Input.Reinforcement1Code) && Input.Reinforcement1Percent is not (55 or 60 or 70 or 80 or 90 or 100)) ||
+            (string.IsNullOrWhiteSpace(Input.Reinforcement1Code) && Input.Reinforcement1Percent != 0))
+            ModelState.AddModelError("Input.Reinforcement1Percent", "درصد تقویت اول را با گزینهٔ انتخابی هماهنگ کنید.");
+        if ((!string.IsNullOrWhiteSpace(Input.Reinforcement2Code) && Input.Reinforcement2Percent is not (55 or 60 or 70 or 80 or 90 or 100)) ||
+            (string.IsNullOrWhiteSpace(Input.Reinforcement2Code) && Input.Reinforcement2Percent != 0))
+            ModelState.AddModelError("Input.Reinforcement2Percent", "درصد تقویت دوم را با گزینهٔ انتخابی هماهنگ کنید.");
 
         if (!ModelState.IsValid)
             return Page();
 
         var outcome = pricingService.Calculate(new PriceCalculationRequest(
-            Input.Mode,
-            Input.ProductId,
+            PriceCalculationMode.TircheFormula,
+            0,
             Input.LengthMeters,
             Input.Quantity,
-            Input.City,
+            string.Empty,
             Input.BottomRebarCode,
             Input.TopRebarCode,
             Input.ZigzagCode,
@@ -98,58 +76,59 @@ public sealed class PriceModel(IRtsPricingService pricingService) : PublicPageMo
 
         if (!outcome.Succeeded)
         {
-            ModelState.AddModelError(string.Empty, outcome.Error ?? "محاسبه انجام نشد.");
+            ModelState.AddModelError(string.Empty, outcome.Error ?? "برآورد انجام نشد.");
             return Page();
         }
 
-        return RedirectToPage(new { trackingCode = outcome.Calculation!.TrackingCode });
+        return Page();
     }
 
     private void LoadPageData()
     {
-        Products = pricingService.GetEnabledProducts();
-        if (Input.ProductId == 0 && Products.Count == 1)
-            Input.ProductId = Products[0].Id;
+        HasEnabledProduct = pricingService.GetEnabledProducts().Count > 0;
         BottomRebarOptions = Options(PricingComponentKind.TircheRebarOption);
-        TopRebarOptions = Options(PricingComponentKind.TircheRebarOption);
-        ReinforcementOptions = Options(PricingComponentKind.TircheRebarOption);
-        ZigzagOptions = Options(PricingComponentKind.TircheZigzagOption);
+        TopRebarOptions = BottomRebarOptions;
+        ReinforcementOptions = BottomRebarOptions;
+        var zigzagRate = pricingService.GetRateOptions(PricingComponentKind.ZigzagWirePerKilogram)
+            .SingleOrDefault(item => item.SpecificationCode == "ZIGZAG-WIRE");
+        ZigzagPricePerKilogram = zigzagRate?.Unit.Equals("تومان/کیلوگرم", StringComparison.OrdinalIgnoreCase) == true
+            ? zigzagRate.Amount
+            : 0;
+        ZigzagOptions = pricingService.GetZigzagSpecifications(enabledOnly: true)
+            .Where(item => item.KilogramsPerTirche is > 0)
+            .Select(item => new ZigzagOption(item.Code, item.Title, item.KilogramsPerTirche!.Value))
+            .ToList();
         HeelOptions = Options(PricingComponentKind.TircheHeelOption);
     }
 
-    private IReadOnlyList<SelectListItem> Options(PricingComponentKind kind) => pricingService
-        .GetRateOptions(kind, Input.City)
-        .Select(item => new SelectListItem
-        {
-            Value = item.SpecificationCode,
-            Text = item.Title
-        })
+    private IReadOnlyList<PricingOption> Options(PricingComponentKind kind) => pricingService
+        .GetRateOptions(kind)
+        .Select(item => new PricingOption(item.SpecificationCode, item.Title, item.Amount, item.Unit))
         .ToList();
 
     private void SetSeoMetadata()
     {
-        ViewData["Title"] = "محاسبه قیمت تیرچه";
-        ViewData["SeoTitle"] = "محاسبه قیمت تیرچه | برآورد بهای تولید و خرید";
-        ViewData["MetaDescription"] = "قیمت هر متر، هر شاخه و کل سفارش تیرچه را با نرخ روز میلگرد، زیگزاگ، عرض پاشنه، ارتفاع خرپا و تقویت‌ها برآورد کنید.";
+        ViewData["Title"] = "برآورد قیمت تیرچه";
+        ViewData["SeoTitle"] = "برآورد قیمت تیرچه | قیمت هر متر، هر شاخه و سفارش";
+        ViewData["MetaDescription"] = "با وارد کردن مشخصات تیرچه، برآورد قیمت هر متر، هر شاخه و کل سفارش را بر پایهٔ نرخ روز میلگرد، زیگزاگ و هزینهٔ تولید پاشنه ببینید.";
         ViewData["CanonicalUrl"] = "https://jamalrahimi.com/price";
     }
 
+    public sealed record PricingOption(
+        string Code,
+        string Title,
+        decimal Amount,
+        string Unit);
+
+    public sealed record ZigzagOption(string Code, string Title, decimal KilogramsPerTirche);
+
     public sealed class CalculatorInput
     {
-        [EnumDataType(typeof(PriceCalculationMode))]
-        public PriceCalculationMode Mode { get; set; } = PriceCalculationMode.TircheFormula;
+        [Range(typeof(decimal), "1", "12", ErrorMessage = "طول هر تیرچه باید بین ۱ تا ۱۲ متر باشد.")]
+        public decimal LengthMeters { get; set; } = 1m;
 
-        [Range(1, int.MaxValue, ErrorMessage = "یک محصول را انتخاب کنید.")]
-        public int ProductId { get; set; }
-
-        [Range(typeof(decimal), "0.01", "1000", ErrorMessage = "طول هر تیرچه باید بیشتر از صفر باشد.")]
-        public decimal LengthMeters { get; set; }
-
-        [Range(1, 100000, ErrorMessage = "تعداد باید بین ۱ تا ۱۰۰٬۰۰۰ باشد.")]
-        public int Quantity { get; set; }
-
-        [StringLength(100)]
-        public string City { get; set; } = string.Empty;
+        [Range(1, 500, ErrorMessage = "تعداد باید بین ۱ تا ۵۰۰ شاخه باشد.")]
+        public int Quantity { get; set; } = 1;
 
         public string BottomRebarCode { get; set; } = string.Empty;
         public string TopRebarCode { get; set; } = string.Empty;

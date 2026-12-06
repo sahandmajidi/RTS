@@ -21,6 +21,7 @@ public sealed class RtsDbContext(DbContextOptions<RtsDbContext> options) : Commo
     public DbSet<TircheProduct> TircheProducts { get; set; } = null!;
     public DbSet<ProductRecipeComponent> ProductRecipeComponents { get; set; } = null!;
     public DbSet<PricingRate> PricingRates { get; set; } = null!;
+    public DbSet<TircheZigzagSpecification> TircheZigzagSpecifications { get; set; } = null!;
     public DbSet<PriceCalculation> PriceCalculations { get; set; } = null!;
     public DbSet<PriceCalculationLine> PriceCalculationLines { get; set; } = null!;
     public DbSet<AssessmentTemplate> AssessmentTemplates { get; set; } = null!;

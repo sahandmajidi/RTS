@@ -1,38 +1,37 @@
 @page
 @model RTS.Pages.App.Calculator.ProductsModel
-@using Entities.Pricing
 @{
-    ViewData["Title"] = "محصولات و recipe قیمت";
+    ViewData["Title"] = "تیرچه‌های قابل محاسبه";
     ViewData["ActiveNav"] = "pricing-products";
 }
 
 <div class="page-heading">
-    <div><p class="admin-eyebrow">PRICING / PRODUCTS</p><h1>محصولات و recipe قیمت</h1><p>مصرف هر جزء را برای یک متر محصول تعریف کنید و مشخصه را از فهرست مشترک نرخ‌ها بردارید.</p></div>
+    <div><p class="admin-eyebrow">PRICING / PRODUCTS</p><h1>تیرچه‌های قابل محاسبه</h1><p>این بخش فقط نام و وضعیت محصول را نگه می‌دارد؛ نرخ‌ها در صفحهٔ جداگانه مدیریت می‌شوند.</p></div>
     <div>
-        <a class="admin-button secondary" asp-page="/App/Calculator/Prices">مدیریت نرخ‌ها</a>
-        <a class="admin-button secondary" href="/price">صفحه عمومی</a>
+        <a class="admin-button secondary" asp-page="/App/Calculator/Prices">نرخ‌های روز</a>
+        <a class="admin-button secondary" asp-page="/App/Calculator/Zigzags">نوع‌های زیگزاگ</a>
+        <a class="admin-button secondary" asp-page="/App/Calculator/History">تاریخچه</a>
     </div>
 </div>
 
 <div class="admin-grid two-equal">
     <section class="admin-card">
-        <div class="card-header"><div><h2>فهرست محصولات</h2><p>@Model.Products.Count محصول</p></div><a asp-page="/App/Calculator/Products">محصول جدید</a></div>
+        <div class="card-header"><div><h2>فهرست تیرچه‌ها</h2><p>@Model.Products.Count مورد</p></div><a asp-page="/App/Calculator/Products">تیرچهٔ جدید</a></div>
         @if (Model.Products.Count == 0)
         {
-            <div class="empty-state">هنوز محصولی تعریف نشده است.</div>
+            <div class="empty-state">برای فعال شدن برآورد عمومی، یک محصول تیرچه تعریف کنید.</div>
         }
         else
         {
             <div class="table-wrap">
                 <table class="admin-table">
-                    <thead><tr><th>محصول</th><th>کد</th><th>واحد</th><th>وضعیت</th><th>ویرایش</th></tr></thead>
+                    <thead><tr><th>عنوان</th><th>کد</th><th>وضعیت</th><th>ویرایش</th></tr></thead>
                     <tbody>
                     @foreach (var product in Model.Products)
                     {
                         <tr>
                             <td>@product.Title</td>
                             <td dir="ltr">@product.Code</td>
-                            <td>@product.SalesUnit</td>
                             <td><span class="badge @(product.IsEnabled ? "success" : "danger")">@(product.IsEnabled ? "فعال" : "غیرفعال")</span></td>
                             <td><a class="card-header-link" asp-page="/App/Calculator/Products" asp-route-editId="@product.Id">ویرایش</a></td>
                         </tr>
@@ -44,61 +43,16 @@
     </section>
 
     <section class="admin-card form-card">
-        <h2>@(Model.Product.Id == 0 ? "تعریف محصول" : "ویرایش محصول")</h2>
-        <p>کد محصول برای اتصال نرخ خرید به همان محصول استفاده می‌شود.</p>
+        <h2>@(Model.Product.Id == 0 ? "تعریف تیرچه" : "ویرایش تیرچه")</h2>
+        <p>محصول فعال برای ثبت و نمایش برآورد استفاده می‌شود.</p>
         <form method="post" asp-page-handler="Save" class="admin-form">
             <input asp-for="Product.Id" type="hidden" />
             <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
             <label class="admin-field">کد محصول<input asp-for="Product.Code" dir="ltr" placeholder="INDUSTRIAL" /><span asp-validation-for="Product.Code"></span></label>
-            <label class="admin-field">عنوان<input asp-for="Product.Title" /><span asp-validation-for="Product.Title"></span></label>
-            <label class="admin-field">واحد فروش<input asp-for="Product.SalesUnit" /></label>
-            <label class="admin-checkbox"><input asp-for="Product.IsEnabled" /> در محاسبه عمومی فعال باشد</label>
+            <label class="admin-field">عنوان تیرچه<input asp-for="Product.Title" placeholder="تیرچه صنعتی" /><span asp-validation-for="Product.Title"></span></label>
+            <label class="admin-checkbox full"><input asp-for="Product.IsEnabled" /> در برآورد عمومی فعال باشد</label>
             <label class="admin-field full">توضیحات<textarea asp-for="Product.Description" rows="2"></textarea><span asp-validation-for="Product.Description"></span></label>
-
-            <div class="full">
-                <h3>recipe مصرف برای هر متر</h3>
-                <p>کد میلگرد یا هر مشخصه را فقط در فهرست نرخ‌ها تعریف کنید؛ همهٔ محصولات همان مورد مشترک را انتخاب می‌کنند. واحد مصرف از مشخصهٔ مرکزی خوانده می‌شود.</p>
-            </div>
-            @for (var index = 0; index < Model.Recipe.Count; index++)
-            {
-                <div class="admin-field full">
-                    <strong>جزء @(index + 1)</strong>
-                    <div class="admin-form">
-                        <label class="admin-field">نوع هزینه<select asp-for="Recipe[index].Kind" asp-items="Html.GetEnumSelectList<PricingComponentKind>()"></select></label>
-                        <label class="admin-field">مبنای مصرف<select asp-for="Recipe[index].Basis" asp-items="Html.GetEnumSelectList<PricingConsumptionBasis>()"></select></label>
-                        <label class="admin-field">مشخصه مشترک<select asp-for="Recipe[index].SpecificationCode" dir="rtl">
-                            <option value="">انتخاب مشخصه از نرخ‌ها</option>
-                            @foreach (var specification in Model.RateSpecifications)
-                            {
-                                <option value="@specification.SpecificationCode" data-kind="@((int)specification.Kind)">@specification.Title — @specification.SpecificationCode (@specification.Kind)</option>
-                            }
-                        </select><span asp-validation-for="Recipe[index].SpecificationCode"></span></label>
-                        <label class="admin-field">عنوان<input asp-for="Recipe[index].Title" /></label>
-                        <span class="admin-field">واحد: از مشخصهٔ مشترک نرخ خوانده می‌شود</span>
-                        <label class="admin-field">مقدار مصرف در مبنای انتخابی<input asp-for="Recipe[index].QuantityPerMeter" type="number" min="0" step="0.000001" /></label>
-                        <label class="admin-field">پرت درصدی<input asp-for="Recipe[index].WastePercent" type="number" min="0" max="100" step="0.01" /></label>
-                    </div>
-                </div>
-            }
-            <button class="admin-button full" type="submit">ذخیره محصول و recipe</button>
+            <button class="admin-button full" type="submit">ذخیره تیرچه</button>
         </form>
     </section>
 </div>
-
-<script>
-    (() => {
-        document.querySelectorAll('select[name$=".Kind"]').forEach(kind => {
-            const codeName = kind.name.replace(/\.Kind$/, '.SpecificationCode');
-            const code = document.querySelector(`select[name="${codeName}"]`);
-            if (!code) return;
-            const filter = () => {
-                for (const option of code.options) {
-                    if (option.value) option.hidden = option.dataset.kind !== kind.value;
-                }
-                if (code.selectedOptions[0]?.hidden) code.value = '';
-            };
-            kind.addEventListener('change', filter);
-            filter();
-        });
-    })();
-</script>

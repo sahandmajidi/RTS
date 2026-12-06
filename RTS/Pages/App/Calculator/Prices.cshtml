@@ -2,110 +2,80 @@
 @model RTS.Pages.App.Calculator.PricesModel
 @using Entities.Pricing
 @{
-    ViewData["Title"] = "نرخ‌های محاسبه‌گر";
+    ViewData["Title"] = "نرخ روز تیرچه";
     ViewData["ActiveNav"] = "pricing-rates";
+    var kinds = new[]
+    {
+        PricingComponentKind.TircheRebarOption,
+        PricingComponentKind.ZigzagWirePerKilogram,
+        PricingComponentKind.TircheHeelOption
+    };
 }
 
 <div class="page-heading">
-    <div><p class="admin-eyebrow">PRICING / RATE HISTORY</p><h1>نرخ‌های محاسبه‌گر</h1><p>کد هر مشخصه در همه محصولات مشترک است؛ نرخ روزانه را با یک فایل وارد کنید و نسخه‌های قبلی را در تاریخچه نگه دارید.</p></div>
+    <div><p class="admin-eyebrow">PRICING / DAILY RATES</p><h1>نرخ روز تیرچه</h1><p>فقط نرخ میلگرد، سیم زیگزاگ و هزینهٔ تولید پاشنه در این صفحه نگهداری می‌شود.</p></div>
     <div>
-        <a class="admin-button secondary" asp-page="/App/Calculator/Products">محصولات و recipe</a>
-        <a class="admin-button secondary" href="/price">صفحه عمومی</a>
+        <a class="admin-button secondary" asp-page="/App/Calculator/Products">تیرچه‌ها</a>
+        <a class="admin-button secondary" asp-page="/App/Calculator/Zigzags">نوع‌های زیگزاگ</a>
+        <a class="admin-button secondary" asp-page="/App/Calculator/History">تاریخچهٔ نرخ و برآورد</a>
+        <a class="admin-button secondary" href="/price">صفحهٔ برآورد</a>
     </div>
 </div>
 
 <section class="admin-card form-card">
-    <h2>به‌روزرسانی گروهی نرخ‌های روز</h2>
-    <p>فایل CSV را با جداکنندهٔ «;» آماده کنید. مبلغ و تاریخ اعتبار را بررسی یا تغییر دهید و فایل را بارگذاری کنید؛ نرخ‌های قدیمی برای پیگیری باقی می‌مانند.</p>
-    <p><a class="admin-button secondary" asp-page-handler="DownloadTemplate">دانلود فایل الگو</a></p>
+    <h2>به‌روزرسانی نرخ‌های روز</h2>
+    <p>فایل نرخ‌ها را دانلود کنید، مبلغ‌های روز را تغییر دهید و همان فایل را بارگذاری کنید. نرخ‌ها در تومان وارد می‌شوند؛ وزن زیگزاگ به‌ازای هر تیرچه ثبت می‌شود.</p>
+    <div class="admin-actions">
+        <a class="admin-button secondary" asp-page-handler="DownloadTemplate">دانلود فایل نرخ‌ها</a>
+    </div>
     <form method="post" asp-page-handler="ImportCsv" enctype="multipart/form-data" class="admin-form">
         <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
-        <label class="admin-field full">فایل نرخ‌ها (CSV)<input asp-for="RateCsv" type="file" accept=".csv,text/csv" /><span asp-validation-for="RateCsv"></span></label>
-        <div class="full public-note">قالب کامل: <code>Kind;SpecificationCode;Title;Unit;Amount;Currency;City;ValidFrom;Source;Notes</code>. برای نرخ‌های موجود، فایل چهارستونی <code>Kind;SpecificationCode;Amount;City</code> هم پذیرفته می‌شود. برای ثبت مشخصهٔ جدید، قالب کامل را به‌کار ببرید. هر فایل حداکثر ۵۰۰ ردیف و ۲ مگابایت باشد.</div>
-        <button class="admin-button full" type="submit">ثبت گروهی نرخ‌ها</button>
+        <label class="admin-field full">فایل CSV<input asp-for="RateCsv" type="file" accept=".csv,text/csv" /><span asp-validation-for="RateCsv"></span></label>
+        <div class="public-note full">قالب: <code>Kind;SpecificationCode;Title;Unit;Amount;Currency</code>. قیمت سیم زیگزاگ فقط یک‌بار و با واحد «تومان/کیلوگرم» وارد می‌شود. وزن مصرفی هر نوع زیگزاگ را جداگانه در صفحهٔ «نوع‌های زیگزاگ» تنظیم کنید. تاریخ ثبت نرخ، امروز است.</div>
+        <button class="admin-button full" type="submit">ثبت نرخ‌های جدید</button>
     </form>
 </section>
 
-<section class="admin-card form-card">
-    <h2>ثبت یا تغییر نرخ</h2>
-    <p>هر گزینه را یک‌بار با کد ثابت تعریف کنید؛ برای قیمت روز بعد همان کد را در فایل گروهی به‌روزرسانی کنید. نرخ‌های میلگرد، زیگزاگ و پاشنه در محاسبه‌گر تیرچه از همین فهرست مشترک خوانده می‌شوند.</p>
-    <form method="post" asp-page-handler="Add" class="admin-form">
-        <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
-        <label class="admin-field">نوع نرخ<select asp-for="Rate.Kind" asp-items="Html.GetEnumSelectList<PricingComponentKind>()"></select></label>
-        <label class="admin-field">کد مشخصات<input asp-for="Rate.SpecificationCode" dir="ltr" placeholder="REBAR-12" /><span asp-validation-for="Rate.SpecificationCode"></span></label>
-        <label class="admin-field">عنوان نرخ<input asp-for="Rate.Title" /><span asp-validation-for="Rate.Title"></span></label>
-        <label class="admin-field">واحد نرخ<input asp-for="Rate.Unit" placeholder="کیلوگرم، مترمکعب، متر" /><span asp-validation-for="Rate.Unit"></span></label>
-        <label class="admin-field">مبلغ<input asp-for="Rate.Amount" type="number" min="0.01" step="0.01" /><span asp-validation-for="Rate.Amount"></span></label>
-        <label class="admin-field">واحد پول<input asp-for="Rate.Currency" /><span asp-validation-for="Rate.Currency"></span></label>
-        <label class="admin-field">شهر (خالی = همه شهرها)<input asp-for="Rate.City" /></label>
-        <label class="admin-field">معتبر از<input asp-for="Rate.ValidFrom" type="date" /></label>
-        <label class="admin-field">معتبر تا<input asp-for="Rate.ValidUntil" type="date" /></label>
-        <label class="admin-field">منبع نرخ<input asp-for="Rate.Source" placeholder="تأمین‌کننده یا مرجع نرخ" /></label>
-        <label class="admin-field full">یادداشت<textarea asp-for="Rate.Notes" rows="2"></textarea></label>
-        <button class="admin-button full" type="submit">ثبت نسخه نرخ</button>
-    </form>
-</section>
-
-<section class="admin-card role-access-card">
-    <div class="card-header"><div><h2>تاریخچه نرخ‌ها</h2><p>@Model.RateHistory.Count نسخه اخیر</p></div></div>
-    @if (Model.RateHistory.Count == 0)
-    {
-        <div class="empty-state">نرخی ثبت نشده است؛ صفحه عمومی تا ثبت نرخ و recipe، عددی نمایش نمی‌دهد.</div>
-    }
-    else
-    {
-        <div class="table-wrap">
-            <table class="admin-table">
-                <thead><tr><th>نوع</th><th>مشخصات</th><th>نرخ</th><th>محدوده</th><th>اعتبار</th><th>نسخه</th><th>ثبت‌کننده</th></tr></thead>
-                <tbody>
-                @foreach (var rate in Model.RateHistory)
-                {
-                    <tr>
-                        <td>@Model.KindTitle(rate.Kind)</td>
-                        <td>@rate.Title<small dir="ltr">@rate.SpecificationCode</small></td>
-                        <td>@rate.Amount.ToString("N0") @rate.Currency / @rate.Unit</td>
-                        <td>@(string.IsNullOrWhiteSpace(rate.City) ? "همه شهرها" : rate.City)</td>
-                        <td><span class="badge @(Model.IsActiveToday(rate) ? "success" : "")">@(Model.IsActiveToday(rate) ? "فعال امروز" : "غیرفعال") · @rate.ValidFrom.ToString("yyyy/MM/dd") – @(rate.ValidUntil?.ToString("yyyy/MM/dd") ?? "بدون پایان")</span></td>
-                        <td>@rate.VersionNumber</td>
-                        <td>@rate.RecordedBy</td>
-                    </tr>
-                }
-                </tbody>
-            </table>
-        </div>
-    }
-</section>
-
-<section class="admin-card role-access-card">
-    <div class="card-header"><div><h2>محاسبه‌های اخیر</h2><p>تاریخچه خروجی‌های snapshot شده</p></div></div>
-    @if (Model.RecentCalculations.Count == 0)
-    {
-        <div class="empty-state">هنوز محاسبه‌ای ثبت نشده است.</div>
-    }
-    else
-    {
-        <div class="table-wrap">
-            <table class="admin-table">
-                <thead><tr><th>کد پیگیری</th><th>محصول</th><th>حالت</th><th>تعداد و طول</th><th>مبلغ کل</th><th>تاریخ</th></tr></thead>
-                <tbody>
-                @foreach (var calculation in Model.RecentCalculations)
-                {
-                    <tr>
-                        <td dir="ltr">@calculation.TrackingCode</td>
-                        <td>@calculation.ProductTitleSnapshot</td>
-                        <td>@(calculation.Mode switch
-                        {
-                            PriceCalculationMode.TircheFormula => "فرمول تیرچه",
-                            PriceCalculationMode.Production => "بهای تولید",
-                            _ => "خرید"
-                        })</td>
-                        <td>@calculation.Quantity × @calculation.LengthMeters.ToString("N2") متر</td>
-                        <td>@calculation.TotalAmount.ToString("N0") @calculation.CurrencySnapshot</td>
-                        <td>@calculation.CalculatedAtUtc.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</td>
-                    </tr>
-                }
-                </tbody>
-            </table>
-        </div>
-    }
-</section>
+@foreach (var kind in kinds)
+{
+    var rates = Model.CurrentRates.Where(item => item.Kind == kind).ToList();
+    <section class="admin-card role-access-card">
+        <div class="card-header"><div><h2>@(kind switch
+        {
+            PricingComponentKind.TircheRebarOption => "میلگرد A36",
+            PricingComponentKind.ZigzagWirePerKilogram => "نرخ مشترک سیم زیگزاگ",
+            _ => "هزینهٔ تولید پاشنه"
+        })</h2><p>@rates.Count مشخصهٔ دارای نرخ فعال</p></div></div>
+        @if (rates.Count == 0)
+        {
+            <div class="empty-state">نرخی برای این بخش ثبت نشده است.</div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                    @if (kind == PricingComponentKind.ZigzagWirePerKilogram)
+                    {
+                        <tr><th>نرخ سیم</th><th>قیمت هر کیلوگرم</th><th>اعتبار</th></tr>
+                    }
+                    else
+                    {
+                        <tr><th>مشخصه</th><th>نرخ هر متر</th><th>اعتبار</th></tr>
+                    }
+                    </thead>
+                    <tbody>
+                    @foreach (var rate in rates)
+                    {
+                        <tr>
+                            <td>@rate.Title<small dir="ltr">@rate.SpecificationCode</small></td>
+                            <td>@rate.Amount.ToString("N0") @rate.Currency / @rate.Unit</td>
+                            <td>@rate.ValidFrom.ToString("yyyy/MM/dd")</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}
