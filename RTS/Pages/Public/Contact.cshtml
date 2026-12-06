@@ -40,6 +40,7 @@
                     <label class="public-field full"><span>توضیح کوتاه درباره نیاز یا مسئله کارخانه</span><textarea asp-for="Input.Message" rows="4" maxlength="2000"></textarea><span asp-validation-for="Input.Message"></span></label>
                     <label class="assessment-consent full"><input asp-for="Input.Consent" required /> موافقم از اطلاعات تماس من فقط برای بررسی و پیگیری این درخواست استفاده شود.</label>
                     <span asp-validation-for="Input.Consent"></span>
+                    <small class="privacy-form-note full">جزئیات نگهداری اطلاعات را در <a href="/privacy">سیاست حریم خصوصی</a> بخوانید.</small>
                     <div class="contact-honeypot" aria-hidden="true"><label>وب‌سایت<input asp-for="Input.Website" tabindex="-1" autocomplete="off" /></label></div>
                     <button class="public-button full" type="submit">ثبت درخواست و هماهنگی تماس</button>
                 </form>

@@ -89,6 +89,8 @@ body.public-body { min-height: 100vh; color: var(--public-text); background: var
 .public-request-form .public-button.full { grid-column: 1 / -1; }
 .contact-honeypot { position: absolute; inset-inline-start: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .public-request-form .field-validation-error { grid-column: 1 / -1; }
+.privacy-form-note { color: var(--public-muted); font-size: .62rem; }
+.privacy-form-note a { color: var(--public-accent); text-decoration: underline; text-underline-offset: 3px; }
 .public-field { display: grid; gap: 5px; color: var(--public-muted); font-size: .68rem; font-weight: 700; }
 .public-field.full { grid-column: 1 / -1; }
 .public-field input, .public-field select, .public-field textarea { width: 100%; min-height: 41px; border: 1px solid var(--public-border); border-radius: 8px; padding: 8px 10px; color: var(--public-text); background: var(--public-field); font-size: .72rem; outline: 0; }

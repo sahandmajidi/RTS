@@ -4,3 +4,6 @@ obj/
 riderModule.iml
 /_ReSharper.Caches/
 /RTS/appsettings.Local.json
+/RTS/wwwroot/uploads/media/
+*.dump
+*.backup

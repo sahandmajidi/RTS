@@ -129,6 +129,7 @@
     <link rel="stylesheet" href="~/css/pages/public.css" asp-append-version="true" />
 </head>
 <body class="public-body">
+    <a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
     <header class="public-header" data-header>
         <div class="public-container public-header-inner">
             <a class="public-brand" href="/" aria-label="صفحه اصلی جمال رحیمی‌پور">
@@ -157,7 +158,7 @@
         </div>
     </header>
 
-    <main class="public-main">
+    <main class="public-main" id="main-content" tabindex="-1">
         @RenderBody()
     </main>
 
@@ -165,7 +166,7 @@
         <div class="public-container public-footer-grid">
             <div><strong>Rahimi Tircheh System</strong><p>مسیرهای دقیق برای ساختن کارخانه‌ای که به سیستم متکی است.</p></div>
             <div><strong>مسیرهای سریع</strong><a href="/services">خدمات منتورینگ کارخانه</a><a href="/price">محاسبه قیمت تیرچه</a><a href="/assessment">ارزیابی کارخانه</a><a href="/seminars">سمینارهای صنعت تیرچه</a></div>
-            <div><strong>دانش و ارتباط</strong><a href="/about">درباره جمال رحیمی‌پور</a>@if (hasPublishedArticles){<a href="/articles">مقالات صنعت تیرچه</a>}@if (hasPublishedGalleryItems){<a href="/gallery">گالری تجربه‌ها</a>}<a href="/contact">مشاوره اولیه و ثبت درخواست همکاری</a></div>
+            <div><strong>دانش و ارتباط</strong><a href="/about">درباره جمال رحیمی‌پور</a>@if (hasPublishedArticles){<a href="/articles">مقالات صنعت تیرچه</a>}@if (hasPublishedGalleryItems){<a href="/gallery">گالری تجربه‌ها</a>}<a href="/contact">مشاوره اولیه و ثبت درخواست همکاری</a><a href="/privacy">حریم خصوصی</a></div>
         </div>
         <div class="public-container public-footer-bottom"><span>© جمال رحیمی‌پور — تمامی حقوق محفوظ است.</span><span>Rahimi Tircheh System</span></div>
     </footer>

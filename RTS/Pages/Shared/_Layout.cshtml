@@ -10,6 +10,7 @@
     if (string.IsNullOrWhiteSpace(canonical))
         canonical = $"https://jamalrahimi.com{Context.Request.PathBase}{Context.Request.Path}";
     var robots = ViewData["Robots"] as string ?? "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1";
+    var skipTarget = ViewData["SkipTarget"] as string ?? "main-content";
     var schema = new Dictionary<string, object>
     {
         ["@context"] = "https://schema.org",
@@ -72,7 +73,10 @@
     }
 </head>
 <body>
-    @RenderBody()
+    <a class="skip-link" href="#@skipTarget">پرش به محتوای اصلی</a>
+    <div id="main-content" tabindex="-1">
+        @RenderBody()
+    </div>
 
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)

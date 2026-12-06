@@ -48,3 +48,16 @@ img, svg { display: block; max-width: 100%; }
   outline: 3px solid #e29a4d;
   outline-offset: 4px;
 }
+
+.skip-link { position: fixed; z-index: 1000; top: 10px; inset-inline-start: 10px; padding: 10px 14px; transform: translateY(-160%); border-radius: 8px; color: #fff; background: #123c32; font-size: .8rem; font-weight: 800; }
+.skip-link:focus { transform: translateY(0); }
+.privacy-document { width: min(900px, calc(100% - 36px)); margin: 0 auto; padding: 55px 0 80px; }
+.privacy-document h1 { margin: 4px 0 16px; font-size: clamp(1.7rem, 4vw, 2.7rem); }
+.privacy-document h2 { margin: 30px 0 7px; font-size: 1.05rem; }
+.privacy-document p { max-width: 760px; color: var(--ink-muted, #a3aebb); font-size: .85rem; line-height: 2.1; }
+.privacy-document a { text-decoration: underline; text-underline-offset: 3px; }
+.privacy-eyebrow { color: #e29a4d !important; font-size: .72rem !important; font-weight: 800; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

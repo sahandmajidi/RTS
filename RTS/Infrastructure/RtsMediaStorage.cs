@@ -5,7 +5,7 @@ namespace RTS.Infrastructure;
 
 internal sealed record StoredMediaFile(string FileName, string Url, string ContentType, long SizeBytes);
 
-public sealed class RtsMediaStorage(IWebHostEnvironment environment, IConfiguration configuration)
+public sealed class RtsMediaStorage(IWebHostEnvironment environment, IConfiguration configuration, ILogger<RtsMediaStorage> logger)
 {
     private const long DefaultMaxUploadBytes = 10 * 1024 * 1024;
 
@@ -42,20 +42,35 @@ public sealed class RtsMediaStorage(IWebHostEnvironment environment, IConfigurat
 
         await using var source = file.OpenReadStream();
         var header = new byte[12];
-        var headerLength = await source.ReadAsync(header.AsMemory(0, header.Length), cancellationToken);
+        var headerLength = 0;
+        while (headerLength < header.Length)
+        {
+            var read = await source.ReadAsync(header.AsMemory(headerLength), cancellationToken);
+            if (read == 0)
+                break;
+            headerLength += read;
+        }
         if (!MatchesImageSignature(extension, header, headerLength))
             throw new InvalidDataException("محتوای فایل با قالب تصویر اعلام‌شده سازگار نیست.");
 
-        await using var output = new FileStream(destination, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, useAsync: true);
-        if (source.CanSeek)
+        try
         {
-            source.Position = 0;
-            await source.CopyToAsync(output, cancellationToken);
+            await using var output = new FileStream(destination, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, useAsync: true);
+            if (source.CanSeek)
+            {
+                source.Position = 0;
+                await source.CopyToAsync(output, cancellationToken);
+            }
+            else
+            {
+                await output.WriteAsync(header.AsMemory(0, headerLength), cancellationToken);
+                await source.CopyToAsync(output, cancellationToken);
+            }
         }
-        else
+        catch
         {
-            await output.WriteAsync(header.AsMemory(0, headerLength), cancellationToken);
-            await source.CopyToAsync(output, cancellationToken);
+            TryDeletePath(destination);
+            throw;
         }
 
         return new StoredMediaFile(fileName, $"/uploads/media/{fileName}", contentType, file.Length);
@@ -71,8 +86,24 @@ public sealed class RtsMediaStorage(IWebHostEnvironment environment, IConfigurat
             webRoot = Path.Combine(environment.ContentRootPath, "wwwroot");
 
         var path = Path.Combine(webRoot, "uploads", "media", fileName);
-        if (File.Exists(path))
-            File.Delete(path);
+        TryDeletePath(path);
+    }
+
+    private void TryDeletePath(string path)
+    {
+        try
+        {
+            if (File.Exists(path))
+                File.Delete(path);
+        }
+        catch (IOException exception)
+        {
+            logger.LogWarning(exception, "Could not remove a partial media file from {Path}.", path);
+        }
+        catch (UnauthorizedAccessException exception)
+        {
+            logger.LogWarning(exception, "Could not remove a partial media file from {Path}.", path);
+        }
     }
 
     private long GetMaxUploadBytes()

@@ -13,9 +13,9 @@
 <section class="admin-card form-card">
     <form method="post" asp-page-handler="Upload" enctype="multipart/form-data" class="admin-form">
         <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
-        <label class="admin-field full">فایل تصویر<input asp-for="Upload" type="file" accept="image/jpeg,image/png,image/webp,image/gif" /><span asp-validation-for="Upload"></span><small>قالب‌های JPG، PNG، WebP و GIF؛ حداکثر ۱۰ مگابایت.</small></label>
+        <label class="admin-field full">فایل تصویر<input asp-for="Upload" type="file" accept="image/jpeg,image/png,image/webp,image/gif" /><span asp-validation-for="Upload"></span><small>قالب‌های JPG، PNG، WebP و GIF؛ مقدار پیش‌فرض ۱۰ مگابایت و سقف تنظیم‌پذیر ۲۵ مگابایت.</small></label>
         <label class="admin-field">عنوان رسانه<input asp-for="Title" maxlength="160" /><span asp-validation-for="Title"></span></label>
-        <label class="admin-field">متن جایگزین تصویر<input asp-for="AltText" maxlength="240" /><span asp-validation-for="AltText"></span></label>
+        <label class="admin-field">متن جایگزین تصویر<input asp-for="AltText" maxlength="240" required /><span asp-validation-for="AltText"></span></label>
         <button class="admin-button full" type="submit">بارگذاری تصویر</button>
     </form>
 </section>

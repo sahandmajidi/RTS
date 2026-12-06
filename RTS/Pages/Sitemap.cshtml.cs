@@ -20,6 +20,7 @@ public sealed class SitemapModel(IRtsContentService contentService, IRtsCmsServi
             SitemapUrl(sitemap, "/services", "0.9"),
             SitemapUrl(sitemap, "/assessment", "0.8"),
             SitemapUrl(sitemap, "/contact", "0.7"),
+            SitemapUrl(sitemap, "/privacy", "0.3"),
             SitemapUrl(sitemap, "/price", "0.7"),
             SitemapUrl(sitemap, "/seminars", "0.7")
         };

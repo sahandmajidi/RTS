@@ -120,6 +120,7 @@
                         <label class="public-field"><span>نام و نام خانوادگی</span><input asp-for="Input.ContactName" data-step-required autocomplete="name" /><span asp-validation-for="Input.ContactName"></span></label>
                         <label class="public-field"><span>شماره همراه</span><input asp-for="Input.Phone" data-step-required type="tel" inputmode="tel" autocomplete="tel" placeholder="۰۹۱۲..." /><span asp-validation-for="Input.Phone"></span></label>
                         <label class="assessment-consent"><input asp-for="Input.Consent" data-step-required /> با ذخیره اطلاعات برای ارائه نتیجه و پیگیری درخواست موافقم.</label>
+                        <small class="privacy-form-note"><a href="/privacy">سیاست حریم خصوصی و استفاده از اطلاعات</a></small>
                         <span asp-validation-for="Input.Consent"></span>
                         <div class="assessment-step-actions">
                             <button class="public-button secondary" type="button" data-assessment-back>بازگشت</button>

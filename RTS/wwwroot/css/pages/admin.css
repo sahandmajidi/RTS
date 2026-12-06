@@ -50,7 +50,8 @@ body.admin-body { min-height: 100vh; color: var(--admin-text); background: var(-
 .admin-nav a.is-active { color: var(--admin-accent); }
 .nav-icon { width: 18px; display: inline-grid; place-items: center; color: var(--admin-accent); font-family: Arial, sans-serif; font-size: .9rem; font-weight: 700; }
 .sidebar-footer { display: grid; gap: 12px; margin-top: auto; }
-.logout-link { border-color: var(--admin-border); }
+.logout-form { margin: 0; }
+.logout-link { width: 100%; border-color: var(--admin-border); font-family: inherit; text-align: right; background: transparent; cursor: pointer; }
 .logout-link:hover { color: var(--admin-accent); border-color: var(--admin-accent); }
 .sidebar-footer > span { padding-inline: 11px; color: var(--admin-muted); font-family: Arial, sans-serif; font-size: .55rem; direction: ltr; }
 .admin-main { min-width: 0; }

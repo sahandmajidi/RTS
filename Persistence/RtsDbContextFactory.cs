@@ -25,6 +25,10 @@ public sealed class RtsDbContextFactory : IDesignTimeDbContextFactory<RtsDbConte
 
     private static string? ReadConnectionString()
     {
+        var environmentConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection");
+        if (!string.IsNullOrWhiteSpace(environmentConnectionString))
+            return environmentConnectionString;
+
         foreach (var path in GetConfigurationPaths())
         {
             if (!File.Exists(path))

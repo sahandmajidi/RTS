@@ -1,7 +1,10 @@
 User-agent: *
 Allow: /
 Disallow: /App/
+Disallow: /app/
+Disallow: /login
 Disallow: /Login
 Disallow: /Logout
+Disallow: /logout
 
 Sitemap: https://jamalrahimi.com/sitemap.xml

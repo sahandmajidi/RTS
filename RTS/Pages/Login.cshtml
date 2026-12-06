@@ -3,6 +3,8 @@
 @{
     ViewData["Title"] = "ورود به پنل مدیریت";
     ViewData["PageStyles"] = "auth.css";
+    ViewData["Robots"] = "noindex,nofollow";
+    ViewData["SkipTarget"] = "login-form";
 }
 
 <div class="auth-shell auth-body">
@@ -27,7 +29,7 @@
         </div>
     </section>
 
-    <section class="auth-panel">
+    <section class="auth-panel" id="login-form" tabindex="-1">
         <div class="auth-panel-inner">
             <div class="auth-panel-header">
                 <a class="auth-brand auth-mobile-brand" asp-page="/Index"><span class="auth-brand-mark">R</span><span><strong>RTS</strong><small>پنل مدیریت</small></span></a>
@@ -41,12 +43,12 @@
                 <div asp-validation-summary="ModelOnly" class="auth-error"></div>
                 <label class="auth-field" asp-for="Input.Username">
                     نام کاربری
-                    <input asp-for="Input.Username" autocomplete="username" autofocus placeholder="نام کاربری شما" />
+                    <input asp-for="Input.Username" autocomplete="username" maxlength="50" autofocus placeholder="نام کاربری شما" />
                     <span asp-validation-for="Input.Username"></span>
                 </label>
                 <label class="auth-field" asp-for="Input.Password">
                     رمز عبور
-                    <input asp-for="Input.Password" autocomplete="current-password" placeholder="رمز عبور شما" />
+                    <input asp-for="Input.Password" autocomplete="current-password" maxlength="256" placeholder="رمز عبور شما" />
                     <span asp-validation-for="Input.Password"></span>
                 </label>
                 <button class="auth-submit" type="submit">ورود به پنل مدیریت <span>←</span></button>

@@ -5,8 +5,9 @@ using Services.Content;
 
 namespace RTS.Pages.App.Content;
 
-[RequestSizeLimit(12 * 1024 * 1024)]
-public sealed class MediaModel(IRtsCmsService cmsService, RtsMediaStorage mediaStorage) : RtsPermissionPageModel
+[RequestSizeLimit(27 * 1024 * 1024)]
+[RequestFormLimits(MultipartBodyLengthLimit = 27 * 1024 * 1024)]
+public sealed class MediaModel(IRtsCmsService cmsService, RtsMediaStorage mediaStorage, ILogger<MediaModel> logger) : RtsPermissionPageModel
 {
     protected override string RequiredPermission => "rts.content.manage";
 
@@ -31,6 +32,8 @@ public sealed class MediaModel(IRtsCmsService cmsService, RtsMediaStorage mediaS
             ModelState.AddModelError(nameof(Title), "عنوان رسانه الزامی است.");
         if (Title?.Length > 160)
             ModelState.AddModelError(nameof(Title), "عنوان نباید بیشتر از ۱۶۰ نویسه باشد.");
+        if (string.IsNullOrWhiteSpace(AltText))
+            ModelState.AddModelError(nameof(AltText), "برای تصویر متن جایگزین بنویسید.");
         if (AltText?.Length > 240)
             ModelState.AddModelError(nameof(AltText), "متن جایگزین نباید بیشتر از ۲۴۰ نویسه باشد.");
 
@@ -53,6 +56,7 @@ public sealed class MediaModel(IRtsCmsService cmsService, RtsMediaStorage mediaS
                 ContentType = storedFile.ContentType,
                 SizeBytes = storedFile.SizeBytes
             });
+            logger.LogInformation("Media upload stored as {FileName} with {SizeBytes} bytes.", storedFile.FileName, storedFile.SizeBytes);
             TempData["SuccessMessage"] = "تصویر به کتابخانه رسانه افزوده شد.";
             return RedirectToPage();
         }
@@ -69,6 +73,22 @@ public sealed class MediaModel(IRtsCmsService cmsService, RtsMediaStorage mediaS
             if (storedFile is not null)
                 mediaStorage.DeleteStoredFile(storedFile.FileName);
             ModelState.AddModelError(string.Empty, exception.Message);
+            LoadAssets();
+            return Page();
+        }
+        catch (OperationCanceledException)
+        {
+            if (storedFile is not null)
+                mediaStorage.DeleteStoredFile(storedFile.FileName);
+            throw;
+        }
+        catch (Exception exception)
+        {
+            if (storedFile is not null)
+                mediaStorage.DeleteStoredFile(storedFile.FileName);
+            logger.LogError("Media upload failed with {ExceptionType} for request {RequestId}.",
+                exception.GetType().Name, HttpContext.TraceIdentifier);
+            ModelState.AddModelError(string.Empty, "بارگذاری تصویر انجام نشد. دوباره تلاش کنید.");
             LoadAssets();
             return Page();
         }

@@ -1,9 +1,10 @@
 using Entities.Assessment;
+using Microsoft.Extensions.Logging;
 using Services.Common;
 
 namespace Services.Assessment;
 
-public sealed class RtsCrmService(IDb db) : IRtsCrmService
+public sealed class RtsCrmService(IDb db, ILogger<RtsCrmService> logger) : IRtsCrmService
 {
     public IReadOnlyList<CrmLeadRow> GetLeads(LeadStatus? status = null, LeadRequestType? requestType = null, string? search = null)
     {
@@ -130,6 +131,7 @@ public sealed class RtsCrmService(IDb db) : IRtsCrmService
         });
         await db.SaveAsync();
         await transaction.CommitAsync();
+        logger.LogInformation("Public lead {LeadId} received with request type {RequestType}.", lead.Id, lead.RequestType);
         return lead.Id;
     }
 
@@ -145,6 +147,7 @@ public sealed class RtsCrmService(IDb db) : IRtsCrmService
         lead.Status = status;
         AddActivity(leadId, LeadActivityType.StatusChanged, $"وضعیت از «{StatusTitle(previous)}» به «{StatusTitle(status)}» تغییر کرد.", performedBy);
         db.Save();
+        logger.LogInformation("Lead {LeadId} status changed from {PreviousStatus} to {Status}.", leadId, previous, status);
     }
 
     public void AddInternalNote(int leadId, string note, string performedBy)
@@ -153,6 +156,7 @@ public sealed class RtsCrmService(IDb db) : IRtsCrmService
         var value = Required(note, 1000, "یادداشت");
         AddActivity(leadId, LeadActivityType.InternalNote, value, performedBy);
         db.Save();
+        logger.LogInformation("Internal note added to lead {LeadId}.", leadId);
     }
 
     public void AddFollowUpTask(int leadId, string description, DateTime? dueAtUtc, string performedBy)
@@ -169,6 +173,7 @@ public sealed class RtsCrmService(IDb db) : IRtsCrmService
             DueAtUtc = dueAtUtc
         });
         db.Save();
+        logger.LogInformation("Follow-up task added to lead {LeadId}.", leadId);
     }
 
     public void CompleteFollowUpTask(int activityId, string performedBy)
@@ -181,6 +186,7 @@ public sealed class RtsCrmService(IDb db) : IRtsCrmService
         activity.IsCompleted = true;
         activity.PerformedBy = NormalizeActor(performedBy);
         db.Save();
+        logger.LogInformation("Follow-up task {ActivityId} completed for lead {LeadId}.", activityId, activity.LeadId);
     }
 
     private Lead FindLead(int leadId) => db.Query<Lead>().SingleOrDefault(item => item.Id == leadId)

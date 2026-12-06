@@ -39,11 +39,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0c141f" />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
     <title>@ViewData["Title"] - پنل مدیریت RTS</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/pages/admin.css" asp-append-version="true" />
 </head>
 <body class="admin-body">
+    <a class="skip-link" href="#admin-content">پرش به محتوای اصلی</a>
     <div class="admin-shell" data-admin-shell>
         <div class="sidebar-overlay" data-sidebar-overlay></div>
         <aside class="admin-sidebar" data-admin-sidebar>
@@ -76,7 +78,7 @@
             </nav>
 
             <div class="sidebar-footer">
-                <a class="logout-link" asp-page="/Logout"><span class="nav-icon">↪</span>خروج از حساب</a>
+                <form method="post" asp-page="/Logout" class="logout-form"><button class="logout-link" type="submit"><span class="nav-icon">↪</span>خروج از حساب</button></form>
                 <span>RTS Platform · v0.1</span>
             </div>
         </aside>
@@ -94,7 +96,7 @@
                 </div>
             </header>
 
-            <main class="admin-content">
+            <main class="admin-content" id="admin-content" tabindex="-1">
                 @if (TempData["SuccessMessage"] is string successMessage && !string.IsNullOrWhiteSpace(successMessage))
                 {
                     <div class="flash-message flash-success" role="status">✓ @successMessage</div>
