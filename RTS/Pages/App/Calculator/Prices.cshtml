@@ -7,7 +7,7 @@
 }
 
 <div class="page-heading">
-    <div><p class="admin-eyebrow">PRICING / RATE HISTORY</p><h1>نرخ‌های محاسبه‌گر</h1><p>هر تغییر به شکل نسخه جدید ثبت می‌شود. نرخ قبلی حذف نمی‌شود و snapshot محاسبه‌ها به همان نسخه وصل می‌ماند.</p></div>
+    <div><p class="admin-eyebrow">PRICING / RATE HISTORY</p><h1>نرخ‌های محاسبه‌گر</h1><p>کد هر مشخصه در همه محصولات مشترک است؛ نرخ روزانه را با یک فایل وارد کنید و نسخه‌های قبلی را در تاریخچه نگه دارید.</p></div>
     <div>
         <a class="admin-button secondary" asp-page="/App/Calculator/Products">محصولات و recipe</a>
         <a class="admin-button secondary" href="/price">صفحه عمومی</a>
@@ -15,8 +15,20 @@
 </div>
 
 <section class="admin-card form-card">
+    <h2>به‌روزرسانی گروهی نرخ‌های روز</h2>
+    <p>فایل CSV را با جداکنندهٔ «;» آماده کنید. مبلغ و تاریخ اعتبار را بررسی یا تغییر دهید و فایل را بارگذاری کنید؛ نرخ‌های قدیمی برای پیگیری باقی می‌مانند.</p>
+    <p><a class="admin-button secondary" asp-page-handler="DownloadTemplate">دانلود فایل الگو</a></p>
+    <form method="post" asp-page-handler="ImportCsv" enctype="multipart/form-data" class="admin-form">
+        <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
+        <label class="admin-field full">فایل نرخ‌ها (CSV)<input asp-for="RateCsv" type="file" accept=".csv,text/csv" /><span asp-validation-for="RateCsv"></span></label>
+        <div class="full public-note">قالب کامل: <code>Kind;SpecificationCode;Title;Unit;Amount;Currency;City;ValidFrom;Source;Notes</code>. برای نرخ‌های موجود، فایل چهارستونی <code>Kind;SpecificationCode;Amount;City</code> هم پذیرفته می‌شود. برای ثبت مشخصهٔ جدید، قالب کامل را به‌کار ببرید. هر فایل حداکثر ۵۰۰ ردیف و ۲ مگابایت باشد.</div>
+        <button class="admin-button full" type="submit">ثبت گروهی نرخ‌ها</button>
+    </form>
+</section>
+
+<section class="admin-card form-card">
     <h2>ثبت یا تغییر نرخ</h2>
-    <p>کد مشخصات باید با کد ثبت‌شده در recipe محصول یکسان باشد. برای نرخ خرید، کد محصول را وارد کنید.</p>
+    <p>هر گزینه را یک‌بار با کد ثابت تعریف کنید؛ برای قیمت روز بعد همان کد را در فایل گروهی به‌روزرسانی کنید. نرخ‌های میلگرد، زیگزاگ و پاشنه در محاسبه‌گر تیرچه از همین فهرست مشترک خوانده می‌شوند.</p>
     <form method="post" asp-page-handler="Add" class="admin-form">
         <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
         <label class="admin-field">نوع نرخ<select asp-for="Rate.Kind" asp-items="Html.GetEnumSelectList<PricingComponentKind>()"></select></label>
@@ -81,7 +93,12 @@
                     <tr>
                         <td dir="ltr">@calculation.TrackingCode</td>
                         <td>@calculation.ProductTitleSnapshot</td>
-                        <td>@(calculation.Mode == PriceCalculationMode.Production ? "بهای تولید" : "خرید")</td>
+                        <td>@(calculation.Mode switch
+                        {
+                            PriceCalculationMode.TircheFormula => "فرمول تیرچه",
+                            PriceCalculationMode.Production => "بهای تولید",
+                            _ => "خرید"
+                        })</td>
                         <td>@calculation.Quantity × @calculation.LengthMeters.ToString("N2") متر</td>
                         <td>@calculation.TotalAmount.ToString("N0") @calculation.CurrencySnapshot</td>
                         <td>@calculation.CalculatedAtUtc.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</td>

@@ -29,5 +29,14 @@ public enum PricingComponentKind
     OtherPerMeter = 8,
 
     [Display(Name = "قیمت خرید به‌ازای متر")]
-    PurchasePerMeter = 9
+    PurchasePerMeter = 9,
+
+    [Display(Name = "گزینه میلگرد تیرچه")]
+    TircheRebarOption = 10,
+
+    [Display(Name = "گزینه زیگزاگ تیرچه")]
+    TircheZigzagOption = 11,
+
+    [Display(Name = "گزینه عرض پاشنه تیرچه")]
+    TircheHeelOption = 12
 }

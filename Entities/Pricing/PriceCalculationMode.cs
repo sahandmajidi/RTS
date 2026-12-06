@@ -8,5 +8,8 @@ public enum PriceCalculationMode
     Production = 1,
 
     [Display(Name = "برآورد قیمت خرید")]
-    Purchase = 2
+    Purchase = 2,
+
+    [Display(Name = "محاسبه فرمول قیمت تیرچه")]
+    TircheFormula = 3
 }

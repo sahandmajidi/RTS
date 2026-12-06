@@ -19,6 +19,7 @@ public sealed class ProductsModel(IRtsPricingService pricingService) : RtsPermis
     public List<RecipeInput> Recipe { get; set; } = CreateEmptyRecipe();
 
     public IReadOnlyList<TircheProduct> Products { get; private set; } = [];
+    public IReadOnlyList<PricingRate> RateSpecifications { get; private set; } = [];
 
     public IActionResult OnGet()
     {
@@ -98,7 +99,6 @@ public sealed class ProductsModel(IRtsPricingService pricingService) : RtsPermis
             var line = Recipe[index];
             var hasAnyValue = !string.IsNullOrWhiteSpace(line.SpecificationCode) ||
                               !string.IsNullOrWhiteSpace(line.Title) ||
-                              !string.IsNullOrWhiteSpace(line.Unit) ||
                               line.QuantityPerMeter != 0 || line.WastePercent != 0;
             if (!hasAnyValue)
                 continue;
@@ -111,8 +111,6 @@ public sealed class ProductsModel(IRtsPricingService pricingService) : RtsPermis
                 ModelState.AddModelError($"Recipe[{index}].SpecificationCode", "کد مشخصات الزامی است.");
             if (string.IsNullOrWhiteSpace(line.Title))
                 ModelState.AddModelError($"Recipe[{index}].Title", "عنوان جزء الزامی است.");
-            if (string.IsNullOrWhiteSpace(line.Unit))
-                ModelState.AddModelError($"Recipe[{index}].Unit", "واحد مصرف الزامی است.");
             if (line.QuantityPerMeter <= 0)
                 ModelState.AddModelError($"Recipe[{index}].QuantityPerMeter", "مقدار مصرف در مبنای انتخابی باید بزرگ‌تر از صفر باشد.");
             if (line.WastePercent is < 0 or > 100)
@@ -120,7 +118,11 @@ public sealed class ProductsModel(IRtsPricingService pricingService) : RtsPermis
         }
     }
 
-    private void LoadProducts() => Products = pricingService.GetProductsForManagement();
+    private void LoadProducts()
+    {
+        Products = pricingService.GetProductsForManagement();
+        RateSpecifications = pricingService.GetRateSpecifications();
+    }
 
     private void EnsureRecipeRows()
     {

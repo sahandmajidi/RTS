@@ -7,7 +7,7 @@
 }
 
 <div class="page-heading">
-    <div><p class="admin-eyebrow">PRICING / PRODUCTS</p><h1>محصولات و recipe قیمت</h1><p>مصرف هر جزء برای یک متر محصول را ثبت کنید. تا نرخ همه اجزا فعال نباشد، محاسبه عمومی انجام نمی‌شود.</p></div>
+    <div><p class="admin-eyebrow">PRICING / PRODUCTS</p><h1>محصولات و recipe قیمت</h1><p>مصرف هر جزء را برای یک متر محصول تعریف کنید و مشخصه را از فهرست مشترک نرخ‌ها بردارید.</p></div>
     <div>
         <a class="admin-button secondary" asp-page="/App/Calculator/Prices">مدیریت نرخ‌ها</a>
         <a class="admin-button secondary" href="/price">صفحه عمومی</a>
@@ -57,7 +57,7 @@
 
             <div class="full">
                 <h3>recipe مصرف برای هر متر</h3>
-                <p>برای هر جزء، کد مشخصات آن را با همان کد در نرخ‌ها وارد کنید.</p>
+                <p>کد میلگرد یا هر مشخصه را فقط در فهرست نرخ‌ها تعریف کنید؛ همهٔ محصولات همان مورد مشترک را انتخاب می‌کنند. واحد مصرف از مشخصهٔ مرکزی خوانده می‌شود.</p>
             </div>
             @for (var index = 0; index < Model.Recipe.Count; index++)
             {
@@ -66,9 +66,15 @@
                     <div class="admin-form">
                         <label class="admin-field">نوع هزینه<select asp-for="Recipe[index].Kind" asp-items="Html.GetEnumSelectList<PricingComponentKind>()"></select></label>
                         <label class="admin-field">مبنای مصرف<select asp-for="Recipe[index].Basis" asp-items="Html.GetEnumSelectList<PricingConsumptionBasis>()"></select></label>
-                        <label class="admin-field">کد مشخصات<input asp-for="Recipe[index].SpecificationCode" dir="ltr" /></label>
+                        <label class="admin-field">مشخصه مشترک<select asp-for="Recipe[index].SpecificationCode" dir="rtl">
+                            <option value="">انتخاب مشخصه از نرخ‌ها</option>
+                            @foreach (var specification in Model.RateSpecifications)
+                            {
+                                <option value="@specification.SpecificationCode" data-kind="@((int)specification.Kind)">@specification.Title — @specification.SpecificationCode (@specification.Kind)</option>
+                            }
+                        </select><span asp-validation-for="Recipe[index].SpecificationCode"></span></label>
                         <label class="admin-field">عنوان<input asp-for="Recipe[index].Title" /></label>
-                        <label class="admin-field">واحد مصرف<input asp-for="Recipe[index].Unit" placeholder="کیلوگرم، مترمکعب، ساعت" /></label>
+                        <span class="admin-field">واحد: از مشخصهٔ مشترک نرخ خوانده می‌شود</span>
                         <label class="admin-field">مقدار مصرف در مبنای انتخابی<input asp-for="Recipe[index].QuantityPerMeter" type="number" min="0" step="0.000001" /></label>
                         <label class="admin-field">پرت درصدی<input asp-for="Recipe[index].WastePercent" type="number" min="0" max="100" step="0.01" /></label>
                     </div>
@@ -78,3 +84,21 @@
         </form>
     </section>
 </div>
+
+<script>
+    (() => {
+        document.querySelectorAll('select[name$=".Kind"]').forEach(kind => {
+            const codeName = kind.name.replace(/\.Kind$/, '.SpecificationCode');
+            const code = document.querySelector(`select[name="${codeName}"]`);
+            if (!code) return;
+            const filter = () => {
+                for (const option of code.options) {
+                    if (option.value) option.hidden = option.dataset.kind !== kind.value;
+                }
+                if (code.selectedOptions[0]?.hidden) code.value = '';
+            };
+            kind.addEventListener('change', filter);
+            filter();
+        });
+    })();
+</script>

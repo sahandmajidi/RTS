@@ -31,6 +31,45 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
         .Take(Math.Clamp(take, 1, 1000))
         .ToList();
 
+    public IReadOnlyList<PricingRate> GetRateOptions(PricingComponentKind kind, string city = "")
+    {
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var normalizedCity = (city ?? string.Empty).Trim().ToUpperInvariant();
+        var rates = db.Query<PricingRate>()
+            .Where(item => item.Kind == kind && item.ValidFrom <= today &&
+                           (item.ValidUntil == null || item.ValidUntil >= today))
+            .ToList();
+
+        return rates.GroupBy(item => item.SpecificationCode)
+            .Select(group => group
+                .OrderByDescending(item => normalizedCity.Length > 0 && item.City == normalizedCity)
+                .ThenByDescending(item => item.City.Length == 0)
+                .ThenByDescending(item => item.ValidFrom)
+                .ThenByDescending(item => item.VersionNumber)
+                .First())
+            .OrderBy(item => item.Title)
+            .ToList();
+    }
+
+    public IReadOnlyList<PricingRate> GetRateSpecifications() => GetLatestRateSet()
+        .GroupBy(item => new { item.Kind, item.SpecificationCode })
+        .Select(group => group.OrderByDescending(item => item.ValidFrom)
+            .ThenByDescending(item => item.VersionNumber).ThenByDescending(item => item.Id).First())
+        .OrderBy(item => item.Kind)
+        .ThenBy(item => item.Title)
+        .ToList();
+
+    public IReadOnlyList<PricingRate> GetLatestRateSet() => db.Query<PricingRate>().ToList()
+        .GroupBy(item => new { item.Kind, item.SpecificationCode, item.City })
+        .Select(group => group.OrderByDescending(item => item.ValidFrom)
+            .ThenByDescending(item => item.VersionNumber)
+            .ThenByDescending(item => item.Id)
+            .First())
+        .OrderBy(item => item.Kind)
+        .ThenBy(item => item.City)
+        .ThenBy(item => item.Title)
+        .ToList();
+
     public IReadOnlyList<PriceCalculation> GetRecentCalculations(int take = 100) => db.Query<PriceCalculation>()
         .OrderByDescending(item => item.CalculatedAtUtc)
         .Take(Math.Clamp(take, 1, 500))
@@ -73,9 +112,28 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
             throw new InvalidOperationException("قیمت خرید را در بخش نرخ‌ها ثبت کنید؛ این نوع برای اجزای recipe نیست.");
 
         if (recipe.Any(item => string.IsNullOrWhiteSpace(item.SpecificationCode) || string.IsNullOrWhiteSpace(item.Title) ||
-                               string.IsNullOrWhiteSpace(item.Unit) || item.QuantityPerMeter <= 0 ||
+                               item.QuantityPerMeter <= 0 ||
                                item.WastePercent is < 0 or > 100))
             throw new InvalidOperationException("مقدار مصرف باید مثبت باشد و درصد پرت بین صفر تا ۱۰۰ قرار بگیرد.");
+
+        var specifications = db.Query<PricingRate>().ToList()
+            .GroupBy(item => new { item.Kind, item.SpecificationCode })
+            .Select(group => group.OrderByDescending(item => item.ValidFrom)
+                .ThenByDescending(item => item.VersionNumber)
+                .ThenByDescending(item => item.Id)
+                .First())
+            .ToList();
+        foreach (var component in recipe)
+        {
+            var specification = specifications.FirstOrDefault(item => item.Kind == component.Kind &&
+                item.SpecificationCode == component.SpecificationCode.Trim().ToUpperInvariant());
+            if (specification is null)
+                throw new InvalidOperationException($"مشخصهٔ «{component.SpecificationCode}» در فهرست مرکزی نرخ‌ها ثبت نشده است.");
+            if (!string.IsNullOrWhiteSpace(component.Unit) &&
+                !component.Unit.Equals(specification.Unit, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException($"واحد جزء «{component.Title}» با واحد مشخصهٔ مرکزی یکسان نیست.");
+            component.Unit = specification.Unit;
+        }
 
         var target = stored ?? db.Set<TircheProduct>().Add(new TircheProduct()).Entity;
         target.Code = code;
@@ -134,6 +192,12 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
         rate.Notes = rate.Notes.Trim();
         rate.RecordedBy = recordedBy.Trim();
 
+        var specificationRates = db.Query<PricingRate>()
+            .Where(item => item.Kind == rate.Kind && item.SpecificationCode == rate.SpecificationCode)
+            .ToList();
+        if (specificationRates.Any(item => !item.Unit.Equals(rate.Unit, StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidOperationException("واحد یک مشخصه باید در همه شهرها و نسخه‌های نرخ ثابت بماند.");
+
         var versions = db.Set<PricingRate>().Where(item =>
                 item.Kind == rate.Kind &&
                 item.SpecificationCode == rate.SpecificationCode &&
@@ -169,6 +233,76 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
         db.Save();
     }
 
+    public async Task<int> ImportRatesAsync(IReadOnlyCollection<PricingRate> rates, string recordedBy)
+    {
+        if (rates.Count is 0 or > 500)
+            throw new InvalidOperationException("فایل باید بین ۱ تا ۵۰۰ ردیف نرخ داشته باشد.");
+
+        var duplicate = rates
+            .GroupBy(item => $"{item.Kind}|{item.SpecificationCode.Trim().ToUpperInvariant()}|{item.City.Trim().ToUpperInvariant()}")
+            .FirstOrDefault(group => group.Count() > 1);
+        if (duplicate is not null)
+            throw new InvalidOperationException("برای هر کد مشخصات و شهر فقط یک نرخ در فایل قرار دهید.");
+
+        await using var transaction = await db.BeginTransactionAsync();
+        var rowNumber = 1;
+        var importedCount = 0;
+        try
+        {
+            foreach (var rate in rates)
+            {
+                rowNumber++;
+                if (string.IsNullOrWhiteSpace(rate.SpecificationCode))
+                    throw new InvalidOperationException($"ردیف {rowNumber}: کد مشخصات الزامی است.");
+
+                var code = rate.SpecificationCode.Trim().ToUpperInvariant();
+                var city = (rate.City ?? string.Empty).Trim().ToUpperInvariant();
+                var previous = db.Query<PricingRate>()
+                    .Where(item => item.Kind == rate.Kind && item.SpecificationCode == code && item.City == city)
+                    .OrderByDescending(item => item.ValidFrom)
+                    .ThenByDescending(item => item.VersionNumber)
+                    .ThenByDescending(item => item.Id)
+                    .FirstOrDefault();
+
+                if (previous is not null)
+                {
+                    if (string.IsNullOrWhiteSpace(rate.Title)) rate.Title = previous.Title;
+                    if (string.IsNullOrWhiteSpace(rate.Unit)) rate.Unit = previous.Unit;
+                    if (string.IsNullOrWhiteSpace(rate.Currency)) rate.Currency = previous.Currency;
+                    if (string.IsNullOrWhiteSpace(rate.Source)) rate.Source = previous.Source;
+                    if (string.IsNullOrWhiteSpace(rate.Notes)) rate.Notes = previous.Notes;
+
+                    if (previous.ValidUntil is null && previous.ValidFrom <= rate.ValidFrom &&
+                        previous.Amount == rate.Amount && previous.Unit.Equals(rate.Unit, StringComparison.OrdinalIgnoreCase) &&
+                        previous.Currency.Equals(rate.Currency, StringComparison.OrdinalIgnoreCase))
+                        continue;
+                }
+                else if (string.IsNullOrWhiteSpace(rate.Title) || string.IsNullOrWhiteSpace(rate.Unit))
+                {
+                    throw new InvalidOperationException($"ردیف {rowNumber}: برای کد تازه، عنوان و واحد را هم وارد کنید.");
+                }
+
+                AddRate(rate, recordedBy);
+                importedCount++;
+            }
+
+            await transaction.CommitAsync();
+            return importedCount;
+        }
+        catch (InvalidOperationException exception)
+        {
+            await transaction.RollbackAsync();
+            throw new InvalidOperationException(exception.Message.StartsWith("ردیف ", StringComparison.Ordinal)
+                ? exception.Message
+                : $"ردیف {rowNumber}: {exception.Message}", exception);
+        }
+        catch
+        {
+            await transaction.RollbackAsync();
+            throw;
+        }
+    }
+
     public PriceCalculationOutcome Calculate(PriceCalculationRequest request)
     {
         if (!Enum.IsDefined(request.Mode))
@@ -180,9 +314,12 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
         if (product is null)
             return PriceCalculationOutcome.Failure("این محصول برای محاسبه فعال نیست.");
 
-        var city = request.City.Trim().ToUpperInvariant();
+        var city = (request.City ?? string.Empty).Trim().ToUpperInvariant();
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var calculationLines = new List<PriceCalculationLine>();
+
+        if (request.Mode == PriceCalculationMode.TircheFormula)
+            return CalculateTircheFormula(request, product, city, today);
 
         if (request.Mode == PriceCalculationMode.Purchase)
         {
@@ -258,7 +395,7 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
             CurrencySnapshot = calculationLines[0].CurrencySnapshot,
             LengthMeters = request.LengthMeters,
             Quantity = request.Quantity,
-            City = request.City.Trim(),
+            City = (request.City ?? string.Empty).Trim(),
             TotalAmount = total,
             AmountPerMeter = decimal.Round(total / totalLengthForOrder, 2, MidpointRounding.AwayFromZero),
             CalculatedAtUtc = DateTime.UtcNow,
@@ -270,8 +407,119 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
         return PriceCalculationOutcome.Success(calculation);
     }
 
+    private PriceCalculationOutcome CalculateTircheFormula(
+        PriceCalculationRequest request,
+        TircheProduct product,
+        string city,
+        DateOnly today)
+    {
+        if (request.LengthMeters is < 1 or > 12 || request.Quantity is < 1 or > 500)
+            return PriceCalculationOutcome.Failure("طول باید بین ۱ تا ۱۲ متر و تعداد بین ۱ تا ۵۰۰ شاخه باشد.");
+
+        if (request.TrussHeightFactor is not (0.25m or 0.30m or 0.35m))
+            return PriceCalculationOutcome.Failure("ارتفاع خرپا معتبر نیست.");
+
+        if (!IsValidReinforcement(request.Reinforcement1Code, request.Reinforcement1Percent) ||
+            !IsValidReinforcement(request.Reinforcement2Code, request.Reinforcement2Percent))
+            return PriceCalculationOutcome.Failure("در صورت انتخاب تقویت، درصد آن باید یکی از مقادیر ۵۵، ۶۰، ۷۰، ۸۰، ۹۰ یا ۱۰۰ باشد.");
+
+        var selectedRates = new List<(PricingRate Rate, decimal Factor)>();
+        var requiredSelections = new[]
+        {
+            (PricingComponentKind.TircheRebarOption, request.BottomRebarCode, 2m, "میلگرد پایین"),
+            (PricingComponentKind.TircheRebarOption, request.TopRebarCode, 1m, "میلگرد بالا"),
+            (PricingComponentKind.TircheZigzagOption, request.ZigzagCode, 1m, "زیگزاگ"),
+            (PricingComponentKind.TircheHeelOption, request.HeelCode, 1m, "عرض پاشنه")
+        };
+
+        foreach (var (kind, code, factor, title) in requiredSelections)
+        {
+            var rate = FindRate(kind, code, city, today);
+            if (rate is null)
+                return PriceCalculationOutcome.Failure($"گزینه معتبر «{title}» برای امروز پیدا نشد.");
+            selectedRates.Add((rate, factor));
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.Reinforcement1Code))
+        {
+            var rate = FindRate(PricingComponentKind.TircheRebarOption, request.Reinforcement1Code, city, today);
+            if (rate is null)
+                return PriceCalculationOutcome.Failure("گزینه معتبر «تقویت اول» برای امروز پیدا نشد.");
+            selectedRates.Add((rate, request.Reinforcement1Percent / 100m));
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.Reinforcement2Code))
+        {
+            var rate = FindRate(PricingComponentKind.TircheRebarOption, request.Reinforcement2Code, city, today);
+            if (rate is null)
+                return PriceCalculationOutcome.Failure("گزینه معتبر «تقویت دوم» برای امروز پیدا نشد.");
+            selectedRates.Add((rate, request.Reinforcement2Percent / 100m));
+        }
+
+        if (selectedRates.Select(item => item.Rate.Currency).Distinct(StringComparer.OrdinalIgnoreCase).Count() > 1)
+            return PriceCalculationOutcome.Failure("واحد پول گزینه‌های انتخاب‌شده یکسان نیست.");
+        if (selectedRates.Select(item => item.Rate.Unit).Distinct(StringComparer.OrdinalIgnoreCase).Count() > 1)
+            return PriceCalculationOutcome.Failure("واحد محاسبه نرخ گزینه‌های میلگرد، زیگزاگ و پاشنه باید یکسان باشد.");
+
+        var basePricePerMeter = selectedRates.Sum(item => item.Rate.Amount * item.Factor);
+        var totalLength = request.LengthMeters * request.Quantity;
+        var lines = selectedRates.Select(item => new PriceCalculationLine
+        {
+            PricingRateId = item.Rate.Id,
+            Kind = item.Rate.Kind,
+            SpecificationCode = item.Rate.SpecificationCode,
+            TitleSnapshot = item.Rate.Title,
+            UnitSnapshot = item.Rate.Unit,
+            CurrencySnapshot = item.Rate.Currency,
+            Quantity = decimal.Round(item.Factor * totalLength, 6, MidpointRounding.AwayFromZero),
+            RateAmount = item.Rate.Amount,
+            LineAmount = decimal.Round(item.Rate.Amount * item.Factor * totalLength, 2, MidpointRounding.AwayFromZero)
+        }).ToList();
+
+        var heightAmount = basePricePerMeter * request.TrussHeightFactor;
+        lines.Add(new PriceCalculationLine
+        {
+            Kind = PricingComponentKind.OtherPerMeter,
+            SpecificationCode = $"TRUSS-HEIGHT-{request.TrussHeightFactor * 100:0}",
+            TitleSnapshot = $"افزایش قیمت ارتفاع خرپا ({request.TrussHeightFactor * 100:0}٪)",
+            UnitSnapshot = "ضریب·متر",
+            CurrencySnapshot = selectedRates[0].Rate.Currency,
+            Quantity = decimal.Round(request.TrussHeightFactor * totalLength, 6, MidpointRounding.AwayFromZero),
+            RateAmount = decimal.Round(basePricePerMeter, 2, MidpointRounding.AwayFromZero),
+            LineAmount = decimal.Round(heightAmount * totalLength, 2, MidpointRounding.AwayFromZero)
+        });
+
+        var totalAmount = lines.Sum(item => item.LineAmount);
+        var calculation = new PriceCalculation
+        {
+            TrackingCode = CreateTrackingCode(),
+            Mode = request.Mode,
+            TircheProductId = product.Id,
+            ProductCodeSnapshot = product.Code,
+            ProductTitleSnapshot = product.Title,
+            CurrencySnapshot = selectedRates[0].Rate.Currency,
+            LengthMeters = request.LengthMeters,
+            Quantity = request.Quantity,
+            City = (request.City ?? string.Empty).Trim(),
+            TotalAmount = totalAmount,
+            AmountPerMeter = decimal.Round(totalAmount / totalLength, 2, MidpointRounding.AwayFromZero),
+            CalculatedAtUtc = DateTime.UtcNow,
+            Lines = lines
+        };
+
+        db.Set<PriceCalculation>().Add(calculation);
+        db.Save();
+        return PriceCalculationOutcome.Success(calculation);
+    }
+
+    private static bool IsValidReinforcement(string code, int percent) =>
+        string.IsNullOrWhiteSpace(code) ? percent == 0 : percent is 55 or 60 or 70 or 80 or 90 or 100;
+
     private PricingRate? FindRate(PricingComponentKind kind, string specificationCode, string city, DateOnly today)
     {
+        if (string.IsNullOrWhiteSpace(specificationCode))
+            return null;
+
         var code = specificationCode.Trim().ToUpperInvariant();
         var rates = db.Query<PricingRate>()
             .Where(item => item.Kind == kind && item.SpecificationCode == code && item.ValidFrom <= today &&

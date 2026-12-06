@@ -2,14 +2,19 @@
 @model RTS.Pages.Public.PriceModel
 @using Entities.Pricing
 @{
-    var modeTitle = Model.Calculation?.Mode == PriceCalculationMode.Production ? "بهای تمام‌شده تولید" : "برآورد قیمت خرید";
+    var modeTitle = Model.Calculation?.Mode switch
+    {
+        PriceCalculationMode.TircheFormula => "محاسبه قیمت تیرچه بر اساس مشخصات انتخابی",
+        PriceCalculationMode.Production => "بهای تمام‌شده تولید",
+        _ => "برآورد قیمت خرید"
+    };
 }
 
 <section class="public-page-heading">
     <div class="public-container">
         <p class="public-kicker">محاسبه‌ی بهای تولید و برآورد خرید تیرچه</p>
         <h1>هزینه‌ی سفارش تیرچه را بر پایه‌ی داده‌ی واقعی بررسی کنید.</h1>
-        <p>محاسبه‌گر RTS قیمت را از روی recipe محصول و نرخ‌های معتبر ثبت‌شده محاسبه می‌کند. اگر داده‌ی لازم برای یکی از اجزای هزینه وجود نداشته باشد، عدد نهایی نمایش داده نمی‌شود.</p>
+        <p>محاسبه‌گر RTS نرخ‌های روز میلگرد، زیگزاگ و عرض پاشنه را از یک فهرست مشترک می‌خواند و قیمت هر متر، هر شاخه و کل سفارش را محاسبه می‌کند.</p>
     </div>
 </section>
 
@@ -20,7 +25,7 @@
             <h2>مشخصات محصول و سفارش</h2>
             @if (Model.Products.Count == 0)
             {
-                <div class="public-note">در حال حاضر محصولی برای محاسبه فعال نشده است.</div>
+                <div class="public-note">محاسبه‌گر پس از تعریف و فعال‌کردن حداقل یک محصول تیرچه در پنل آماده می‌شود.</div>
             }
             else
             {
@@ -35,11 +40,27 @@
                         <select asp-for="Input.ProductId" asp-items="Model.ProductOptions"><option value="">انتخاب محصول</option></select>
                         <span asp-validation-for="Input.ProductId"></span>
                     </label>
-                    <label class="public-field"><span>طول هر تیرچه، متر</span><input asp-for="Input.LengthMeters" type="number" min="0.01" max="1000" step="0.01" placeholder="مثلاً ۵٫۵" /><span asp-validation-for="Input.LengthMeters"></span></label>
-                    <label class="public-field"><span>تعداد تیرچه</span><input asp-for="Input.Quantity" type="number" min="1" max="100000" placeholder="مثلاً ۱۰۰" /><span asp-validation-for="Input.Quantity"></span></label>
+                    <label class="public-field"><span>طول هر تیرچه، متر</span><input asp-for="Input.LengthMeters" type="number" min="1" max="12" step="0.01" placeholder="مثلاً ۵٫۵" /><span asp-validation-for="Input.LengthMeters"></span></label>
+                    <label class="public-field"><span>تعداد تیرچه</span><input asp-for="Input.Quantity" type="number" min="1" max="500" placeholder="مثلاً ۱۰۰" /><span asp-validation-for="Input.Quantity"></span></label>
                     <label class="public-field full"><span>شهر مقصد</span><input asp-for="Input.City" placeholder="برای اعمال نرخ شهری" /><span asp-validation-for="Input.City"></span></label>
+                    <div id="tirche-formula-fields" class="public-form full">
+                        <div class="public-note full">انتخاب‌ها از فهرست نرخ مشترک تیرچه می‌آیند. برای ثبت یا به‌روزرسانی روزانهٔ آن‌ها از پنل مدیریت نرخ‌ها استفاده کنید.</div>
+                        <label class="public-field"><span>میلگرد پایین (دو شاخه)</span><select asp-for="Input.BottomRebarCode" asp-items="Model.BottomRebarOptions"><option value="">انتخاب میلگرد پایین</option></select><span asp-validation-for="Input.BottomRebarCode"></span></label>
+                        <label class="public-field"><span>میلگرد بالا</span><select asp-for="Input.TopRebarCode" asp-items="Model.TopRebarOptions"><option value="">انتخاب میلگرد بالا</option></select><span asp-validation-for="Input.TopRebarCode"></span></label>
+                        <label class="public-field"><span>زیگزاگ</span><select asp-for="Input.ZigzagCode" asp-items="Model.ZigzagOptions"><option value="">انتخاب زیگزاگ</option></select><span asp-validation-for="Input.ZigzagCode"></span></label>
+                        <label class="public-field"><span>عرض پاشنه تیرچه</span><select asp-for="Input.HeelCode" asp-items="Model.HeelOptions"><option value="">انتخاب عرض پاشنه</option></select><span asp-validation-for="Input.HeelCode"></span></label>
+                        <label class="public-field"><span>تقویت اول (اختیاری)</span><select asp-for="Input.Reinforcement1Code" asp-items="Model.ReinforcementOptions"><option value="">بدون تقویت</option></select><span asp-validation-for="Input.Reinforcement1Code"></span></label>
+                        <label class="public-field"><span>درصد تقویت اول</span><select asp-for="Input.Reinforcement1Percent" asp-items="Model.ReinforcementPercentOptions"></select><span asp-validation-for="Input.Reinforcement1Percent"></span></label>
+                        <label class="public-field"><span>تقویت دوم (اختیاری)</span><select asp-for="Input.Reinforcement2Code" asp-items="Model.ReinforcementOptions"><option value="">بدون تقویت</option></select><span asp-validation-for="Input.Reinforcement2Code"></span></label>
+                        <label class="public-field"><span>درصد تقویت دوم</span><select asp-for="Input.Reinforcement2Percent" asp-items="Model.ReinforcementPercentOptions"></select><span asp-validation-for="Input.Reinforcement2Percent"></span></label>
+                        <label class="public-field full"><span>ارتفاع خرپا</span><select asp-for="Input.TrussHeightFactor" asp-items="Model.TrussHeightOptions"></select><span asp-validation-for="Input.TrussHeightFactor"></span></label>
+                    </div>
                     <button class="public-button" type="submit">محاسبه برآورد</button>
                 </form>
+            }
+            @if (Model.Products.Count > 0 && !Model.HasFormulaRateOptions)
+            {
+                <div class="public-note">نرخ روز گزینه‌های میلگرد، زیگزاگ و پاشنه هنوز در سامانه ثبت نشده است؛ محاسبه فرمول تیرچه پس از ورود نرخ‌ها فعال می‌شود.</div>
             }
             @if (!string.IsNullOrWhiteSpace(Model.LookupMessage))
             {
@@ -51,10 +72,11 @@
             <p class="public-kicker">CALCULATION BASIS</p>
             <h2>مبنای برآورد</h2>
             <ul class="public-list">
-                <li>برای برآورد تولید، recipe مصرف محصول و نرخ فعال هر جزء استفاده می‌شود.</li>
-                <li>برای خرید، نرخ معتبر همان محصول و شهر استفاده می‌شود.</li>
-                <li>نرخ‌های فاقد recipe یا نرخ فعال، نتیجه عددی تولید نمی‌کنند.</li>
-                <li>برآورد تولید فقط داده‌های recipe و نرخ را جمع می‌زند؛ سود، مالیات، حمل یا اجزای تعریف‌نشده در آن نیستند.</li>
+                <li>میلگرد پایین دو برابر، میلگرد بالا و زیگزاگ هرکدام یک‌بار و تقویت‌ها به نسبت درصد انتخابی محاسبه می‌شوند.</li>
+                <li>ارتفاع خرپا به‌صورت ضریب روی جمع میلگرد، زیگزاگ و پاشنه اعمال می‌شود.</li>
+                <li>قیمت هر شاخه از ضرب قیمت هر متر در طول به دست می‌آید؛ مبلغ کل نیز در تعداد ضرب می‌شود.</li>
+                <li>محاسبه بهای تولید recipe محصول و نرخ فعال هر جزء را می‌خواند؛ برآورد خرید نرخ خرید محصول و شهر را به‌کار می‌گیرد.</li>
+                <li>برای گزینه‌ای که نرخ روز فعال ندارد، محاسبه انجام نمی‌شود.</li>
             </ul>
             <div class="public-note">نتیجه برآورد اولیه است و قیمت قطعی فروش یا تأیید فنی سازه محسوب نمی‌شود.</div>
             <a class="text-link" href="/assessment">برای بررسی مدیریت و هزینه‌های کارخانه، ارزیابی اولیه را ببینید.</a>
@@ -76,6 +98,7 @@
             </ul>
             <div class="public-stat-grid">
                 <div class="public-stat"><strong>@Model.Calculation.AmountPerMeter.ToString("N0")</strong><span>به‌ازای هر متر (@Model.Calculation.CurrencySnapshot)</span></div>
+                <div class="public-stat"><strong>@((Model.Calculation.AmountPerMeter * Model.Calculation.LengthMeters).ToString("N0"))</strong><span>به‌ازای هر شاخه (@Model.Calculation.CurrencySnapshot)</span></div>
                 <div class="public-stat"><strong>@Model.Calculation.TotalAmount.ToString("N0")</strong><span>مبلغ کل برآورد (@Model.Calculation.CurrencySnapshot)</span></div>
             </div>
         </section>
@@ -94,3 +117,14 @@
         <div class="public-note">ابزار برای برآورد اولیه‌ی تجاری است و جایگزین محاسبات طراحی سازه یا تأیید مشخصات فنی تیرچه نیست.</div>
     </section>
 </div>
+
+<script>
+    (() => {
+        const mode = document.getElementById("Input_Mode");
+        const formulaFields = document.getElementById("tirche-formula-fields");
+        if (!mode || !formulaFields) return;
+        const update = () => formulaFields.hidden = mode.value !== "3";
+        mode.addEventListener("change", update);
+        update();
+    })();
+</script>
