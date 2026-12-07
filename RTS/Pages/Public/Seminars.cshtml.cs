@@ -11,8 +11,8 @@ public sealed class SeminarsModel(IRtsSeminarService seminarService) : PublicPag
     public IActionResult OnGet()
     {
         Seminars = seminarService.GetPublicSeminars();
-        ViewData["Title"] = "سمینار و آموزش صنعت تیرچه";
-        ViewData["SeoTitle"] = "سمینار صنعت تیرچه و آموزش مدیران کارخانه | RTS";
+        ViewData["Title"] = "سمینار و آموزش تیرچه صنعتی";
+        ViewData["SeoTitle"] = "سمینار تیرچه صنعتی و آموزش مدیران کارخانه | RTS";
         ViewData["MetaDescription"] = "موضوع‌ها و رویدادهای RTS برای مدیران کارخانه‌های تیرچه: استانداردسازی، مدیریت تولید، کنترل کیفیت، سیستم‌سازی و سودآوری.";
         ViewData["CanonicalUrl"] = "https://jamalrahimi.com/seminars";
         return Page();

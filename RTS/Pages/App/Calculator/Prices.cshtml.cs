@@ -266,6 +266,6 @@ public sealed class PricesModel(IRtsPricingService pricingService) : RtsPermissi
         Unit = unit,
         Amount = amount,
         Currency = "تومان",
-        Source = "وب‌سایت قدیمی جمال رحیمی‌پور"
+        Source = "وب‌سایت قدیمی جمال رحیمی"
     };
 }

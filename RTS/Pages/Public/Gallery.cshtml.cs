@@ -20,8 +20,8 @@ public sealed class GalleryModel(IRtsCmsService cmsService) : PublicPageModel
         CurrentPage = Math.Clamp(page, 1, TotalPages);
         Items = cmsService.GetPublishedGalleryItems(SelectedCategory, CurrentPage, pageSize);
         Categories = cmsService.GetCategories(ContentCategoryKind.Gallery);
-        ViewData["Title"] = "گالری تجربه‌های صنعت تیرچه";
-        ViewData["SeoTitle"] = "گالری کارخانه و صنعت تیرچه | جمال رحیمی‌پور";
+        ViewData["Title"] = "گالری تجربه‌های تیرچه صنعتی";
+        ViewData["SeoTitle"] = "گالری کارخانه و تیرچه صنعتی | جمال رحیمی";
         ViewData["MetaDescription"] = "روایت‌های میدانی RTS از تولید تیرچه، کنترل کیفیت، مدیریت کارخانه، منتورینگ و رویدادهای تخصصی صنعت ساختمان.";
         ViewData["CanonicalUrl"] = "https://jamalrahimi.com/gallery";
         return Page();

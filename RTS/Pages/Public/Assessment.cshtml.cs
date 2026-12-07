@@ -74,7 +74,7 @@ public sealed class AssessmentModel(IRtsAssessmentService assessmentService) : P
     {
         Questionnaire = assessmentService.GetPublishedQuestionnaire();
         ViewData["Title"] = "ارزیابی کارخانه یا کارگاه";
-        ViewData["SeoTitle"] = "ارزیابی کارخانه تیرچه | جمال رحیمی‌پور و RTS";
+        ViewData["SeoTitle"] = "ارزیابی کارخانه تیرچه | جمال رحیمی و RTS";
         ViewData["MetaDescription"] = "وضعیت مدیریت، تولید، کنترل کیفیت، انبار، نیروی انسانی و سودآوری کارخانه‌ی تیرچه را در ارزیابی اولیه RTS بررسی کنید.";
         ViewData["CanonicalUrl"] = "https://jamalrahimi.com/assessment";
         EnsureAnswersMatchQuestionnaire();

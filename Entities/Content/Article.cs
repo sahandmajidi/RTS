@@ -22,7 +22,7 @@ public sealed class Article : IEntity
     public string Body { get; set; } = string.Empty;
 
     [StringLength(120)]
-    public string AuthorName { get; set; } = "جمال رحیمی‌پور";
+    public string AuthorName { get; set; } = "جمال رحیمی";
 
     [StringLength(180)]
     public string SeoTitle { get; set; } = string.Empty;

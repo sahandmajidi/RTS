@@ -18,7 +18,7 @@ public sealed class DetailsModel(IRtsCmsService cmsService) : PublicPageModel
             return NotFound();
 
         Article = article;
-        var title = string.IsNullOrWhiteSpace(article.SeoTitle) ? article.Title + " | جمال رحیمی‌پور" : article.SeoTitle;
+        var title = string.IsNullOrWhiteSpace(article.SeoTitle) ? article.Title + " | جمال رحیمی" : article.SeoTitle;
         var description = string.IsNullOrWhiteSpace(article.SeoDescription) ? article.Excerpt : article.SeoDescription;
         var canonical = $"https://jamalrahimi.com/articles/{Uri.EscapeDataString(article.Slug)}";
         ViewData["Title"] = article.Title;

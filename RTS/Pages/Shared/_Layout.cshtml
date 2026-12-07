@@ -2,10 +2,10 @@
     var pageStyles = ViewData["PageStyles"] as string;
     var title = ViewData["SeoTitle"] as string;
     if (string.IsNullOrWhiteSpace(title))
-        title = $"{ViewData["Title"]} | جمال رحیمی‌پور";
+        title = $"{ViewData["Title"]} | جمال رحیمی";
     var description = ViewData["MetaDescription"] as string;
     if (string.IsNullOrWhiteSpace(description))
-        description = "جمال رحیمی‌پور؛ کارآفرین صنعتی و منتور کارخانه‌های تیرچه در مسیر استانداردسازی تولید، سیستم‌سازی مدیریت و رشد سودآور.";
+        description = "جمال رحیمی؛ کارآفرین صنعتی و منتور کارخانه‌های تیرچه در مسیر استانداردسازی تولید، سیستم‌سازی مدیریت و رشد سودآور.";
     var canonical = ViewData["CanonicalUrl"] as string;
     if (string.IsNullOrWhiteSpace(canonical))
         canonical = $"https://jamalrahimi.com{Context.Request.PathBase}{Context.Request.Path}";
@@ -20,16 +20,16 @@
             {
                 ["@type"] = "Person",
                 ["@id"] = "https://jamalrahimi.com/#person",
-                ["name"] = "جمال رحیمی‌پور",
+                ["name"] = "جمال رحیمی",
                 ["url"] = "https://jamalrahimi.com/about",
-                ["jobTitle"] = "کارآفرین صنعتی و منتور تخصصی صنعت تیرچه",
+                ["jobTitle"] = "کارآفرین صنعتی و منتور تخصصی تیرچه صنعتی",
                 ["knowsAbout"] = new[] { "مدیریت کارخانه تیرچه", "استانداردسازی تولید", "سیستم‌سازی", "کنترل کیفیت", "بهای تمام‌شده و سودآوری" }
             },
             new Dictionary<string, object>
             {
                 ["@type"] = "WebSite",
                 ["@id"] = "https://jamalrahimi.com/#website",
-                ["name"] = "جمال رحیمی‌پور | Rahimi Tircheh System",
+                ["name"] = "جمال رحیمی | Rahimi Tircheh System",
                 ["url"] = "https://jamalrahimi.com/",
                 ["inLanguage"] = "fa-IR",
                 ["publisher"] = new Dictionary<string, string> { ["@id"] = "https://jamalrahimi.com/#person" }
@@ -57,7 +57,7 @@
     <link rel="canonical" href="@canonical" />
     <meta property="og:locale" content="fa_IR" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="جمال رحیمی‌پور | RTS" />
+    <meta property="og:site_name" content="جمال رحیمی | RTS" />
     <meta property="og:title" content="@title" />
     <meta property="og:description" content="@description" />
     <meta property="og:url" content="@canonical" />

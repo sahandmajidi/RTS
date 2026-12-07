@@ -20,12 +20,12 @@
         publicMenu = new List<MenuItemViewModel>
         {
             new() { Key = "home", Title = "خانه", Url = "/", SortOrder = 10 },
-            new() { Key = "about", Title = "درباره جمال رحیمی‌پور", Url = "/about", SortOrder = 20 },
+            new() { Key = "about", Title = "درباره جمال رحیمی", Url = "/about", SortOrder = 20 },
             new() { Key = "services", Title = "خدمات منتورینگ", Url = "/services", SortOrder = 30 },
             new() { Key = "price", Title = "محاسبه قیمت تیرچه", Url = "/price", SortOrder = 40 },
             new() { Key = "assessment", Title = "ارزیابی کارخانه", Url = "/assessment", SortOrder = 50 },
             new() { Key = "contact", Title = "درخواست مشاوره", Url = "/contact", SortOrder = 55 },
-            new() { Key = "articles", Title = "مقالات صنعت تیرچه", Url = "/articles", SortOrder = 56 },
+            new() { Key = "articles", Title = "مقالات تیرچه صنعتی", Url = "/articles", SortOrder = 56 },
             new() { Key = "seminars", Title = "سمینارها", Url = "/seminars", SortOrder = 60 },
             new() { Key = "gallery", Title = "گالری", Url = "/gallery", SortOrder = 70 }
         };
@@ -49,10 +49,10 @@
     var currentPath = Context.Request.Path.Value?.TrimEnd('/');
     var pageTitle = ViewData["SeoTitle"] as string;
     if (string.IsNullOrWhiteSpace(pageTitle))
-        pageTitle = $"{ViewData["Title"]} | جمال رحیمی‌پور";
+        pageTitle = $"{ViewData["Title"]} | جمال رحیمی";
     var pageDescription = ViewData["MetaDescription"] as string;
     if (string.IsNullOrWhiteSpace(pageDescription))
-        pageDescription = "جمال رحیمی‌پور؛ کارآفرین صنعتی و منتور کارخانه‌های تیرچه در مسیر استانداردسازی تولید، سیستم‌سازی مدیریت و رشد سودآور.";
+        pageDescription = "جمال رحیمی؛ کارآفرین صنعتی و منتور کارخانه‌های تیرچه در مسیر استانداردسازی تولید، سیستم‌سازی مدیریت و رشد سودآور.";
     var canonicalUrl = ViewData["CanonicalUrl"] as string;
     if (string.IsNullOrWhiteSpace(canonicalUrl))
         canonicalUrl = $"https://jamalrahimi.com{Context.Request.PathBase}{Context.Request.Path}";
@@ -65,16 +65,16 @@
         {
             ["@type"] = "Person",
             ["@id"] = "https://jamalrahimi.com/#person",
-            ["name"] = "جمال رحیمی‌پور",
+            ["name"] = "جمال رحیمی",
             ["url"] = "https://jamalrahimi.com/about",
-            ["jobTitle"] = "کارآفرین صنعتی و منتور تخصصی صنعت تیرچه",
+            ["jobTitle"] = "کارآفرین صنعتی و منتور تخصصی تیرچه صنعتی",
             ["knowsAbout"] = new[] { "مدیریت کارخانه تیرچه", "استانداردسازی تولید", "سیستم‌سازی", "کنترل کیفیت", "بهای تمام‌شده و سودآوری" }
         },
         new Dictionary<string, object>
         {
             ["@type"] = "WebSite",
             ["@id"] = "https://jamalrahimi.com/#website",
-            ["name"] = "جمال رحیمی‌پور | Rahimi Tircheh System",
+            ["name"] = "جمال رحیمی | Rahimi Tircheh System",
             ["url"] = "https://jamalrahimi.com/",
             ["inLanguage"] = "fa-IR",
             ["publisher"] = new Dictionary<string, string> { ["@id"] = "https://jamalrahimi.com/#person" }
@@ -110,7 +110,7 @@
     <meta property="og:title" content="@pageTitle" />
     <meta property="og:description" content="@pageDescription" />
     <meta property="og:type" content="@openGraphType" />
-    <meta property="og:site_name" content="جمال رحیمی‌پور | RTS" />
+    <meta property="og:site_name" content="جمال رحیمی | RTS" />
     <meta property="og:url" content="@canonicalUrl" />
     @if (!string.IsNullOrWhiteSpace(openGraphImage))
     {
@@ -132,9 +132,9 @@
     <a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
     <header class="public-header" data-header>
         <div class="public-container public-header-inner">
-            <a class="public-brand" href="/" aria-label="صفحه اصلی جمال رحیمی‌پور">
+            <a class="public-brand" href="/" aria-label="صفحه اصلی جمال رحیمی">
                 <span class="public-brand-mark">R</span>
-                <span><strong>جمال رحیمی‌پور</strong><small>منتور تخصصی صنعت تیرچه</small></span>
+                <span><strong>جمال رحیمی</strong><small>منتور تخصصی تیرچه صنعتی</small></span>
             </a>
 
             <button class="public-menu-button" type="button" data-menu-toggle aria-expanded="false" aria-controls="public-nav" aria-label="باز کردن منو"><span></span><span></span><span></span></button>
@@ -165,10 +165,10 @@
     <footer class="public-footer">
         <div class="public-container public-footer-grid">
             <div><strong>Rahimi Tircheh System</strong><p>مسیرهای دقیق برای ساختن کارخانه‌ای که به سیستم متکی است.</p></div>
-            <div><strong>مسیرهای سریع</strong><a href="/services">خدمات منتورینگ کارخانه</a><a href="/price">محاسبه قیمت تیرچه</a><a href="/assessment">ارزیابی کارخانه</a><a href="/seminars">سمینارهای صنعت تیرچه</a></div>
-            <div><strong>دانش و ارتباط</strong><a href="/about">درباره جمال رحیمی‌پور</a>@if (hasPublishedArticles){<a href="/articles">مقالات صنعت تیرچه</a>}@if (hasPublishedGalleryItems){<a href="/gallery">گالری تجربه‌ها</a>}<a href="/contact">مشاوره اولیه و ثبت درخواست همکاری</a><a href="/privacy">حریم خصوصی</a></div>
+            <div><strong>مسیرهای سریع</strong><a href="/services">خدمات منتورینگ کارخانه</a><a href="/price">محاسبه قیمت تیرچه</a><a href="/assessment">ارزیابی کارخانه</a><a href="/seminars">سمینارهای تیرچه صنعتی</a></div>
+            <div><strong>دانش و ارتباط</strong><a href="/about">درباره جمال رحیمی</a>@if (hasPublishedArticles){<a href="/articles">مقالات تیرچه صنعتی</a>}@if (hasPublishedGalleryItems){<a href="/gallery">گالری تجربه‌ها</a>}<a href="/contact">مشاوره اولیه و ثبت درخواست همکاری</a><a href="/privacy">حریم خصوصی</a></div>
         </div>
-        <div class="public-container public-footer-bottom"><span>© جمال رحیمی‌پور — تمامی حقوق محفوظ است.</span><span>Rahimi Tircheh System</span></div>
+        <div class="public-container public-footer-bottom"><span>© جمال رحیمی — تمامی حقوق محفوظ است.</span><span>Rahimi Tircheh System</span></div>
     </footer>
 
     <script src="~/js/site.js" asp-append-version="true"></script>

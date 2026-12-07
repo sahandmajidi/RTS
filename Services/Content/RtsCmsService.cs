@@ -90,7 +90,7 @@ public sealed class RtsCmsService(IDb db) : IRtsCmsService
         target.Slug = article.Slug;
         target.Excerpt = article.Excerpt.Trim();
         target.Body = article.Body.Trim();
-        target.AuthorName = string.IsNullOrWhiteSpace(article.AuthorName) ? "جمال رحیمی‌پور" : article.AuthorName.Trim();
+        target.AuthorName = string.IsNullOrWhiteSpace(article.AuthorName) ? "جمال رحیمی" : article.AuthorName.Trim();
         target.SeoTitle = article.SeoTitle.Trim();
         target.SeoDescription = article.SeoDescription.Trim();
         target.IsPublished = article.IsPublished;

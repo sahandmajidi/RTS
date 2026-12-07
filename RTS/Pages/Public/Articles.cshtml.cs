@@ -21,7 +21,7 @@ public sealed class ArticlesModel(IRtsCmsService cmsService) : PublicPageModel
         Articles = cmsService.GetPublishedArticles(SelectedCategory, CurrentPage, pageSize);
         Categories = cmsService.GetCategories(ContentCategoryKind.Article);
         ViewData["Title"] = "مقالات مدیریت و تولید کارخانه تیرچه";
-        ViewData["SeoTitle"] = "مقالات صنعت تیرچه | کیفیت، مدیریت و بهای تمام‌شده";
+        ViewData["SeoTitle"] = "مقالات تیرچه صنعتی | کیفیت، مدیریت و بهای تمام‌شده";
         ViewData["MetaDescription"] = "راهنماهای کاربردی برای مدیران کارخانه‌های تیرچه درباره‌ی کنترل کیفیت تولید، محاسبه بهای تمام‌شده، سیستم‌سازی و برنامه‌ریزی کارخانه.";
         ViewData["CanonicalUrl"] = "https://jamalrahimi.com/articles";
         return Page();

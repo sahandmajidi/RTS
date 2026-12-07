@@ -170,14 +170,14 @@ public static class RtsMenuSeeder
         var definitions = new[]
         {
             new MenuDefinition("public", "home", "خانه", "/", "⌂", 10),
-            new MenuDefinition("public", "about", "درباره جمال رحیمی‌پور", "/about", "◌", 20),
+            new MenuDefinition("public", "about", "درباره جمال رحیمی", "/about", "◌", 20),
             new MenuDefinition("public", "services", "خدمات منتورینگ", "/services", "◈", 30),
             new MenuDefinition("public", "price", "محاسبه قیمت تیرچه", "/price", "▤", 40),
             new MenuDefinition("public", "assessment", "ارزیابی کارخانه", "/assessment", "◎", 50),
             new MenuDefinition("public", "contact", "درخواست مشاوره", "/contact", "✉", 55),
-            new MenuDefinition("public", "seminars", "سمینارهای صنعت تیرچه", "/seminars", "✦", 60),
+            new MenuDefinition("public", "seminars", "سمینارهای تیرچه صنعتی", "/seminars", "✦", 60),
             new MenuDefinition("public", "gallery", "گالری تجربه‌ها", "/gallery", "▦", 70),
-            new MenuDefinition("public", "articles", "مقالات صنعت تیرچه", "/articles", "▥", 80),
+            new MenuDefinition("public", "articles", "مقالات تیرچه صنعتی", "/articles", "▥", 80),
             new MenuDefinition("admin", "dashboard", "داشبورد", "/App/Index", "⌂", 10, "rts.dashboard.view"),
             new MenuDefinition("admin", "content", "محتوای وبسایت", "/App/Content", "▤", 20, "rts.content.manage"),
             new MenuDefinition("admin", "articles-manage", "مدیریت مقالات", "/App/Content/Articles", "▥", 21, "rts.content.manage"),

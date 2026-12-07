@@ -1,12 +1,12 @@
 @page "/gallery"
 @model RTS.Pages.Public.GalleryModel
 @{
-    ViewData["Title"] = "گالری تجربه‌های صنعت تیرچه";
+    ViewData["Title"] = "گالری تجربه‌های تیرچه صنعتی";
 }
 
 <section class="public-page-heading">
     <div class="public-container">
-        <p class="public-kicker">روایت‌های میدانی صنعت تیرچه</p>
+        <p class="public-kicker">روایت‌های میدانی تیرچه صنعتی</p>
         <h1>تجربه‌ی کارخانه را از نزدیک ببین و بشناس.</h1>
         <p>گالری RTS به تجربه‌های واقعی تولید، کنترل کیفیت، کار تیمی و یادگیری مدیران کارخانه اختصاص دارد. در کنار تصویرها، توضیح هر موضوع کمک می‌کند آنچه در میدان اتفاق می‌افتد به مسئله و راهکار مدیریتی پیوند بخورد.</p>
     </div>
@@ -30,7 +30,7 @@
     }
     else
     {
-        <section class="public-gallery-grid" aria-label="تصویرهای صنعت تیرچه">
+        <section class="public-gallery-grid" aria-label="تصویرهای تیرچه صنعتی">
             @foreach (var item in Model.Items)
             {
                 <figure class="public-gallery-card cms-public-gallery-card">

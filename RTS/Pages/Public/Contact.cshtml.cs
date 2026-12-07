@@ -61,8 +61,8 @@ public sealed class ContactModel(IRtsCrmService crmService) : PublicPageModel
     private void SetMetadata()
     {
         ViewData["Title"] = "درخواست مشاوره و منتورینگ کارخانه";
-        ViewData["SeoTitle"] = "درخواست مشاوره رایگان، جلسه منتورینگ و ارزیابی کارخانه | جمال رحیمی‌پور";
-        ViewData["MetaDescription"] = "برای مشاوره اولیه رایگان، جلسه منتورینگ یا ارزیابی حضوری کارخانه تیرچه با جمال رحیمی‌پور درخواست ثبت کنید تا برای هماهنگی با شما تماس بگیریم.";
+        ViewData["SeoTitle"] = "درخواست مشاوره رایگان، جلسه منتورینگ و ارزیابی کارخانه | جمال رحیمی";
+        ViewData["MetaDescription"] = "برای مشاوره اولیه رایگان، جلسه منتورینگ یا ارزیابی حضوری کارخانه تیرچه با جمال رحیمی درخواست ثبت کنید تا برای هماهنگی با شما تماس بگیریم.";
         ViewData["CanonicalUrl"] = "https://jamalrahimi.com/contact";
     }
 
