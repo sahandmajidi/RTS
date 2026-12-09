@@ -65,8 +65,14 @@ public sealed class ZigzagsModel(IRtsPricingService pricingService) : RtsPermiss
         {
             Specifications =
             [
+                new() { Code = "ZIGZAG-DOUBLE-4", Title = "زیگزاگ دوبل ۴", KilogramsPerTirche = 0.57m },
+                new() { Code = "ZIGZAG-DOUBLE-4.3", Title = "زیگزاگ دوبل ۴٫۳", KilogramsPerTirche = 0.66m },
+                new() { Code = "ZIGZAG-DOUBLE-4.5", Title = "زیگزاگ دوبل ۴٫۵", KilogramsPerTirche = 0.73m },
+                new() { Code = "ZIGZAG-DOUBLE-4.7", Title = "زیگزاگ دوبل ۴٫۷", KilogramsPerTirche = 0.79m },
+                new() { Code = "ZIGZAG-DOUBLE-5", Title = "زیگزاگ دوبل ۵", KilogramsPerTirche = 0.9m },
                 new() { Code = "ZIGZAG-DOUBLE-5.2", Title = "زیگزاگ دوبل ۵٫۲", KilogramsPerTirche = 1m },
-                new() { Code = "ZIGZAG-CROSS-4.2", Title = "زیگزاگ ضربدری ۴٫۲", KilogramsPerTirche = null }
+                new() { Code = "ZIGZAG-DOUBLE-5.5", Title = "زیگزاگ دوبل ۵٫۵", KilogramsPerTirche = 1.1m },
+                new() { Code = "ZIGZAG-DOUBLE-6", Title = "زیگزاگ دوبل ۶", KilogramsPerTirche = 1.3m, IsEnabled = false }
             ];
         }
 

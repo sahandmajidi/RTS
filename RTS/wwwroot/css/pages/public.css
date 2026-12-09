@@ -71,6 +71,7 @@ body.public-body { min-height: 100vh; color: var(--public-text); background: var
 .public-card p { margin-top: 8px; color: var(--public-muted); font-size: .72rem; line-height: 1.95; }
 .public-card-icon { width: 38px; height: 38px; display: grid; place-items: center; margin-bottom: 18px; border: 1px solid color-mix(in srgb, var(--public-accent) 35%, transparent); border-radius: 10px; color: var(--public-accent); background: var(--public-soft); font-size: 1.05rem; }
 .public-stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
+.public-form .is-hidden { display: none !important; }
 .public-stat { padding: 18px; border: 1px solid var(--public-border); border-radius: 13px; background: var(--public-panel); }
 .public-stat strong { display: block; color: var(--public-accent); font-family: Arial, sans-serif; font-size: 1.7rem; }
 .public-stat span { display: block; margin-top: 4px; color: var(--public-muted); font-size: .67rem; }
@@ -241,4 +242,51 @@ body.public-body { min-height: 100vh; color: var(--public-text); background: var
   .assessment-progress { align-items: flex-start; flex-direction: column; }
   .public-footer-bottom { display: block; }
   .public-footer-bottom span { display: block; margin-top: 4px; }
+}
+
+.tirche-result-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; margin: 18px 0; }
+.tirche-result-list.full { grid-column: 1 / -1; }
+.tirche-result-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 65px; padding: 14px 18px; border: 1px solid var(--public-border); border-right: 3px solid var(--public-accent); border-radius: 12px; background: var(--public-panel); }
+.tirche-result-row span { color: var(--public-muted); font-size: .75rem; font-weight: 700; }
+.tirche-result-row strong { direction: ltr; text-align: left; color: var(--public-accent); font-family: Arial, sans-serif; font-size: clamp(1.45rem, 3vw, 2rem); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tirche-guide { padding-top: 52px; padding-bottom: 76px; }
+.tirche-guide-heading, .tirche-table-heading { align-items: end; }
+.tirche-guide-heading h2, .tirche-table-heading h2 { margin: 8px 0 0; font-size: clamp(1.3rem, 3vw, 1.9rem); }
+.tirche-guide-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.tirche-guide-card h3 { margin: 0; font-size: .9rem; }
+.tirche-guide-card p { margin: 9px 0 0; color: var(--public-muted); font-size: .73rem; line-height: 2; }
+.tirche-guide-story { max-width: 900px; margin: 23px 0 0; }
+.tirche-guide-story h3 { margin: 0 0 9px; font-size: .94rem; }
+.tirche-guide-story p { margin: 0 0 10px; color: var(--public-muted); font-size: .74rem; line-height: 2.1; }
+.tirche-standard-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; margin: 18px 0 42px; }
+.tirche-standard-links a { display: grid; gap: 5px; padding: 16px 18px; border: 1px solid var(--public-border); border-radius: 12px; color: var(--public-text); background: var(--public-surface); transition: border-color .2s, transform .2s; }
+.tirche-standard-links a:hover { border-color: var(--public-accent); transform: translateY(-2px); }
+.tirche-standard-links a span { color: var(--public-accent); font-size: .68rem; font-weight: 800; }
+.tirche-standard-links a strong { font-size: .82rem; }
+.tirche-standard-links a small { color: var(--public-muted); font-size: .64rem; }
+.tirche-assumptions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.tirche-assumptions span { padding: 8px 11px; border: 1px solid var(--public-border); border-radius: 8px; color: var(--public-muted); background: var(--public-surface); font-size: .65rem; }
+.tirche-assumptions b { color: var(--public-accent); }
+.tirche-table-scroll { overflow-x: auto; border: 1px solid var(--public-border); border-radius: 12px; background: var(--public-surface); scrollbar-color: var(--public-accent) var(--public-panel); }
+.tirche-data-table { width: 100%; min-width: 900px; border-collapse: collapse; color: var(--public-text); font-size: .68rem; text-align: center; }
+.tirche-data-table th, .tirche-data-table td { padding: 11px 12px; border-bottom: 1px solid var(--public-border); white-space: nowrap; }
+.tirche-data-table th { color: var(--public-text); background: var(--public-panel); font-size: .66rem; line-height: 1.7; }
+.tirche-data-table td[dir="ltr"] { font-family: Arial, sans-serif; font-size: .74rem; }
+.tirche-data-table tbody tr:last-child td { border-bottom: 0; }
+.tirche-data-table tbody tr:hover { background: color-mix(in srgb, var(--public-accent) 7%, var(--public-surface)); }
+.tirche-table-note { margin: 12px 0 0; padding: 12px 14px; border: 1px solid var(--public-border); border-radius: 10px; color: var(--public-muted); background: var(--public-panel); font-size: .68rem; line-height: 1.9; }
+.tirche-table-source { margin-top: 14px; border: 1px solid var(--public-border); border-radius: 11px; background: var(--public-surface); }
+.tirche-table-source summary { padding: 13px 15px; color: var(--public-accent); font-size: .7rem; font-weight: 800; cursor: pointer; }
+.tirche-table-source figure { margin: 0; padding: 0 12px 12px; }
+.tirche-table-source img { display: block; width: 100%; height: auto; border: 1px solid var(--public-border); border-radius: 8px; background: #fff; }
+.tirche-table-source figcaption { margin-top: 7px; color: var(--public-muted); font-size: .62rem; }
+
+@media (max-width: 680px) {
+  .tirche-guide { padding-top: 36px; }
+  .tirche-guide-cards, .tirche-standard-links { grid-template-columns: 1fr; }
+  .tirche-result-row { min-height: 58px; padding: 12px 14px; }
+  .tirche-result-row span { font-size: .68rem; }
+  .tirche-result-row strong { font-size: 1.4rem; }
+  .tirche-assumptions { gap: 6px; }
+  .tirche-assumptions span { font-size: .6rem; }
 }

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using Entities.Pricing;
 using Microsoft.AspNetCore.Mvc;
 using Services.Pricing;
@@ -22,10 +23,7 @@ public sealed class PriceModel(IRtsPricingService pricingService) : PublicPageMo
     [
         ("۵۵٪", 55), ("۶۰٪", 60), ("۷۰٪", 70), ("۸۰٪", 80), ("۹۰٪", 90), ("۱۰۰٪", 100)
     ];
-    public IReadOnlyList<(string Title, decimal Value)> TrussHeightOptions { get; } =
-    [
-        ("۲۰ یا ۲۵ سانتی‌متر", 0.25m), ("۳۰ سانتی‌متر", 0.30m), ("۳۵ سانتی‌متر", 0.35m)
-    ];
+    public IReadOnlyList<TircheTrussHeightOption> TrussHeightOptions => TircheTrussHeightCatalog.Options;
     public IActionResult OnGet()
     {
         LoadPageData();
@@ -46,8 +44,8 @@ public sealed class PriceModel(IRtsPricingService pricingService) : PublicPageMo
             ModelState.AddModelError("Input.ZigzagCode", "زیگزاگ را انتخاب کنید.");
         if (string.IsNullOrWhiteSpace(Input.HeelCode))
             ModelState.AddModelError("Input.HeelCode", "پاشنه را انتخاب کنید.");
-        if (Input.TrussHeightFactor is not (0.25m or 0.30m or 0.35m))
-            ModelState.AddModelError("Input.TrussHeightFactor", "ارتفاع خرپا را انتخاب کنید.");
+        if (TircheTrussHeightCatalog.Find(Input.TrussHeightCode) is null)
+            ModelState.AddModelError("Input.TrussHeightCode", "ارتفاع خرپا را انتخاب کنید.");
         if ((!string.IsNullOrWhiteSpace(Input.Reinforcement1Code) && Input.Reinforcement1Percent is not (55 or 60 or 70 or 80 or 90 or 100)) ||
             (string.IsNullOrWhiteSpace(Input.Reinforcement1Code) && Input.Reinforcement1Percent != 0))
             ModelState.AddModelError("Input.Reinforcement1Percent", "درصد تقویت اول را با گزینهٔ انتخابی هماهنگ کنید.");
@@ -72,7 +70,7 @@ public sealed class PriceModel(IRtsPricingService pricingService) : PublicPageMo
             Input.Reinforcement1Percent,
             Input.Reinforcement2Code,
             Input.Reinforcement2Percent,
-            Input.TrussHeightFactor));
+            Input.TrussHeightCode));
 
         if (!outcome.Succeeded)
         {
@@ -122,6 +120,16 @@ public sealed class PriceModel(IRtsPricingService pricingService) : PublicPageMo
 
     public sealed record ZigzagOption(string Code, string Title, decimal KilogramsPerTirche);
 
+    public string RebarDisplayTitle(PricingOption option)
+    {
+        const string prefix = "REBAR-";
+        if (option.Code.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) &&
+            int.TryParse(option.Code.AsSpan(prefix.Length), NumberStyles.Integer, CultureInfo.InvariantCulture, out var size))
+            return $"میلگرد سایز {size} A36";
+
+        return option.Title;
+    }
+
     public sealed class CalculatorInput
     {
         [Range(typeof(decimal), "1", "12", ErrorMessage = "طول هر تیرچه باید بین ۱ تا ۱۲ متر باشد.")]
@@ -130,14 +138,14 @@ public sealed class PriceModel(IRtsPricingService pricingService) : PublicPageMo
         [Range(1, 500, ErrorMessage = "تعداد باید بین ۱ تا ۵۰۰ شاخه باشد.")]
         public int Quantity { get; set; } = 1;
 
-        public string BottomRebarCode { get; set; } = string.Empty;
-        public string TopRebarCode { get; set; } = string.Empty;
-        public string ZigzagCode { get; set; } = string.Empty;
-        public string HeelCode { get; set; } = string.Empty;
+        public string BottomRebarCode { get; set; } = "REBAR-10";
+        public string TopRebarCode { get; set; } = "REBAR-10";
+        public string ZigzagCode { get; set; } = "ZIGZAG-DOUBLE-4.5";
+        public string HeelCode { get; set; } = "HEEL-14";
         public string Reinforcement1Code { get; set; } = string.Empty;
         public int Reinforcement1Percent { get; set; }
         public string Reinforcement2Code { get; set; } = string.Empty;
         public int Reinforcement2Percent { get; set; }
-        public decimal TrussHeightFactor { get; set; } = 0.25m;
+        public string TrussHeightCode { get; set; } = "TRUSS-HEIGHT-25";
     }
 }

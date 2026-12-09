@@ -28,13 +28,15 @@
             <form method="post" asp-page-handler="Calculate" class="public-form" id="tirche-estimate-form">
                 <div asp-validation-summary="ModelOnly" class="public-status full" role="alert"></div>
 
+                <label class="public-field"><span>طول هر تیرچه، متر</span><input asp-for="Input.LengthMeters" type="number" min="1" max="12" step="any" data-role="length" /><span asp-validation-for="Input.LengthMeters"></span></label>
+                <label class="public-field"><span>تعداد تیرچه</span><input asp-for="Input.Quantity" type="number" min="1" max="500" data-role="quantity" /><span asp-validation-for="Input.Quantity"></span></label>
                 <label class="public-field">
                     <span>میلگرد پایین (دو شاخه)</span>
                     <select asp-for="Input.BottomRebarCode" data-role="bottom-rebar">
                         <option value="">انتخاب سایز</option>
                         @foreach (var option in Model.BottomRebarOptions)
                         {
-                            <option value="@option.Code" selected="@(Model.Input.BottomRebarCode == option.Code)" data-amount="@option.Amount.ToString(CultureInfo.InvariantCulture)">@option.Title</option>
+                            <option value="@option.Code" selected="@(Model.Input.BottomRebarCode == option.Code)" data-amount="@option.Amount.ToString(CultureInfo.InvariantCulture)">@Model.RebarDisplayTitle(option)</option>
                         }
                     </select>
                     <span asp-validation-for="Input.BottomRebarCode"></span>
@@ -45,52 +47,12 @@
                         <option value="">انتخاب سایز</option>
                         @foreach (var option in Model.TopRebarOptions)
                         {
-                            <option value="@option.Code" selected="@(Model.Input.TopRebarCode == option.Code)" data-amount="@option.Amount.ToString(CultureInfo.InvariantCulture)">@option.Title</option>
+                            <option value="@option.Code" selected="@(Model.Input.TopRebarCode == option.Code)" data-amount="@option.Amount.ToString(CultureInfo.InvariantCulture)">@Model.RebarDisplayTitle(option)</option>
                         }
                     </select>
                     <span asp-validation-for="Input.TopRebarCode"></span>
                 </label>
-                <label class="public-field">
-                    <span>میلگرد تقویت اول (اختیاری)</span>
-                    <select asp-for="Input.Reinforcement1Code" data-role="reinforcement1">
-                        <option value="">بدون تقویت</option>
-                        @foreach (var option in Model.ReinforcementOptions)
-                        {
-                            <option value="@option.Code" selected="@(Model.Input.Reinforcement1Code == option.Code)" data-amount="@option.Amount.ToString(CultureInfo.InvariantCulture)">@option.Title</option>
-                        }
-                    </select>
-                </label>
-                <label class="public-field">
-                    <span>درصد تقویت اول</span>
-                    <select asp-for="Input.Reinforcement1Percent" data-role="reinforcement1-percent">
-                        <option value="0">انتخاب درصد</option>
-                        @foreach (var option in Model.ReinforcementPercentOptions)
-                        {
-                            <option value="@option.Value" selected="@(Model.Input.Reinforcement1Percent == option.Value)">@option.Title</option>
-                        }
-                    </select>
-                </label>
-                <label class="public-field">
-                    <span>میلگرد تقویت دوم (اختیاری)</span>
-                    <select asp-for="Input.Reinforcement2Code" data-role="reinforcement2">
-                        <option value="">بدون تقویت</option>
-                        @foreach (var option in Model.ReinforcementOptions)
-                        {
-                            <option value="@option.Code" selected="@(Model.Input.Reinforcement2Code == option.Code)" data-amount="@option.Amount.ToString(CultureInfo.InvariantCulture)">@option.Title</option>
-                        }
-                    </select>
-                </label>
-                <label class="public-field">
-                    <span>درصد تقویت دوم</span>
-                    <select asp-for="Input.Reinforcement2Percent" data-role="reinforcement2-percent">
-                        <option value="0">انتخاب درصد</option>
-                        @foreach (var option in Model.ReinforcementPercentOptions)
-                        {
-                            <option value="@option.Value" selected="@(Model.Input.Reinforcement2Percent == option.Value)">@option.Title</option>
-                        }
-                    </select>
-                </label>
-                <label class="public-field">
+                <label class="public-field full">
                     <span>نوع زیگزاگ</span>
                     <select asp-for="Input.ZigzagCode" data-role="zigzag">
                         <option value="">انتخاب نوع زیگزاگ</option>
@@ -104,7 +66,17 @@
                     <span asp-validation-for="Input.ZigzagCode"></span>
                 </label>
                 <label class="public-field">
-                    <span>هزینهٔ تولید پاشنه</span>
+                    <span>ارتفاع خرپا</span>
+                    <select asp-for="Input.TrussHeightCode" data-role="height">
+                        @foreach (var option in Model.TrussHeightOptions)
+                        {
+                            <option value="@option.Code" selected="@(Model.Input.TrussHeightCode == option.Code)" data-factor="@option.Factor.ToString(CultureInfo.InvariantCulture)">@option.Title</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Input.TrussHeightCode"></span>
+                </label>
+                <label class="public-field">
+                    <span>عرض پاشنهٔ تیرچه</span>
                     <select asp-for="Input.HeelCode" data-role="heel">
                         <option value="">انتخاب پاشنه</option>
                         @foreach (var option in Model.HeelOptions)
@@ -115,29 +87,159 @@
                     <span asp-validation-for="Input.HeelCode"></span>
                 </label>
                 <label class="public-field">
-                    <span>ارتفاع خرپا</span>
-                    <select asp-for="Input.TrussHeightFactor" data-role="height">
-                        @foreach (var option in Model.TrussHeightOptions)
+                    <span>میلگرد تقویت اول (اختیاری)</span>
+                    <select asp-for="Input.Reinforcement1Code" data-role="reinforcement1">
+                        <option value="">بدون تقویت</option>
+                        @foreach (var option in Model.ReinforcementOptions)
                         {
-                            <option value="@option.Value.ToString(CultureInfo.InvariantCulture)" selected="@(Model.Input.TrussHeightFactor == option.Value)">@option.Title</option>
+                            <option value="@option.Code" selected="@(Model.Input.Reinforcement1Code == option.Code)" data-amount="@option.Amount.ToString(CultureInfo.InvariantCulture)">@Model.RebarDisplayTitle(option)</option>
                         }
                     </select>
                 </label>
-                <label class="public-field"><span>طول هر تیرچه، متر</span><input asp-for="Input.LengthMeters" type="number" min="1" max="12" step="0.01" data-role="length" /><span asp-validation-for="Input.LengthMeters"></span></label>
-                <label class="public-field"><span>تعداد تیرچه</span><input asp-for="Input.Quantity" type="number" min="1" max="500" data-role="quantity" /><span asp-validation-for="Input.Quantity"></span></label>
+                <label class="public-field">
+                    <span>میلگرد تقویت دوم (اختیاری)</span>
+                    <select asp-for="Input.Reinforcement2Code" data-role="reinforcement2">
+                        <option value="">بدون تقویت</option>
+                        @foreach (var option in Model.ReinforcementOptions)
+                        {
+                            <option value="@option.Code" selected="@(Model.Input.Reinforcement2Code == option.Code)" data-amount="@option.Amount.ToString(CultureInfo.InvariantCulture)">@Model.RebarDisplayTitle(option)</option>
+                        }
+                    </select>
+                </label>
+                <label class="public-field @(string.IsNullOrWhiteSpace(Model.Input.Reinforcement1Code) ? "is-hidden" : string.Empty)" data-role="reinforcement1-percent-group">
+                    <span>درصد تقویت اول</span>
+                    <select asp-for="Input.Reinforcement1Percent" data-role="reinforcement1-percent">
+                        <option value="0">انتخاب درصد</option>
+                        @foreach (var option in Model.ReinforcementPercentOptions)
+                        {
+                            <option value="@option.Value" selected="@(Model.Input.Reinforcement1Percent == option.Value)">@option.Title</option>
+                        }
+                    </select>
+                </label>
+                <label class="public-field @(string.IsNullOrWhiteSpace(Model.Input.Reinforcement2Code) ? "is-hidden" : string.Empty)" data-role="reinforcement2-percent-group">
+                    <span>درصد تقویت دوم</span>
+                    <select asp-for="Input.Reinforcement2Percent" data-role="reinforcement2-percent">
+                        <option value="0">انتخاب درصد</option>
+                        @foreach (var option in Model.ReinforcementPercentOptions)
+                        {
+                            <option value="@option.Value" selected="@(Model.Input.Reinforcement2Percent == option.Value)">@option.Title</option>
+                        }
+                    </select>
+                </label>
 
-                <div class="public-stat-grid full" id="tirche-estimate-preview" aria-live="polite">
-                    <div class="public-stat"><strong data-result="meter">—</strong><span>برآورد هر متر (تومان)</span></div>
-                    <div class="public-stat"><strong data-result="piece">—</strong><span>برآورد هر شاخه (تومان)</span></div>
-                    <div class="public-stat"><strong data-result="total">—</strong><span>برآورد کل سفارش (تومان)</span></div>
+                <div class="tirche-result-list full is-hidden" id="tirche-estimate-preview" aria-live="polite">
+                    <div class="tirche-result-row"><span>برآورد قیمت هر متر (تومان)</span><strong data-result="meter">—</strong></div>
+                    <div class="tirche-result-row"><span>برآورد قیمت هر شاخه (تومان)</span><strong data-result="piece">—</strong></div>
+                    <div class="tirche-result-row"><span>برآورد کل سفارش (تومان)</span><strong data-result="total">—</strong></div>
                 </div>
-                <p class="public-note full">این سه عدد برآورد هستند و با تغییر مشخصات به‌روز می‌شوند. برای ذخیرهٔ برآورد در سامانه، دکمه را بزنید.</p>
-                <button class="public-button full" type="submit">ذخیرهٔ برآورد</button>
+                <p class="public-note full is-hidden" data-role="estimate-note">هر سه مبلغ به بالاترین هزار تومان گرد شده‌اند. برای ذخیرهٔ برآورد، دکمه را بزنید.</p>
+                <button class="public-button full" type="submit" data-role="calculate-submit">ذخیرهٔ برآورد</button>
             </form>
         }
 
     </section>
 </div>
+
+<section class="public-container tirche-guide" aria-labelledby="tirche-guide-title">
+    <div class="public-section-heading tirche-guide-heading">
+        <div>
+            <p class="public-kicker">راهنمای تیرچه و سقف</p>
+            <h2 id="tirche-guide-title">تیرچهٔ بتنی و اجزای سقف تیرچه‌بلوک</h2>
+        </div>
+        <p>برای خواندن برآورد قیمت، بد نیست با اجزای تیرچه و عواملی که در انتخاب آرایش آن اثر می‌گذارند آشنا باشید.</p>
+    </div>
+
+    <div class="tirche-guide-cards">
+        <article class="public-card tirche-guide-card">
+            <h3>تیرچه چه کاری در سقف انجام می‌دهد؟</h3>
+            <p>تیرچه‌ها در کنار بلوک‌های پرکننده و بتن رویه، بخش اصلی یک سقف تیرچه‌بلوک را می‌سازند. در تیرچهٔ خرپایی، میلگردهای طولی پایین و بالایی با میلگردهای مورب به هم متصل‌اند و پاشنهٔ بتنی، تکیه‌گاه بلوک‌ها را فراهم می‌کند.</p>
+        </article>
+        <article class="public-card tirche-guide-card">
+            <h3>مشخصات را با دهانه هماهنگ کنید</h3>
+            <p>طول دهانه، فاصلهٔ تیرچه‌ها، نوع بلوک، بارهای مرده و زنده و شرایط تکیه‌گاهی در انتخاب مقطع و میلگرد اثر دارند. جدول زیر یک راهنمای نمونه برای حالت مسکونی است؛ طرح اجرایی باید با مشخصات واقعی ساختمان کنترل شود.</p>
+        </article>
+        <article class="public-card tirche-guide-card">
+            <h3>مراجع فنی</h3>
+            <p>نشریهٔ ۵۴۳ در پیوست‌هایش جدول‌های محاسبهٔ تیرچهٔ خرپایی را دارد؛ استاندارد ملی ۲۹۰۹-۱ هم مرجع مشخصات و کنترل تیرچهٔ پیش‌ساختهٔ بتنی است. لینک هر دو فایل پایین صفحه قرار دارد.</p>
+        </article>
+    </div>
+
+    <article class="tirche-guide-story">
+        <h3>از ساخت تیرچه تا اجرای سقف</h3>
+        <p>در تیرچهٔ خرپایی، میلگردهای طولی و مورب با هم یک عضو فولادی مثلثی می‌سازند و پاشنهٔ بتنی، تکیه‌گاه بلوک‌ها را تشکیل می‌دهد. تیرچه‌ها طبق نقشه در دهانه چیده می‌شوند، بلوک‌ها فاصلهٔ میان آن‌ها را پر می‌کنند و بتن رویه، اجزای سقف را به هم پیوند می‌دهد.</p>
+        <p>دهانهٔ بیشتر لزوماً با تغییر یک سایز میلگرد حل نمی‌شود؛ فاصلهٔ تیرچه‌ها، بارهای بهره‌برداری، وزن لایه‌های سقف، نوع بلوک و شرایط تکیه‌گاه باید در کنار هم دیده شوند. به همین دلیل جدول زیر برای مقایسه و آشنایی است و انتخاب اجرایی باید با نقشه و محاسبات همان ساختمان تطبیق داده شود.</p>
+    </article>
+
+    <div class="tirche-standard-links" aria-label="فایل‌های مرجع تیرچه">
+        <a href="/Files/Standards/543.pdf" target="_blank" rel="noopener">
+            <span>نشریهٔ ۵۴۳</span>
+            <strong>جدول‌های محاسبهٔ تیرچه‌های خرپایی</strong>
+            <small>بازکردن فایل PDF</small>
+        </a>
+        <a href="/Files/Standards/2902.pdf" target="_blank" rel="noopener">
+            <span>استاندارد ملی ۲۹۰۹-۱</span>
+            <strong>مشخصات فنی تیرچهٔ پیش‌ساختهٔ بتنی</strong>
+            <small>بازکردن فایل PDF</small>
+        </a>
+    </div>
+
+    <section class="tirche-reference-table" aria-labelledby="tirche-table-title">
+        <div class="public-section-heading tirche-table-heading">
+            <div>
+                <p class="public-kicker">راهنمای نمونهٔ مسکونی</p>
+                <h2 id="tirche-table-title">آرایش پیشنهادی تیرچه بر اساس طول دهانه</h2>
+            </div>
+            <p>جدول نمونهٔ مسکونی از تصویر ارسالی بازنویسی شده تا روی موبایل هم قابل جست‌وجو و خواندن باشد؛ تصویر جدول ۴۵ نشریهٔ ۵۴۳ در بخش بازشوندهٔ پایین قرار دارد.</p>
+        </div>
+
+        <div class="tirche-assumptions" aria-label="فرض‌های جدول">
+            <span><b>b</b> = ۵۵ سانتی‌متر</span>
+            <span><b>H</b> = ۳۰ سانتی‌متر</span>
+            <span><b>t</b> = ۵ سانتی‌متر</span>
+            <span><b>fy</b> = ۴۰۰۰ کیلوگرم بر سانتی‌متر مربع</span>
+            <span><b>fc</b> = ۲۵۰ کیلوگرم بر سانتی‌متر مربع</span>
+        </div>
+
+        <div class="tirche-table-scroll" role="region" aria-label="جدول راهنمای تیرچه‌های مسکونی" tabindex="0">
+            <table class="tirche-data-table">
+                <thead>
+                    <tr>
+                        <th scope="col">طول دهانه (متر)</th>
+                        <th scope="col">سطح مقطع As (cm²)</th>
+                        <th scope="col">میلگردهای کششی پایین</th>
+                        <th scope="col">میلگرد فوقانی</th>
+                        <th scope="col">میلگرد تقویتی</th>
+                        <th scope="col">میلگردهای برشی</th>
+                        <th scope="col">یادداشت</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>۱ تا ۳</td><td>۱٫۰۱</td><td dir="ltr">2Φ8</td><td dir="ltr">Φ8</td><td>—</td><td dir="ltr">2Φ4.7</td><td>—</td></tr>
+                    <tr><td>۳٫۱ تا ۴</td><td>۱٫۵۷</td><td dir="ltr">2Φ10</td><td dir="ltr">Φ8</td><td>—</td><td dir="ltr">2Φ4.7</td><td>—</td></tr>
+                    <tr><td>۴٫۱ تا ۴٫۷</td><td>۲٫۲۶</td><td dir="ltr">2Φ12</td><td dir="ltr">Φ8</td><td>—</td><td dir="ltr">2Φ4.7</td><td>—</td></tr>
+                    <tr><td>۴٫۸ تا ۵٫۲</td><td>۲٫۷۶</td><td dir="ltr">2Φ12</td><td dir="ltr">Φ8</td><td dir="ltr">Φ8</td><td dir="ltr">2Φ4.7</td><td>—</td></tr>
+                    <tr><td>۵٫۳ تا ۵٫۸</td><td>۳٫۰۵</td><td dir="ltr">2Φ12</td><td dir="ltr">Φ10</td><td dir="ltr">Φ10</td><td dir="ltr">2Φ4.7</td><td>—</td></tr>
+                    <tr><td>۵٫۹ تا ۶٫۲</td><td>۳٫۳۹</td><td dir="ltr">2Φ12</td><td dir="ltr">Φ10</td><td dir="ltr">Φ12</td><td dir="ltr">2Φ5</td><td>—</td></tr>
+                    <tr><td>۶٫۳ تا ۶٫۵</td><td>۴٫۲۶</td><td dir="ltr">2Φ12</td><td dir="ltr">Φ10</td><td dir="ltr">Φ14</td><td dir="ltr">2Φ5</td><td>—</td></tr>
+                    <tr><td>۶٫۶ تا ۷</td><td>۴٫۶۱</td><td dir="ltr">2Φ14</td><td dir="ltr">Φ12</td><td dir="ltr">Φ14</td><td dir="ltr">2Φ5</td><td>—</td></tr>
+                    <tr><td>۷٫۱ تا ۷٫۹</td><td>۷٫۶</td><td dir="ltr">2Φ12</td><td dir="ltr">Φ12</td><td dir="ltr">Φ14</td><td dir="ltr">2Φ5</td><td>اجرای دوبل</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="tirche-table-note">فرض‌های بالا مربوط به همین جدول نمونه‌اند و ممکن است با جدول‌های دیگر نشریه متفاوت باشند. این جدول برای آشنایی است؛ انتخاب نهایی به بارگذاری، شرایط تکیه‌گاهی، نوع بلوک و نقشهٔ سازهٔ همان پروژه وابسته است و باید توسط مهندس محاسب تأیید شود.</p>
+
+        <details class="tirche-table-source">
+            <summary>مشاهدهٔ تصویر جدول ۴۵ از نشریهٔ ۵۴۳</summary>
+            <figure>
+                <a href="/Files/Standards/543.pdf" target="_blank" rel="noopener" aria-label="بازکردن فایل کامل نشریه ۵۴۳">
+                    <img src="/Files/Standards/543-table-45-preview.png" alt="تصویر جدول ۴۵، جدول محاسبه تیرچه‌های خرپایی از نشریه ۵۴۳" loading="lazy" />
+                </a>
+                <figcaption>برای دیدن نسخهٔ کامل و سایر جدول‌ها، تصویر را باز کنید تا فایل نشریهٔ ۵۴۳ نمایش داده شود.</figcaption>
+            </figure>
+        </details>
+    </section>
+</section>
 
 <script>
     (() => {
@@ -148,7 +250,20 @@
             const option = select?.selectedOptions[0];
             return option?.value ? Number(option.dataset.amount || 0) : 0;
         };
+        const roundUpToThousand = amount => Math.ceil((amount - 0.000001) / 1000) * 1000;
+        const percentOptions = new Set([55, 60, 70, 80, 90, 100]);
+        const syncReinforcement = index => {
+            const selection = form.querySelector(`[data-role="reinforcement${index}"]`);
+            const percent = form.querySelector(`[data-role="reinforcement${index}-percent"]`);
+            const group = form.querySelector(`[data-role="reinforcement${index}-percent-group"]`);
+            const selected = Boolean(selection.value);
+            group.classList.toggle("is-hidden", !selected);
+            if (!selected) percent.value = "0";
+            return !selected || percentOptions.has(Number(percent.value));
+        };
         const update = () => {
+            const reinforcement1Valid = syncReinforcement(1);
+            const reinforcement2Valid = syncReinforcement(2);
             const length = Number(form.querySelector('[data-role="length"]').value);
             const quantity = Number(form.querySelector('[data-role="quantity"]').value);
             const zigzagSelect = form.querySelector('[data-role="zigzag"]');
@@ -156,13 +271,30 @@
             const kilogramsPerTirche = Number(zigzagOption?.dataset.kilograms || 0);
             const reinforcement1 = getRate("reinforcement1") * Number(form.querySelector('[data-role="reinforcement1-percent"]').value || 0) / 100;
             const reinforcement2 = getRate("reinforcement2") * Number(form.querySelector('[data-role="reinforcement2-percent"]').value || 0) / 100;
+            const hasRequiredRates = getRate("bottom-rebar") > 0 && getRate("top-rebar") > 0 &&
+                getRate("zigzag") > 0 && kilogramsPerTirche > 0 && getRate("heel") > 0;
+            const heightFactor = Number(form.querySelector('[data-role="height"]').selectedOptions[0]?.dataset.factor || NaN);
+            const isReady = Number.isFinite(length) && length >= 1 && length <= 12 && Number.isFinite(heightFactor) &&
+                Number.isInteger(quantity) && quantity >= 1 && quantity <= 500 && hasRequiredRates &&
+                reinforcement1Valid && reinforcement2Valid;
+            const preview = form.querySelector("#tirche-estimate-preview");
+            const note = form.querySelector('[data-role="estimate-note"]');
+            const submit = form.querySelector('[data-role="calculate-submit"]');
+            preview.classList.toggle("is-hidden", !isReady);
+            note.classList.toggle("is-hidden", !isReady);
+            submit.disabled = !isReady;
+            if (!isReady) {
+                for (const key of ["meter", "piece", "total"])
+                    form.querySelector(`[data-result="${key}"]`).textContent = "—";
+                return;
+            }
             const rawPerMeter = getRate("bottom-rebar") * 2 + getRate("top-rebar") + reinforcement1 + reinforcement2 +
                 getRate("heel") + (getRate("zigzag") * kilogramsPerTirche / length);
-            const perMeter = rawPerMeter * (1 + Number(form.querySelector('[data-role="height"]').value));
+            const perMeter = rawPerMeter * (1 + heightFactor);
             const values = { meter: perMeter, piece: perMeter * length, total: perMeter * length * quantity };
             for (const [key, amount] of Object.entries(values)) {
                 form.querySelector(`[data-result="${key}"]`).textContent = Number.isFinite(amount) && amount > 0
-                    ? Math.round(amount).toLocaleString("fa-IR")
+                    ? roundUpToThousand(amount).toLocaleString("fa-IR")
                     : "—";
             }
         };

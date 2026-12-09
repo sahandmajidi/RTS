@@ -30,6 +30,7 @@ public sealed class PriceCalculation : IEntity
 
     public decimal TotalAmount { get; set; }
     public decimal AmountPerMeter { get; set; }
+    public decimal AmountPerPiece { get; set; }
     public DateTime CalculatedAtUtc { get; set; } = DateTime.UtcNow;
 
     public List<PriceCalculationLine> Lines { get; set; } = [];

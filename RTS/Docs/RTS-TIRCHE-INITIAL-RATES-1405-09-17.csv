@@ -1,0 +1,9 @@
+Kind;SpecificationCode;Title;Unit;Amount;Currency
+TircheRebarOption;REBAR-08;میلگرد A36 سایز ۸;تومان/متر;55350;تومان
+TircheRebarOption;REBAR-10;میلگرد A36 سایز ۱۰;تومان/متر;83437.5;تومان
+TircheRebarOption;REBAR-12;میلگرد A36 سایز ۱۲;تومان/متر;120150;تومان
+TircheRebarOption;REBAR-14;میلگرد A36 سایز ۱۴;تومان/متر;157380;تومان
+TircheRebarOption;REBAR-16;میلگرد A36 سایز ۱۶;تومان/متر;206400;تومان
+ZigzagWirePerKilogram;ZIGZAG-WIRE;قیمت سیم زیگزاگ;تومان/کیلوگرم;147000;تومان
+TircheHeelOption;HEEL-12;پاشنه ۱۲ سانتی‌متر;تومان/متر;60000;تومان
+TircheHeelOption;HEEL-14;پاشنه ۱۴ سانتی‌متر;تومان/متر;70000;تومان

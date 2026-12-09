@@ -249,12 +249,12 @@ public sealed class PricesModel(IRtsPricingService pricingService) : RtsPermissi
     private static IReadOnlyList<PricingRate> StarterSpecifications() =>
     [
         Starter(PricingComponentKind.TircheRebarOption, "REBAR-08", "میلگرد A36 سایز ۸", 55350m, "تومان/متر"),
-        Starter(PricingComponentKind.TircheRebarOption, "REBAR-10", "میلگرد A36 سایز ۱۰", 83500m, "تومان/متر"),
+        Starter(PricingComponentKind.TircheRebarOption, "REBAR-10", "میلگرد A36 سایز ۱۰", 83437.5m, "تومان/متر"),
         Starter(PricingComponentKind.TircheRebarOption, "REBAR-12", "میلگرد A36 سایز ۱۲", 120150m, "تومان/متر"),
-        Starter(PricingComponentKind.TircheRebarOption, "REBAR-14", "میلگرد A36 سایز ۱۴", 157400m, "تومان/متر"),
+        Starter(PricingComponentKind.TircheRebarOption, "REBAR-14", "میلگرد A36 سایز ۱۴", 157380m, "تومان/متر"),
         Starter(PricingComponentKind.TircheRebarOption, "REBAR-16", "میلگرد A36 سایز ۱۶", 206400m, "تومان/متر"),
-        Starter(PricingComponentKind.ZigzagWirePerKilogram, "ZIGZAG-WIRE", "قیمت سیم زیگزاگ", 148000m, "تومان/کیلوگرم"),
-        Starter(PricingComponentKind.TircheHeelOption, "HEEL-14", "پاشنه ۱۴ سانتی‌متر", 60000m, "تومان/متر"),
+        Starter(PricingComponentKind.ZigzagWirePerKilogram, "ZIGZAG-WIRE", "قیمت سیم زیگزاگ", 147000m, "تومان/کیلوگرم"),
+        Starter(PricingComponentKind.TircheHeelOption, "HEEL-14", "پاشنه ۱۴ سانتی‌متر", 70000m, "تومان/متر"),
         Starter(PricingComponentKind.TircheHeelOption, "HEEL-12", "پاشنه ۱۲ سانتی‌متر", 60000m, "تومان/متر")
     ];
 

@@ -1160,6 +1160,10 @@ namespace Persistence.Migrations
                         .HasPrecision(20, 2)
                         .HasColumnType("numeric(20,2)");
 
+                    b.Property<decimal>("AmountPerPiece")
+                        .HasPrecision(20, 2)
+                        .HasColumnType("numeric(20,2)");
+
                     b.Property<DateTime>("CalculatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 

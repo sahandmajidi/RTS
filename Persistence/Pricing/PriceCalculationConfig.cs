@@ -16,6 +16,7 @@ public sealed class PriceCalculationConfig : IEntityTypeConfiguration<PriceCalcu
         builder.Property(item => item.City).HasMaxLength(100);
         builder.Property(item => item.TotalAmount).HasPrecision(20, 2);
         builder.Property(item => item.AmountPerMeter).HasPrecision(20, 2);
+        builder.Property(item => item.AmountPerPiece).HasPrecision(20, 2);
         builder.HasIndex(item => item.TrackingCode).IsUnique();
         builder.HasIndex(item => item.CalculatedAtUtc);
         builder.HasMany(item => item.Lines)

@@ -497,7 +497,8 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
         if (request.LengthMeters is < 1 or > 12 || request.Quantity is < 1 or > 500)
             return PriceCalculationOutcome.Failure("طول باید بین ۱ تا ۱۲ متر و تعداد بین ۱ تا ۵۰۰ شاخه باشد.");
 
-        if (request.TrussHeightFactor is not (0.25m or 0.30m or 0.35m))
+        var trussHeight = TircheTrussHeightCatalog.Find(request.TrussHeightCode);
+        if (trussHeight is null)
             return PriceCalculationOutcome.Failure("ارتفاع خرپا معتبر نیست.");
 
         if (!IsValidReinforcement(request.Reinforcement1Code, request.Reinforcement1Percent) ||
@@ -595,16 +596,33 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
         lines.Add(new PriceCalculationLine
         {
             Kind = PricingComponentKind.OtherPerMeter,
-            SpecificationCode = $"TRUSS-HEIGHT-{request.TrussHeightFactor * 100:0}",
-            TitleSnapshot = $"افزایش قیمت ارتفاع خرپا ({request.TrussHeightFactor * 100:0}٪)",
+            SpecificationCode = trussHeight.Code,
+            TitleSnapshot = $"افزایش قیمت ارتفاع خرپا ({trussHeight.Title}، ضریب {trussHeight.Factor * 100:0}٪)",
             UnitSnapshot = "ضریب·متر",
             CurrencySnapshot = bottom.Currency,
-            Quantity = decimal.Round(request.TrussHeightFactor * totalLength, 6, MidpointRounding.AwayFromZero),
+            Quantity = decimal.Round(trussHeight.Factor * totalLength, 6, MidpointRounding.AwayFromZero),
             RateAmount = decimal.Round(basePricePerMeter, 2, MidpointRounding.AwayFromZero),
-            LineAmount = decimal.Round(basePricePerMeter * request.TrussHeightFactor * totalLength, 2, MidpointRounding.AwayFromZero)
+            LineAmount = decimal.Round(basePricePerMeter * trussHeight.Factor * totalLength, 2, MidpointRounding.AwayFromZero)
         });
 
-        var totalAmount = lines.Sum(item => item.LineAmount);
+        var exactTotalAmount = lines.Sum(item => item.LineAmount);
+        var totalAmount = RoundUpToNextTomanThousand(exactTotalAmount);
+        var roundingAmount = totalAmount - exactTotalAmount;
+        if (roundingAmount > 0)
+        {
+            lines.Add(new PriceCalculationLine
+            {
+                Kind = PricingComponentKind.OtherPerMeter,
+                SpecificationCode = "ROUND-UP-1000-TOMAN",
+                TitleSnapshot = "گردکردن رو به بالای مبلغ برآورد",
+                UnitSnapshot = "تومان",
+                CurrencySnapshot = bottom.Currency,
+                Quantity = 1m,
+                RateAmount = roundingAmount,
+                LineAmount = roundingAmount
+            });
+        }
+
         var calculation = new PriceCalculation
         {
             TrackingCode = CreateTrackingCode(),
@@ -617,7 +635,8 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
             Quantity = request.Quantity,
             City = (request.City ?? string.Empty).Trim(),
             TotalAmount = totalAmount,
-            AmountPerMeter = decimal.Round(totalAmount / totalLength, 2, MidpointRounding.AwayFromZero),
+            AmountPerMeter = RoundUpToNextTomanThousand(exactTotalAmount / totalLength),
+            AmountPerPiece = RoundUpToNextTomanThousand(exactTotalAmount / request.Quantity),
             CalculatedAtUtc = DateTime.UtcNow,
             Lines = lines
         };
@@ -629,6 +648,9 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
 
     private static bool IsValidReinforcement(string code, int percent) =>
         string.IsNullOrWhiteSpace(code) ? percent == 0 : percent is 55 or 60 or 70 or 80 or 90 or 100;
+
+    private static decimal RoundUpToNextTomanThousand(decimal amount) =>
+        decimal.Ceiling(amount / 1000m) * 1000m;
 
     private PricingRate? FindRate(PricingComponentKind kind, string specificationCode, string city, DateOnly today)
     {

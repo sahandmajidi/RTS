@@ -37,7 +37,7 @@ public sealed class PriceCalculationRequest(
     int reinforcement1Percent = 0,
     string reinforcement2Code = "",
     int reinforcement2Percent = 0,
-    decimal trussHeightFactor = 0)
+    string trussHeightCode = "")
 {
     public PriceCalculationMode Mode { get; } = mode;
     public int ProductId { get; } = productId;
@@ -52,7 +52,7 @@ public sealed class PriceCalculationRequest(
     public int Reinforcement1Percent { get; } = reinforcement1Percent;
     public string Reinforcement2Code { get; } = reinforcement2Code;
     public int Reinforcement2Percent { get; } = reinforcement2Percent;
-    public decimal TrussHeightFactor { get; } = trussHeightFactor;
+    public string TrussHeightCode { get; } = trussHeightCode;
 }
 
 public sealed class PriceCalculationOutcome

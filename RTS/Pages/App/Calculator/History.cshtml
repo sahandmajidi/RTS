@@ -61,7 +61,7 @@
                         <td>@calculation.ProductTitleSnapshot</td>
                         <td>@calculation.Quantity × @calculation.LengthMeters.ToString("N2") متر</td>
                         <td>@calculation.AmountPerMeter.ToString("N0") @calculation.CurrencySnapshot</td>
-                        <td>@((calculation.AmountPerMeter * calculation.LengthMeters).ToString("N0")) @calculation.CurrencySnapshot</td>
+                        <td>@((calculation.AmountPerPiece > 0 ? calculation.AmountPerPiece : Math.Ceiling(calculation.AmountPerMeter * calculation.LengthMeters / 1000m) * 1000m).ToString("N0")) @calculation.CurrencySnapshot</td>
                         <td>@calculation.TotalAmount.ToString("N0") @calculation.CurrencySnapshot</td>
                         <td>@calculation.CalculatedAtUtc.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</td>
                     </tr>
