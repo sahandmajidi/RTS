@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.Extensions.Configuration;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
@@ -6,8 +7,8 @@ namespace Persistence;
 
 /// <summary>
 /// Creates the context for EF Core commands without requiring the web host to run.
-/// The connection string is read from the local appsettings files so EF commands
-/// work without environment variables or a web-host startup project.
+/// The connection string is read from environment variables, User Secrets, and
+/// local appsettings files so EF commands use the same development credentials as the app.
 /// </summary>
 public sealed class RtsDbContextFactory : IDesignTimeDbContextFactory<RtsDbContext>
 {
@@ -28,6 +29,13 @@ public sealed class RtsDbContextFactory : IDesignTimeDbContextFactory<RtsDbConte
         var environmentConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection");
         if (!string.IsNullOrWhiteSpace(environmentConnectionString))
             return environmentConnectionString;
+
+        var userSecretsConnectionString = new ConfigurationBuilder()
+            .AddUserSecrets<RtsDbContextFactory>(optional: true)
+            .Build()
+            .GetConnectionString("DefaultConnection");
+        if (!string.IsNullOrWhiteSpace(userSecretsConnectionString))
+            return userSecretsConnectionString;
 
         foreach (var path in GetConfigurationPaths())
         {

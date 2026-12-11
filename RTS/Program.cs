@@ -66,16 +66,10 @@ var app = builder.Build();
 if (!app.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(keyRingPath))
     app.Logger.LogWarning("No durable Data Protection key ring is configured; antiforgery tokens may not survive restarts or multiple replicas.");
 
-if (bool.TryParse(app.Configuration["AdminSeed:Enabled"], out var adminSeedEnabled) && adminSeedEnabled)
-{
-    using var scope = app.Services.CreateScope();
-    var db = scope.ServiceProvider.GetRequiredService<IDb>();
-    RtsAdminSeeder.Seed(db, app.Configuration);
-}
-
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<IDb>();
+    RtsAdminSeeder.Seed(db, app.Configuration);
     RtsMenuSeeder.Seed(db);
     RtsContentSeeder.Seed(db);
     RtsAssessmentSeeder.Seed(db);

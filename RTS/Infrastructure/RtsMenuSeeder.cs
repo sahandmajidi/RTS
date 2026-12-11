@@ -70,7 +70,6 @@ public static class RtsMenuSeeder
             new RoleDefinition("event-manager", "مدیر رویدادها", (int)UserType.EventManager)
         };
 
-        var newRoleKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var definition in roleDefinitions)
         {
             var role = db.Set<Role>().SingleOrDefault(item =>
@@ -78,7 +77,6 @@ public static class RtsMenuSeeder
 
             if (role is null)
             {
-                newRoleKeys.Add(definition.Key);
                 db.Set<Role>().Add(new Role
                 {
                     ApplicationKey = ApplicationKey,
@@ -118,9 +116,17 @@ public static class RtsMenuSeeder
             ["crm-specialist"] = ["rts.dashboard.view", "rts.crm.manage", "rts.leads.manage"]
         };
 
+        var roleIds = roles.Values.Select(role => role.Id).ToArray();
+        var existingRolePermissions = db.Set<RolePermission>()
+            .Where(item => roleIds.Contains(item.RoleId))
+            .Select(item => new { item.RoleId, item.PermissionId })
+            .ToList()
+            .Select(item => (item.RoleId, item.PermissionId))
+            .ToHashSet();
+
         foreach (var (roleKey, permissionKeys) in rolePermissions)
         {
-            if (!newRoleKeys.Contains(roleKey) || !roles.TryGetValue(roleKey, out var role))
+            if (!roles.TryGetValue(roleKey, out var role))
                 continue;
 
             foreach (var permissionKey in permissionKeys.Distinct(StringComparer.OrdinalIgnoreCase))
@@ -128,24 +134,9 @@ public static class RtsMenuSeeder
                 if (!permissions.TryGetValue(permissionKey, out var permission))
                     continue;
 
-                var exists = db.Set<RolePermission>().Any(item =>
-                    item.RoleId == role.Id && item.PermissionId == permission.Id);
-
-                if (!exists)
+                if (existingRolePermissions.Add((role.Id, permission.Id)))
                     db.Set<RolePermission>().Add(new RolePermission { RoleId = role.Id, PermissionId = permission.Id });
             }
-        }
-
-        if (roles.TryGetValue("sys-admin", out var systemAdministratorRole) &&
-            permissions.TryGetValue("rts.roles.manage", out var roleManagementPermission) &&
-            !db.Set<RolePermission>().Any(item =>
-                item.RoleId == systemAdministratorRole.Id && item.PermissionId == roleManagementPermission.Id))
-        {
-            db.Set<RolePermission>().Add(new RolePermission
-            {
-                RoleId = systemAdministratorRole.Id,
-                PermissionId = roleManagementPermission.Id
-            });
         }
 
         SeedMenu(db, permissions);

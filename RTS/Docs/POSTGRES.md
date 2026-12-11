@@ -41,17 +41,19 @@ dotnet user-secrets set "AdminSeed:Password" "A_UNIQUE_LOCAL_PASSWORD" --project
 
 ## Migrations
 
-برای ساخت migration اولیه:
+تمام migrationها و `RtsDbContextModelSnapshot` باید در `Persistence/Migrations` و در Git باقی بمانند. برای هر تغییر جدید در مدل، migration تازه بسازید:
 
 ```powershell
-dotnet ef migrations add InitialPostgres --project Persistence\Persistence.csproj --startup-project RTS\RTS.csproj --output-dir Migrations
+dotnet ef migrations add MeaningfulChange --project Persistence\Persistence.csproj --startup-project RTS\RTS.csproj --output-dir Migrations
 ```
 
-برای ساخت یا به‌روزرسانی schema دیتابیس:
+برای ساخت یا به‌روزرسانی ساختار پایگاه‌داده، migrationها را اعمال کنید:
 
 ```powershell
 dotnet ef database update --project Persistence\Persistence.csproj --startup-project RTS\RTS.csproj
 ```
+
+از حذف migrationهای قبلی یا `EnsureCreated` استفاده نکنید؛ تاریخچهٔ قبلی برای دیتابیس‌های موجود لازم است.
 
 Migrationها عمداً به‌صورت خودکار هنگام startup اجرا نمی‌شوند تا در production کنترل استقرار schema دست تیم باقی بماند.
 
@@ -74,15 +76,15 @@ pg_restore --host localhost --port 5432 --username postgres --dbname rts_restore
 
 ## First administrator
 
-در همان فایل `RTS/appsettings.Local.json` بخش `AdminSeed` را تنظیم کنید. اگر جدول `Users` خالی نباشد، seed کاربر دیگری ایجاد نمی‌کند:
+اجرای migration فقط ساختار جدول‌ها را انجام می‌دهد و مدیر سامانه را وارد نمی‌کند. پس از `dotnet ef database update`، برنامه را یک بار با `AdminSeed:Enabled=true` اجرا کنید تا `RtsAdminSeeder` حساب مدیر را ایجاد کند. اگر نام کاربری از قبل وجود داشته باشد همان حساب را فعال و به مدیر سامانه ارتقا می‌دهد؛ وجود کاربران دیگر مانع ساخت این حساب نیست.
 
-```json
-"AdminSeed": {
-  "Enabled": true,
-  "Username": "admin",
-  "FullName": "مدیر سیستم",
-  "Password": "SET_A_UNIQUE_LOCAL_ADMIN_PASSWORD"
-}
+اطلاعات ورود را در `RTS/appsettings.Local.json` که در Git نیست یا در User Secrets نگه دارید. برنامه و `RtsDbContextFactory` هر دو User Secrets را می‌خوانند:
+
+```powershell
+dotnet user-secrets set "AdminSeed:Enabled" "true" --project RTS\RTS.csproj
+dotnet user-secrets set "AdminSeed:Username" "admin" --project RTS\RTS.csproj
+dotnet user-secrets set "AdminSeed:FullName" "مدیر سیستم" --project RTS\RTS.csproj
+dotnet user-secrets set "AdminSeed:Password" "A_UNIQUE_LOCAL_PASSWORD" --project RTS\RTS.csproj
 ```
 
-پس از اجرای موفق برنامه و ساخت کاربر، مقدار `Enabled` را به `false` تغییر دهید. سرویس‌های مدیریت کاربران در `Common` قوانین رمز عبور را اعمال می‌کنند: حداقل ۸ کاراکتر، یک حرف بزرگ و یک عدد.
+پس از اولین اجرای موفق، `AdminSeed:Enabled` را به `false` تغییر دهید. اجرای دوبارهٔ migration نیازی به Seed کاربر ندارد؛ Seeder در startup برنامه اجرا می‌شود.

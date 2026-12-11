@@ -12,9 +12,6 @@ public static class RtsAdminSeeder
         if (!bool.TryParse(configuration["AdminSeed:Enabled"], out var enabled) || !enabled)
             return;
 
-        if (db.Query<User>().Any())
-            return;
-
         var username = configuration["AdminSeed:Username"]?.Trim();
         var password = configuration["AdminSeed:Password"];
         var fullName = configuration["AdminSeed:FullName"]?.Trim();
@@ -31,7 +28,19 @@ public static class RtsAdminSeeder
             UserType = UserType.SysAdmin
         };
 
-        db.Set<User>().Add(admin);
+        var existing = db.Set<User>().SingleOrDefault(user => user.Username == username);
+        if (existing is null)
+        {
+            db.Set<User>().Add(admin);
+        }
+        else
+        {
+            existing.Password = admin.Password;
+            existing.FullName = admin.FullName;
+            existing.Enabled = true;
+            existing.UserType = UserType.SysAdmin;
+        }
+
         db.Save();
     }
 }
