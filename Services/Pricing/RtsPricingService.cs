@@ -316,13 +316,13 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
     public async Task<int> ImportRatesAsync(IReadOnlyCollection<PricingRate> rates, string recordedBy)
     {
         if (rates.Count is 0 or > 500)
-            throw new InvalidOperationException("فایل باید بین ۱ تا ۵۰۰ ردیف نرخ داشته باشد.");
+            throw new InvalidOperationException("مجموعهٔ نرخ‌ها باید بین ۱ تا ۵۰۰ مورد داشته باشد.");
 
         var duplicate = rates
             .GroupBy(item => $"{item.Kind}|{item.SpecificationCode.Trim().ToUpperInvariant()}|{item.City.Trim().ToUpperInvariant()}")
             .FirstOrDefault(group => group.Count() > 1);
         if (duplicate is not null)
-            throw new InvalidOperationException("برای هر کد مشخصات و شهر فقط یک نرخ در فایل قرار دهید.");
+            throw new InvalidOperationException("برای هر کد مشخصات و شهر فقط یک نرخ ثبت کنید.");
 
         await using var transaction = await db.BeginTransactionAsync();
         var rowNumber = 1;

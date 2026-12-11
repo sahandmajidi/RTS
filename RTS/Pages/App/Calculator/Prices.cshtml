@@ -13,7 +13,7 @@
 }
 
 <div class="page-heading">
-    <div><p class="admin-eyebrow">PRICING / DAILY RATES</p><h1>نرخ روز تیرچه</h1><p>فقط نرخ میلگرد، سیم زیگزاگ و هزینهٔ تولید پاشنه در این صفحه نگهداری می‌شود.</p></div>
+    <div><p class="admin-eyebrow">PRICING / DAILY RATES</p><h1>نرخ روز تیرچه</h1><p>قیمت هر مورد را مستقیم در همین صفحه وارد کنید؛ مبلغ‌ها به تومان هستند.</p></div>
     <div>
         <a class="admin-button secondary" asp-page="/App/Calculator/Products">تیرچه‌ها</a>
         <a class="admin-button secondary" asp-page="/App/Calculator/Zigzags">نوع‌های زیگزاگ</a>
@@ -23,59 +23,50 @@
 </div>
 
 <section class="admin-card form-card">
-    <h2>به‌روزرسانی نرخ‌های روز</h2>
-    <p>فایل نرخ‌ها را دانلود کنید، مبلغ‌های روز را تغییر دهید و همان فایل را بارگذاری کنید. نرخ‌ها در تومان وارد می‌شوند؛ وزن زیگزاگ به‌ازای هر تیرچه ثبت می‌شود.</p>
-    <div class="admin-actions">
-        <a class="admin-button secondary" asp-page-handler="DownloadTemplate">دانلود فایل نرخ‌ها</a>
-    </div>
-    <form method="post" asp-page-handler="ImportCsv" enctype="multipart/form-data" class="admin-form">
+    <h2>ویرایش دستی قیمت‌ها</h2>
+    <p>قیمت هر مورد را تغییر دهید و در پایان یک‌بار ذخیره کنید. قیمت سیم زیگزاگ برای هر کیلوگرم و قیمت میلگرد و پاشنه برای هر متر است.</p>
+    <form method="post" asp-page-handler="Save" class="admin-form">
         <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
-        <label class="admin-field full">فایل CSV<input asp-for="RateCsv" type="file" accept=".csv,text/csv" /><span asp-validation-for="RateCsv"></span></label>
-        <div class="public-note full">قالب: <code>Kind;SpecificationCode;Title;Unit;Amount;Currency</code>. قیمت سیم زیگزاگ فقط یک‌بار و با واحد «تومان/کیلوگرم» وارد می‌شود. وزن مصرفی هر نوع زیگزاگ را جداگانه در صفحهٔ «نوع‌های زیگزاگ» تنظیم کنید. تاریخ ثبت نرخ، امروز است.</div>
-        <button class="admin-button full" type="submit">ثبت نرخ‌های جدید</button>
-    </form>
-</section>
-
-@foreach (var kind in kinds)
-{
-    var rates = Model.CurrentRates.Where(item => item.Kind == kind).ToList();
-    <section class="admin-card role-access-card">
-        <div class="card-header"><div><h2>@(kind switch
+        @foreach (var kind in kinds)
         {
-            PricingComponentKind.TircheRebarOption => "میلگرد A36",
-            PricingComponentKind.ZigzagWirePerKilogram => "نرخ مشترک سیم زیگزاگ",
-            _ => "هزینهٔ تولید پاشنه"
-        })</h2><p>@rates.Count مشخصهٔ دارای نرخ فعال</p></div></div>
-        @if (rates.Count == 0)
-        {
-            <div class="empty-state">نرخی برای این بخش ثبت نشده است.</div>
-        }
-        else
-        {
-            <div class="table-wrap">
-                <table class="admin-table">
-                    <thead>
-                    @if (kind == PricingComponentKind.ZigzagWirePerKilogram)
-                    {
-                        <tr><th>نرخ سیم</th><th>قیمت هر کیلوگرم</th><th>اعتبار</th></tr>
-                    }
-                    else
-                    {
-                        <tr><th>مشخصه</th><th>نرخ هر متر</th><th>اعتبار</th></tr>
-                    }
-                    </thead>
-                    <tbody>
-                    @foreach (var rate in rates)
-                    {
-                        <tr>
-                            <td>@rate.Title<small dir="ltr">@rate.SpecificationCode</small></td>
-                            <td>@rate.Amount.ToString("N0") @rate.Currency / @rate.Unit</td>
-                            <td>@rate.ValidFrom.ToString("yyyy/MM/dd")</td>
-                        </tr>
-                    }
-                    </tbody>
-                </table>
+            var rows = Model.RateInputs
+                .Select((rate, index) => new { Rate = rate, Index = index })
+                .Where(item => item.Rate.Kind == kind)
+                .ToList();
+            <div class="full">
+                <h3>@(kind switch
+                {
+                    PricingComponentKind.TircheRebarOption => "میلگرد A36",
+                    PricingComponentKind.ZigzagWirePerKilogram => "سیم زیگزاگ",
+                    _ => "هزینهٔ تولید پاشنه"
+                })</h3>
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead><tr><th>مورد</th><th>قیمت</th><th>واحد</th></tr></thead>
+                        <tbody>
+                        @foreach (var row in rows)
+                        {
+                            <tr>
+                                <td>
+                                    @row.Rate.Title
+                                    <small dir="ltr">@row.Rate.SpecificationCode</small>
+                                    <input asp-for="RateInputs[row.Index].Kind" type="hidden" />
+                                    <input asp-for="RateInputs[row.Index].SpecificationCode" type="hidden" />
+                                </td>
+                                <td>
+                                    <label class="admin-field">
+                                        <input asp-for="RateInputs[row.Index].Amount" type="number" min="0.01" step="0.01" inputmode="decimal" />
+                                        <span asp-validation-for="RateInputs[row.Index].Amount"></span>
+                                    </label>
+                                </td>
+                                <td>@row.Rate.Unit</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
             </div>
         }
-    </section>
-}
+        <button class="admin-button full" type="submit">ذخیرهٔ قیمت‌ها</button>
+    </form>
+</section>
