@@ -125,7 +125,7 @@ public sealed class PriceModel(IRtsPricingService pricingService) : PublicPageMo
         const string prefix = "REBAR-";
         if (option.Code.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) &&
             int.TryParse(option.Code.AsSpan(prefix.Length), NumberStyles.Integer, CultureInfo.InvariantCulture, out var size))
-            return $"میلگرد سایز {size} A36";
+            return $"میلگرد سایز {size}";
 
         return option.Title;
     }
