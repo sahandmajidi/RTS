@@ -22,10 +22,14 @@
         {
             new() { Key = "dashboard", Title = "داشبورد", Url = "/App/Index", Icon = "⌂", SortOrder = 10 },
             new() { Key = "content", Title = "محتوای وبسایت", Url = "/App/Content", Icon = "▤", SortOrder = 20 },
-            new() { Key = "pricing-rates", Title = "نرخ‌های قیمت", Url = "/App/Calculator/Prices", Icon = "◈", SortOrder = 21 },
-            new() { Key = "pricing-products", Title = "تیرچه‌ها", Url = "/App/Calculator/Products", Icon = "▤", SortOrder = 22 },
-            new() { Key = "pricing-zigzags", Title = "نوع‌های زیگزاگ", Url = "/App/Calculator/Zigzags", Icon = "⌁", SortOrder = 23 },
-            new() { Key = "pricing-history", Title = "تاریخچه قیمت‌ها", Url = "/App/Calculator/History", Icon = "◷", SortOrder = 24 },
+            new() { Key = "articles-manage", Title = "مدیریت مقالات", Url = "/App/Content/Articles", Icon = "▥", SortOrder = 21 },
+            new() { Key = "gallery-manage", Title = "مدیریت گالری", Url = "/App/Content/Gallery", Icon = "▦", SortOrder = 22 },
+            new() { Key = "media-library", Title = "کتابخانه رسانه", Url = "/App/Content/Media", Icon = "◉", SortOrder = 23 },
+            new() { Key = "content-categories", Title = "دسته‌بندی محتوا", Url = "/App/Content/Categories", Icon = "⌁", SortOrder = 24 },
+            new() { Key = "pricing-rates", Title = "نرخ‌های قیمت", Url = "/App/Calculator/Prices", Icon = "◈", SortOrder = 26 },
+            new() { Key = "pricing-products", Title = "تیرچه‌ها", Url = "/App/Calculator/Products", Icon = "▤", SortOrder = 27 },
+            new() { Key = "pricing-zigzags", Title = "نوع‌های زیگزاگ", Url = "/App/Calculator/Zigzags", Icon = "⌁", SortOrder = 28 },
+            new() { Key = "pricing-history", Title = "تاریخچه قیمت‌ها", Url = "/App/Calculator/History", Icon = "◷", SortOrder = 29 },
             new() { Key = "assessments", Title = "ارزیابی‌های کارخانه", Url = "/App/Assessments/Index", Icon = "◎", SortOrder = 30 },
             new() { Key = "assessment-questions", Title = "پرسشنامه ارزیابی", Url = "/App/Assessments/Questions", Icon = "▦", SortOrder = 31 },
             new() { Key = "crm", Title = "درخواست‌ها و CRM", Url = "/App/CRM/Index", Icon = "◉", SortOrder = 32 },
@@ -37,6 +41,29 @@
             new() { Key = "security", Title = "امنیت و لاگ‌ها", Url = "/App/Security", Icon = "◈", SortOrder = 50 }
         };
     }
+
+    var adminSections = new List<(string Title, string[] Keys)>
+    {
+        ("محتوای سایت", ["content", "articles-manage", "gallery-manage", "media-library", "content-categories"]),
+        ("قیمت‌گذاری", ["pricing-rates", "pricing-products", "pricing-zigzags", "pricing-history"]),
+        ("ارزیابی و درخواست‌ها", ["assessments", "assessment-questions", "crm"]),
+        ("سمینارها", ["seminars-manage", "seminar-speakers", "seminar-registrations"]),
+        ("کاربران و امنیت", ["access", "users", "security"])
+    };
+    var dashboardItem = adminMenu.FirstOrDefault(item => item.Key == "dashboard");
+    var categorizedAdminKeys = adminSections.SelectMany(section => section.Keys).Append("dashboard").ToHashSet(StringComparer.OrdinalIgnoreCase);
+    var otherAdminKeys = adminMenu.Where(item => !categorizedAdminKeys.Contains(item.Key)).Select(item => item.Key).ToArray();
+    if (otherAdminKeys.Length > 0)
+        adminSections.Add(("سایر بخش‌ها", otherAdminKeys));
+
+    var resolvedActiveNav = activeNav;
+    if (activeNav == "seminars")
+    {
+        var currentAdminPath = Context.Request.Path.Value?.TrimEnd('/');
+        var currentSeminarItem = adminMenu.FirstOrDefault(item => item.Key.StartsWith("seminar-", StringComparison.OrdinalIgnoreCase) && item.Url.TrimEnd('/') == currentAdminPath);
+        resolvedActiveNav = currentSeminarItem?.Key ?? "seminars-manage";
+    }
+    bool IsAdminItemActive(MenuItemViewModel item) => item.Key == resolvedActiveNav || item.Children.Any(child => IsAdminItemActive(child));
 }
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
@@ -68,18 +95,40 @@
             </div>
 
             <nav class="admin-nav" aria-label="ناوبری پنل مدیریت">
-                <span class="nav-caption">مدیریت سامانه</span>
-                @foreach (var item in adminMenu)
+                <span class="nav-caption">بخش‌های مدیریت</span>
+                @if (dashboardItem is not null)
                 {
-                    <a class="@(activeNav == item.Key ? "is-active" : "")" href="@item.Url"><span class="nav-icon">@item.Icon</span>@item.Title</a>
-                    @foreach (var child in item.Children)
-                    {
-                        <a class="@(activeNav == child.Key ? "is-active" : "")" href="@child.Url"><span class="nav-icon">@child.Icon</span>@child.Title</a>
-                    }
+                    <a class="admin-nav-dashboard @(IsAdminItemActive(dashboardItem) ? "is-active" : "")" href="@dashboardItem.Url"><span class="nav-icon">@dashboardItem.Icon</span>@dashboardItem.Title</a>
                 }
-                <span class="nav-caption nav-caption-spaced">میانبرها</span>
-                <a asp-page="/Index"><span class="nav-icon">↗</span>مشاهده وبسایت</a>
-                <a asp-page="/Privacy"><span class="nav-icon">?</span>راهنما و حریم خصوصی</a>
+                @foreach (var adminSection in adminSections)
+                {
+                    var sectionItems = adminMenu.Where(item => adminSection.Keys.Contains(item.Key, StringComparer.OrdinalIgnoreCase)).OrderBy(item => item.SortOrder).ToList();
+                    if (sectionItems.Count == 0)
+                    {
+                        continue;
+                    }
+                    var sectionActive = sectionItems.Any(IsAdminItemActive);
+                    <details class="admin-nav-group" open="@(sectionActive ? "open" : null)">
+                        <summary><span>@adminSection.Title</span><small>@sectionItems.Count</small></summary>
+                        <div class="admin-nav-group-content">
+                            @foreach (var item in sectionItems)
+                            {
+                                <a class="@(IsAdminItemActive(item) ? "is-active" : "")" href="@item.Url"><span class="nav-icon">@item.Icon</span>@item.Title</a>
+                                @foreach (var child in item.Children)
+                                {
+                                    <a class="admin-nav-child @(IsAdminItemActive(child) ? "is-active" : "")" href="@child.Url"><span class="nav-icon">@child.Icon</span>@child.Title</a>
+                                }
+                            }
+                        </div>
+                    </details>
+                }
+                <details class="admin-nav-group admin-nav-shortcuts">
+                    <summary><span>میانبرها</span><small>۲</small></summary>
+                    <div class="admin-nav-group-content">
+                        <a asp-page="/Index"><span class="nav-icon">↗</span>مشاهده وبسایت</a>
+                        <a asp-page="/Privacy"><span class="nav-icon">?</span>راهنما و حریم خصوصی</a>
+                    </div>
+                </details>
             </nav>
 
             <div class="sidebar-footer">

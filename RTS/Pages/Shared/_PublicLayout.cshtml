@@ -47,6 +47,24 @@
         (item.Url != "/gallery" || hasPublishedGalleryItems)).ToList();
 
     var currentPath = Context.Request.Path.Value?.TrimEnd('/');
+    var normalizedCurrentPath = string.IsNullOrWhiteSpace(currentPath) ? string.Empty : currentPath;
+    bool IsMenuItemActive(MenuItemViewModel item)
+    {
+        var itemPath = item.Url.TrimEnd('/');
+        var isCurrent = itemPath == normalizedCurrentPath ||
+            (!string.IsNullOrEmpty(itemPath) && normalizedCurrentPath.StartsWith(itemPath + "/", StringComparison.OrdinalIgnoreCase));
+        return isCurrent || item.Children.Any(IsMenuItemActive);
+    }
+
+    var serviceItems = publicMenu.Where(item => item.Key is "services" or "price" or "assessment").ToList();
+    var resourceItems = publicMenu.Where(item => item.Key is "seminars" or "articles" or "gallery").ToList();
+    var primaryItems = publicMenu.Where(item => item.Key == "home").ToList();
+    var connectionItems = publicMenu.Where(item => item.Key is "about" or "contact").ToList();
+    var groupedPublicKeys = new HashSet<string>(["home", "about", "contact", "services", "price", "assessment", "seminars", "articles", "gallery"], StringComparer.OrdinalIgnoreCase);
+    var otherPublicItems = publicMenu.Where(item => !groupedPublicKeys.Contains(item.Key)).ToList();
+    var serviceGroupActive = serviceItems.Any(IsMenuItemActive);
+    var resourceGroupActive = resourceItems.Any(IsMenuItemActive);
+    var connectionGroupActive = connectionItems.Any(IsMenuItemActive);
     var pageTitle = ViewData["SeoTitle"] as string;
     if (string.IsNullOrWhiteSpace(pageTitle))
         pageTitle = $"{ViewData["Title"]} | جمال رحیمی";
@@ -140,10 +158,70 @@
             <button class="public-menu-button" type="button" data-menu-toggle aria-expanded="false" aria-controls="public-nav" aria-label="باز کردن منو"><span></span><span></span><span></span></button>
 
             <nav class="public-nav" id="public-nav" data-mobile-nav aria-label="ناوبری اصلی">
-                @foreach (var item in publicMenu)
+                @foreach (var item in primaryItems.Where(item => item.Key == "home"))
                 {
-                    var isActive = item.Url.TrimEnd('/') == (currentPath ?? string.Empty) || (item.Key == "home" && string.IsNullOrEmpty(currentPath));
+                    var isActive = IsMenuItemActive(item);
                     <a class="@(isActive ? "is-active" : "")" href="@item.Url">@item.Title</a>
+                    @foreach (var child in item.Children)
+                    {
+                        <a class="public-nav-child" href="@child.Url">@child.Title</a>
+                    }
+                }
+
+                @if (serviceItems.Count > 0)
+                {
+                    <details class="public-nav-group" data-nav-dropdown>
+                        <summary class="@(serviceGroupActive ? "is-active" : "")">خدمات <span aria-hidden="true">⌄</span></summary>
+                        <div class="public-nav-dropdown">
+                            @foreach (var item in serviceItems)
+                            {
+                                <a class="@(IsMenuItemActive(item) ? "is-active" : "")" href="@item.Url">@item.Title</a>
+                                @foreach (var child in item.Children)
+                                {
+                                    <a class="public-nav-child" href="@child.Url">@child.Title</a>
+                                }
+                            }
+                        </div>
+                    </details>
+                }
+
+                @if (resourceItems.Count > 0)
+                {
+                    <details class="public-nav-group" data-nav-dropdown>
+                        <summary class="@(resourceGroupActive ? "is-active" : "")">آموزش و رسانه <span aria-hidden="true">⌄</span></summary>
+                        <div class="public-nav-dropdown">
+                            @foreach (var item in resourceItems)
+                            {
+                                <a class="@(IsMenuItemActive(item) ? "is-active" : "")" href="@item.Url">@item.Title</a>
+                                @foreach (var child in item.Children)
+                                {
+                                    <a class="public-nav-child" href="@child.Url">@child.Title</a>
+                                }
+                            }
+                        </div>
+                    </details>
+                }
+
+                @if (connectionItems.Count > 0)
+                {
+                    <details class="public-nav-group" data-nav-dropdown>
+                        <summary class="@(connectionGroupActive ? "is-active" : "")">درباره و ارتباط <span aria-hidden="true">⌄</span></summary>
+                        <div class="public-nav-dropdown">
+                            @foreach (var item in connectionItems)
+                            {
+                                <a class="@(IsMenuItemActive(item) ? "is-active" : "")" href="@item.Url">@item.Title</a>
+                                @foreach (var child in item.Children)
+                                {
+                                    <a class="public-nav-child" href="@child.Url">@child.Title</a>
+                                }
+                            }
+                        </div>
+                    </details>
+                }
+
+                @foreach (var item in otherPublicItems)
+                {
+                    <a class="@(IsMenuItemActive(item) ? "is-active" : "")" href="@item.Url">@item.Title</a>
                     @foreach (var child in item.Children)
                     {
                         <a class="public-nav-child" href="@child.Url">@child.Title</a>

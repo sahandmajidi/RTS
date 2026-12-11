@@ -18,6 +18,17 @@
     menuButton?.setAttribute("aria-expanded", "false");
   }));
 
+  const navDropdowns = nav?.querySelectorAll("[data-nav-dropdown]") ?? [];
+  document.addEventListener("click", (event) => {
+    navDropdowns.forEach((dropdown) => {
+      if (!dropdown.contains(event.target)) dropdown.open = false;
+    });
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    navDropdowns.forEach((dropdown) => { dropdown.open = false; });
+  });
+
   document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
     const isLight = root.dataset.theme === "light";
     root.dataset.theme = isLight ? "dark" : "light";
