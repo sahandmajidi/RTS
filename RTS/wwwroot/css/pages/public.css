@@ -83,7 +83,7 @@ body.public-body { min-height: 100vh; color: var(--public-text); background: var
 .public-stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
 .public-form .is-hidden { display: none !important; }
 .public-stat { padding: 18px; border: 1px solid var(--public-border); border-radius: 13px; background: var(--public-panel); }
-.public-stat strong { display: block; color: var(--public-accent); font-family: Arial, sans-serif; font-size: 1.7rem; }
+.public-stat strong { display: block; color: var(--public-accent); font-family: "RtsPersianDigits", Arial, sans-serif; font-size: 1.7rem; }
 .public-stat span { display: block; margin-top: 4px; color: var(--public-muted); font-size: .67rem; }
 .public-page-heading { padding: 62px 0 28px; border-bottom: 1px solid var(--public-border); }
 .public-page-heading h1 { margin: 11px 0 0; font-size: clamp(1.8rem, 4vw, 3.2rem); line-height: 1.45; }
@@ -260,7 +260,7 @@ body.public-body { min-height: 100vh; color: var(--public-text); background: var
 .tirche-result-list.full { grid-column: 1 / -1; }
 .tirche-result-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 65px; padding: 14px 18px; border: 1px solid var(--public-border); border-right: 3px solid var(--public-accent); border-radius: 12px; background: var(--public-panel); }
 .tirche-result-row span { color: var(--public-muted); font-size: .75rem; font-weight: 700; }
-.tirche-result-row strong { direction: ltr; text-align: left; color: var(--public-accent); font-family: Arial, sans-serif; font-size: clamp(1.45rem, 3vw, 2rem); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tirche-result-row strong { direction: ltr; text-align: left; color: var(--public-accent); font-family: "RtsPersianDigits", Arial, sans-serif; font-size: clamp(1.45rem, 3vw, 2rem); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tirche-guide { padding-top: 52px; padding-bottom: 76px; }
 .tirche-guide-heading, .tirche-table-heading { align-items: end; }
 .tirche-guide-heading h2, .tirche-table-heading h2 { margin: 8px 0 0; font-size: clamp(1.3rem, 3vw, 1.9rem); }

@@ -14,8 +14,16 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "RtsPersianDigits";
+  src: local("Segoe UI"), local("Tahoma"), local("Arial");
+  font-weight: 100 900;
+  unicode-range: U+0030-0039, U+0660-0669, U+06F0-06F9;
+}
+
 :root {
-  font-family: "Vazir", Tahoma, Arial, sans-serif;
+  font-family: "RtsPersianDigits", "Vazir", Tahoma, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
   color-scheme: dark;
   font-synthesis: none;
   text-rendering: optimizeLegibility;

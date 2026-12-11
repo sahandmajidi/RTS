@@ -102,7 +102,7 @@ body.admin-body { min-height: 100vh; color: var(--admin-text); background: var(-
 .stat-card { position: relative; min-height: 132px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; padding: 19px; border: 1px solid var(--admin-border); border-radius: 14px; background: var(--admin-surface); box-shadow: var(--admin-shadow); }
 .stat-card::after { content: ""; position: absolute; left: -24px; bottom: -34px; width: 100px; height: 100px; border: 1px solid rgba(255,88,102,.2); border-radius: 50%; }
 .stat-label { color: var(--admin-muted); font-size: .68rem; }
-.stat-value { color: var(--admin-text); font-family: Arial, sans-serif; font-size: 2rem; font-weight: 800; line-height: 1; direction: ltr; text-align: right; }
+.stat-value { color: var(--admin-text); font-family: "RtsPersianDigits", Arial, sans-serif; font-size: 2rem; font-weight: 800; line-height: 1; direction: ltr; text-align: right; }
 .stat-meta { color: var(--admin-accent); font-size: .62rem; }
 .admin-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, .6fr); gap: 18px; }
 .admin-grid.two-equal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -189,7 +189,7 @@ body.admin-body { min-height: 100vh; color: var(--admin-text); background: var(-
 .crm-funnel-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; padding: 16px 20px; }
 .crm-funnel-grid > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 12px; border: 1px solid var(--admin-border); border-radius: 9px; background: var(--admin-field); }
 .crm-funnel-grid span { color: var(--admin-muted); font-size: .65rem; }
-.crm-funnel-grid strong { color: var(--admin-accent); font-family: Arial, sans-serif; font-size: 1rem; }
+.crm-funnel-grid strong { color: var(--admin-accent); font-family: "RtsPersianDigits", Arial, sans-serif; font-size: 1rem; }
 .crm-leads-table { min-width: 850px; }
 .crm-leads-table td small { display: block; margin-top: 5px; color: var(--admin-muted); font-size: .59rem; }
 .crm-leads-table a:not(.admin-button), .crm-activity-content a { color: var(--admin-accent); }
