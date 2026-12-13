@@ -12,6 +12,27 @@
   --public-success: #7ed3a0;
 }
 
+/* Services landing page */
+.services-hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--public-border); background: radial-gradient(circle at 12% 18%, color-mix(in srgb, var(--public-accent) 15%, transparent), transparent 35%); }
+.services-hero-inner { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(30px, 6vw, 80px); padding-block: clamp(48px, 7vw, 90px); }
+.services-hero-copy h1 { margin: 20px 0 0; font-size: clamp(2rem, 4vw, 3.6rem); line-height: 1.45; }
+.services-hero-summary { max-width: 600px; margin-top: 20px; color: var(--public-muted); line-height: 2.1; }
+.services-hero-image { position: relative; min-width: 0; border: 1px solid var(--public-border); border-radius: 26px; overflow: hidden; background: var(--public-panel); box-shadow: 0 24px 70px rgba(0,0,0,.2); }
+.services-hero-image img { display: block; width: 100%; aspect-ratio: 1.25; object-fit: cover; }
+.services-image-label { position: absolute; inset-inline: 20px; bottom: 20px; padding: 14px 18px; border: 1px solid rgba(255,255,255,.25); border-radius: 14px; color: #fff; background: rgba(12,20,31,.8); font-size: .8rem; backdrop-filter: blur(12px); }
+.services-section-heading { margin: 30px 0 24px; scroll-margin-top: 100px; }
+.services-section-heading h2 { margin: 16px 0 8px; font-size: clamp(1.5rem, 3vw, 2.3rem); }
+.services-section-heading > p:last-child { color: var(--public-muted); line-height: 1.9; }
+.services-grid .public-card { display: flex; flex-direction: column; padding: 28px; border-radius: 20px; transition: transform .2s ease, border-color .2s ease; }
+.services-grid .public-card:hover { transform: translateY(-4px); border-color: var(--public-accent); }
+.services-grid .public-card .public-button { align-self: flex-start; margin-top: auto; }
+.services-grid .public-card-icon { width: 50px; height: 50px; border-radius: 14px; }
+@media (max-width: 760px) {
+  .services-hero-inner { grid-template-columns: 1fr; }
+  .services-hero-image img { aspect-ratio: 1.5; }
+}
+@media (prefers-reduced-motion: reduce) { .services-grid .public-card { transition: none; } }
+
 [data-theme="light"] {
   --public-bg: #f4f6f8;
   --public-surface: #fff;

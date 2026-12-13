@@ -1,11 +1,21 @@
 @page "/services"
 @model RTS.Pages.Public.ServicesModel
 
-<section class="public-page-heading">
-    <div class="public-container">
+<section class="services-hero">
+    <div class="public-container services-hero-inner">
+        <div class="services-hero-copy">
         <p class="public-kicker">منتورینگ اجرایی و توسعه کارخانه‌های تیرچه</p>
         <h1>@Model.PageContent.Heading</h1>
-        <p>@Model.PageContent.Summary</p>
+        <p class="services-hero-summary">@Model.PageContent.Summary</p>
+        <div class="public-actions">
+            <a class="public-button" href="#services-list">مشاهده خدمات</a>
+            <a class="public-button secondary" href="/assessment">ارزیابی اولیه کارخانه</a>
+        </div>
+        </div>
+        <div class="services-hero-image">
+            <img src="~/Image/services.webp" alt="خدمات منتورینگ و توسعه کارخانه‌های تیرچه" />
+            <span class="services-image-label">همراه شما در مسیر بهبود و توسعه</span>
+        </div>
     </div>
 </section>
 
@@ -21,7 +31,12 @@
         <br/>
     }
 
-    <section class="public-card-grid">
+    <div class="services-section-heading" id="services-list">
+        <p class="public-kicker">مسیر همکاری</p>
+        <h2>خدمات متناسب با نیاز کارخانه شما</h2>
+        <p>با شناخت چالش‌های کارخانه، مسیر مناسب بهبود را انتخاب کنید.</p>
+    </div>
+    <section class="public-card-grid services-grid">
         @foreach (var package in Model.Packages)
         {
             <article class="public-card">
