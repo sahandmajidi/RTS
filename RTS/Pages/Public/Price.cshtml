@@ -132,8 +132,7 @@
                     <div class="tirche-result-row"><span>برآورد قیمت هر شاخه (تومان)</span><strong data-result="piece">—</strong></div>
                     <div class="tirche-result-row"><span>برآورد کل سفارش (تومان)</span><strong data-result="total">—</strong></div>
                 </div>
-                <p class="public-note full is-hidden" data-role="estimate-note">هر سه مبلغ به بالاترین هزار تومان گرد شده‌اند. برای ذخیرهٔ برآورد، دکمه را بزنید.</p>
-                <button class="public-button full" type="submit" data-role="calculate-submit">ذخیرهٔ برآورد</button>
+                <p class="public-note full is-hidden" data-role="estimate-note">هر سه مبلغ به بالاترین هزار تومان گرد شده‌اند.</p>
             </form>
         }
 
@@ -283,10 +282,8 @@
                 reinforcement1Valid && reinforcement2Valid;
             const preview = form.querySelector("#tirche-estimate-preview");
             const note = form.querySelector('[data-role="estimate-note"]');
-            const submit = form.querySelector('[data-role="calculate-submit"]');
             preview.classList.toggle("is-hidden", !isReady);
             note.classList.toggle("is-hidden", !isReady);
-            submit.disabled = !isReady;
             if (!isReady) {
                 for (const key of ["meter", "piece", "total"])
                     form.querySelector(`[data-result="${key}"]`).textContent = "—";
@@ -310,7 +307,7 @@
             }
             update();
         });
-        form.addEventListener("submit", () => numericFields.forEach(field => { field.value = asciiDigits(field.value); }));
+        form.addEventListener("submit", event => event.preventDefault());
         form.addEventListener("change", event => {
             if (event.target.matches('[data-role="reinforcement1"]') && !event.target.value) {
                 form.querySelector('[data-role="reinforcement1-percent"]').value = "0";
