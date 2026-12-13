@@ -148,7 +148,7 @@ public sealed class PriceModel(IRtsPricingService pricingService) : PublicPageMo
         public string BottomRebarCode { get; set; } = "REBAR-10";
         public string TopRebarCode { get; set; } = "REBAR-10";
         public string ZigzagCode { get; set; } = "ZIGZAG-DOUBLE-4.5";
-        public string HeelCode { get; set; } = "HEEL-14";
+        public string HeelCode { get; set; } = string.Empty;
         public string Reinforcement1Code { get; set; } = string.Empty;
         public int Reinforcement1Percent { get; set; }
         public string Reinforcement2Code { get; set; } = string.Empty;
