@@ -28,8 +28,8 @@
             <form method="post" asp-page-handler="Calculate" class="public-form" id="tirche-estimate-form">
                 <div asp-validation-summary="ModelOnly" class="public-status full" role="alert"></div>
 
-                <label class="public-field"><span>طول هر تیرچه، متر</span><input asp-for="Input.LengthMeters" type="number" min="1" max="12" step="any" data-role="length" /><span asp-validation-for="Input.LengthMeters"></span></label>
-                <label class="public-field"><span>تعداد تیرچه</span><input asp-for="Input.Quantity" type="number" min="1" max="500" data-role="quantity" /><span asp-validation-for="Input.Quantity"></span></label>
+                <label class="public-field"><span>طول هر تیرچه، متر</span><input asp-for="Input.LengthMeters" type="text" inputmode="decimal" data-role="length" /><span asp-validation-for="Input.LengthMeters"></span></label>
+                <label class="public-field"><span>تعداد تیرچه</span><input asp-for="Input.Quantity" type="text" inputmode="numeric" data-role="quantity" /><span asp-validation-for="Input.Quantity"></span></label>
                 <label class="public-field">
                     <span>میلگرد پایین (دو شاخه)</span>
                     <select asp-for="Input.BottomRebarCode" data-role="bottom-rebar">
@@ -60,7 +60,7 @@
                         {
                             <option value="@option.Code" selected="@(Model.Input.ZigzagCode == option.Code)"
                                     data-amount="@Model.ZigzagPricePerKilogram.ToString(CultureInfo.InvariantCulture)"
-                                    data-kilograms="@option.KilogramsPerTirche.ToString(CultureInfo.InvariantCulture)">@option.Title</option>
+                                    data-kilograms="@option.KilogramsPerTirche.ToString(CultureInfo.InvariantCulture)">@PriceModel.PersianDigits(option.Title)</option>
                         }
                     </select>
                     <span asp-validation-for="Input.ZigzagCode"></span>
@@ -70,7 +70,7 @@
                     <select asp-for="Input.TrussHeightCode" data-role="height">
                         @foreach (var option in Model.TrussHeightOptions)
                         {
-                            <option value="@option.Code" selected="@(Model.Input.TrussHeightCode == option.Code)" data-factor="@option.Factor.ToString(CultureInfo.InvariantCulture)">@option.Title</option>
+                            <option value="@option.Code" selected="@(Model.Input.TrussHeightCode == option.Code)" data-factor="@option.Factor.ToString(CultureInfo.InvariantCulture)">@PriceModel.PersianDigits(option.Title)</option>
                         }
                     </select>
                     <span asp-validation-for="Input.TrussHeightCode"></span>
@@ -81,7 +81,7 @@
                         <option value="">انتخاب پاشنه</option>
                         @foreach (var option in Model.HeelOptions)
                         {
-                            <option value="@option.Code" selected="@(Model.Input.HeelCode == option.Code)" data-amount="@option.Amount.ToString(CultureInfo.InvariantCulture)">@option.Title</option>
+                            <option value="@option.Code" selected="@(Model.Input.HeelCode == option.Code)" data-amount="@option.Amount.ToString(CultureInfo.InvariantCulture)">@PriceModel.PersianDigits(option.Title)</option>
                         }
                     </select>
                     <span asp-validation-for="Input.HeelCode"></span>
@@ -214,15 +214,15 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr><td>۱ تا ۳</td><td>۱٫۰۱</td><td dir="ltr">2Φ8</td><td dir="ltr">Φ8</td><td>—</td><td dir="ltr">2Φ4.7</td><td>—</td></tr>
-                    <tr><td>۳٫۱ تا ۴</td><td>۱٫۵۷</td><td dir="ltr">2Φ10</td><td dir="ltr">Φ8</td><td>—</td><td dir="ltr">2Φ4.7</td><td>—</td></tr>
-                    <tr><td>۴٫۱ تا ۴٫۷</td><td>۲٫۲۶</td><td dir="ltr">2Φ12</td><td dir="ltr">Φ8</td><td>—</td><td dir="ltr">2Φ4.7</td><td>—</td></tr>
-                    <tr><td>۴٫۸ تا ۵٫۲</td><td>۲٫۷۶</td><td dir="ltr">2Φ12</td><td dir="ltr">Φ8</td><td dir="ltr">Φ8</td><td dir="ltr">2Φ4.7</td><td>—</td></tr>
-                    <tr><td>۵٫۳ تا ۵٫۸</td><td>۳٫۰۵</td><td dir="ltr">2Φ12</td><td dir="ltr">Φ10</td><td dir="ltr">Φ10</td><td dir="ltr">2Φ4.7</td><td>—</td></tr>
-                    <tr><td>۵٫۹ تا ۶٫۲</td><td>۳٫۳۹</td><td dir="ltr">2Φ12</td><td dir="ltr">Φ10</td><td dir="ltr">Φ12</td><td dir="ltr">2Φ5</td><td>—</td></tr>
-                    <tr><td>۶٫۳ تا ۶٫۵</td><td>۴٫۲۶</td><td dir="ltr">2Φ12</td><td dir="ltr">Φ10</td><td dir="ltr">Φ14</td><td dir="ltr">2Φ5</td><td>—</td></tr>
-                    <tr><td>۶٫۶ تا ۷</td><td>۴٫۶۱</td><td dir="ltr">2Φ14</td><td dir="ltr">Φ12</td><td dir="ltr">Φ14</td><td dir="ltr">2Φ5</td><td>—</td></tr>
-                    <tr><td>۷٫۱ تا ۷٫۹</td><td>۷٫۶</td><td dir="ltr">2Φ12</td><td dir="ltr">Φ12</td><td dir="ltr">Φ14</td><td dir="ltr">2Φ5</td><td>اجرای دوبل</td></tr>
+                    <tr><td>۱ تا ۳</td><td>۱٫۰۱</td><td dir="ltr">۲Φ۸</td><td dir="ltr">Φ۸</td><td>—</td><td dir="ltr">۲Φ۴.۷</td><td>—</td></tr>
+                    <tr><td>۳٫۱ تا ۴</td><td>۱٫۵۷</td><td dir="ltr">۲Φ۱۰</td><td dir="ltr">Φ۸</td><td>—</td><td dir="ltr">۲Φ۴.۷</td><td>—</td></tr>
+                    <tr><td>۴٫۱ تا ۴٫۷</td><td>۲٫۲۶</td><td dir="ltr">۲Φ۱۲</td><td dir="ltr">Φ۸</td><td>—</td><td dir="ltr">۲Φ۴.۷</td><td>—</td></tr>
+                    <tr><td>۴٫۸ تا ۵٫۲</td><td>۲٫۷۶</td><td dir="ltr">۲Φ۱۲</td><td dir="ltr">Φ۸</td><td dir="ltr">Φ۸</td><td dir="ltr">۲Φ۴.۷</td><td>—</td></tr>
+                    <tr><td>۵٫۳ تا ۵٫۸</td><td>۳٫۰۵</td><td dir="ltr">۲Φ۱۲</td><td dir="ltr">Φ۱۰</td><td dir="ltr">Φ۱۰</td><td dir="ltr">۲Φ۴.۷</td><td>—</td></tr>
+                    <tr><td>۵٫۹ تا ۶٫۲</td><td>۳٫۳۹</td><td dir="ltr">۲Φ۱۲</td><td dir="ltr">Φ۱۰</td><td dir="ltr">Φ۱۲</td><td dir="ltr">۲Φ۵</td><td>—</td></tr>
+                    <tr><td>۶٫۳ تا ۶٫۵</td><td>۴٫۲۶</td><td dir="ltr">۲Φ۱۲</td><td dir="ltr">Φ۱۰</td><td dir="ltr">Φ۱۴</td><td dir="ltr">۲Φ۵</td><td>—</td></tr>
+                    <tr><td>۶٫۶ تا ۷</td><td>۴٫۶۱</td><td dir="ltr">۲Φ۱۴</td><td dir="ltr">Φ۱۲</td><td dir="ltr">Φ۱۴</td><td dir="ltr">۲Φ۵</td><td>—</td></tr>
+                    <tr><td>۷٫۱ تا ۷٫۹</td><td>۷٫۶</td><td dir="ltr">۲Φ۱۲</td><td dir="ltr">Φ۱۲</td><td dir="ltr">Φ۱۴</td><td dir="ltr">۲Φ۵</td><td>اجرای دوبل</td></tr>
                 </tbody>
             </table>
         </div>
@@ -245,6 +245,10 @@
     (() => {
         const form = document.getElementById("tirche-estimate-form");
         if (!form) return;
+        const numericFields = [...form.querySelectorAll('[data-role="length"], [data-role="quantity"]')];
+        const asciiDigits = value => value.replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) - (digit <= '٩' ? 0x660 : 0x6f0))).replace(/٫/g, '.');
+        const persianDigits = value => value.replace(/[0-9٠-٩]/g, digit => '۰۱۲۳۴۵۶۷۸۹'[digit >= '٠' ? digit.charCodeAt(0) - 0x660 : Number(digit)]);
+        numericFields.forEach(field => { field.value = persianDigits(field.value); });
         const getRate = role => {
             const select = form.querySelector(`[data-role="${role}"]`);
             const option = select?.selectedOptions[0];
@@ -264,8 +268,8 @@
         const update = () => {
             const reinforcement1Valid = syncReinforcement(1);
             const reinforcement2Valid = syncReinforcement(2);
-            const length = Number(form.querySelector('[data-role="length"]').value);
-            const quantity = Number(form.querySelector('[data-role="quantity"]').value);
+            const length = Number(asciiDigits(form.querySelector('[data-role="length"]').value));
+            const quantity = Number(asciiDigits(form.querySelector('[data-role="quantity"]').value));
             const zigzagSelect = form.querySelector('[data-role="zigzag"]');
             const zigzagOption = zigzagSelect.selectedOptions[0];
             const kilogramsPerTirche = Number(zigzagOption?.dataset.kilograms || 0);
@@ -298,7 +302,15 @@
                     : "—";
             }
         };
-        form.addEventListener("input", update);
+        form.addEventListener("input", event => {
+            if (numericFields.includes(event.target)) {
+                const position = event.target.selectionStart;
+                event.target.value = persianDigits(event.target.value);
+                event.target.setSelectionRange(position, position);
+            }
+            update();
+        });
+        form.addEventListener("submit", () => numericFields.forEach(field => { field.value = asciiDigits(field.value); }));
         form.addEventListener("change", event => {
             if (event.target.matches('[data-role="reinforcement1"]') && !event.target.value) {
                 form.querySelector('[data-role="reinforcement1-percent"]').value = "0";

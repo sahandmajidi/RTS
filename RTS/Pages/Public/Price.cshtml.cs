@@ -120,14 +120,21 @@ public sealed class PriceModel(IRtsPricingService pricingService) : PublicPageMo
 
     public sealed record ZigzagOption(string Code, string Title, decimal KilogramsPerTirche);
 
+    public static string PersianDigits(string value) => string.Concat(value.Select(c => c switch
+    {
+        >= '0' and <= '9' => (char)('۰' + c - '0'),
+        >= '٠' and <= '٩' => (char)('۰' + c - '٠'),
+        _ => c
+    }));
+
     public string RebarDisplayTitle(PricingOption option)
     {
         const string prefix = "REBAR-";
         if (option.Code.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) &&
             int.TryParse(option.Code.AsSpan(prefix.Length), NumberStyles.Integer, CultureInfo.InvariantCulture, out var size))
-            return $"میلگرد سایز {size}";
+            return PersianDigits($"میلگرد سایز {size}");
 
-        return option.Title;
+        return PersianDigits(option.Title);
     }
 
     public sealed class CalculatorInput
