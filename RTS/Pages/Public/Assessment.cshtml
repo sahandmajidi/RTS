@@ -49,7 +49,7 @@
             <section class="public-form-card">
                 <p class="public-kicker">FACTORY CHECKUP</p>
                 <h2>ارزیابی وضعیت مجموعه</h2>
-                <p>پرسشنامه در @Model.Questionnaire.Sections.Count مرحله تکمیل می‌شود و شش حوزه‌ی مدیریت، برنامه‌ریزی تولید، کنترل کیفیت، انبار، نیروی انسانی و مالی را مرور می‌کند. پاسخ‌ها برای محاسبه‌ی نتیجه‌ی اولیه و پیگیری همین درخواست استفاده می‌شوند.</p>
+                <p>این پرسشنامه شامل @Model.QuestionCount سؤال در @Model.Questionnaire.Sections.Count بخش است. برای هر سؤال، وضعیت کارگاه را از ۱ (ضعیف) تا ۵ (منظم و قابل اتکا) انتخاب کنید.</p>
                 @if (!string.IsNullOrWhiteSpace(Model.LookupMessage))
                 {
                     <div class="public-note" role="status">@Model.LookupMessage</div>
@@ -171,6 +171,12 @@
                 const progress = form.querySelector('[data-assessment-progress]');
                 const title = form.querySelector('[data-assessment-step-title]');
                 let activeIndex = 0;
+                const validateStep = step => {
+                    const invalid = [...step.querySelectorAll('input, select, textarea')].find(input => !input.checkValidity());
+                    if (!invalid) return true;
+                    invalid.reportValidity();
+                    return false;
+                };
 
                 const showStep = (index) => {
                     activeIndex = Math.max(0, Math.min(index, steps.length - 1));
@@ -190,10 +196,7 @@
 
                 form.querySelectorAll('[data-assessment-next]').forEach(button => button.addEventListener('click', () => {
                     const step = steps[activeIndex];
-                    if (!step.checkValidity()) {
-                        step.reportValidity();
-                        return;
-                    }
+                    if (!validateStep(step)) return;
                     showStep(activeIndex + 1);
                     steps[activeIndex].querySelector('input, select, button')?.focus();
                 }));
@@ -203,9 +206,8 @@
                 form.addEventListener('submit', event => {
                     for (let index = 0; index < steps.length; index++) {
                         showStep(index);
-                        if (!steps[index].checkValidity()) {
+                        if (!validateStep(steps[index])) {
                             event.preventDefault();
-                            steps[index].reportValidity();
                             return;
                         }
                     }

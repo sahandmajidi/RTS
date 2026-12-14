@@ -73,6 +73,7 @@ using (var scope = app.Services.CreateScope())
     RtsMenuSeeder.Seed(db);
     RtsContentSeeder.Seed(db);
     RtsAssessmentSeeder.Seed(db);
+    RtsDiagnosticSeeder.Seed(db);
     RtsCmsSeeder.Seed(db);
     RtsPricingSeeder.Seed(db);
 }

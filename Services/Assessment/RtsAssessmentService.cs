@@ -71,7 +71,8 @@ public sealed class RtsAssessmentService(IDb db) : IRtsAssessmentService
     }
 
     public AssessmentTemplate GetTemplateForManagement() => db.Query<AssessmentTemplate>()
-        .OrderBy(item => item.Id)
+        .OrderByDescending(item => item.IsPublished)
+        .ThenByDescending(item => item.Id)
         .FirstOrDefault() ?? new AssessmentTemplate();
 
     public IReadOnlyList<AssessmentSection> GetSectionsForManagement()
@@ -203,6 +204,8 @@ public sealed class RtsAssessmentService(IDb db) : IRtsAssessmentService
             .OrderBy(item => item.SortOrder)
             .ThenBy(item => item.Id)
             .ToList();
+        if (template.Code == "factory-diagnostic-30" && questions.Count != 30)
+            return AssessmentSubmitOutcome.Failure("پرسشنامه باید شامل ۳۰ سؤال فعال باشد؛ لطفاً با مدیر سایت تماس بگیرید.");
         var answersByQuestion = request.Answers.GroupBy(item => item.QuestionId).ToList();
         if (answersByQuestion.Any(group => group.Count() != 1))
             return AssessmentSubmitOutcome.Failure("یک سؤال بیش از یک بار پاسخ داده شده است.");
@@ -211,7 +214,7 @@ public sealed class RtsAssessmentService(IDb db) : IRtsAssessmentService
         var activeQuestionIds = questions.Select(item => item.Id).ToHashSet();
         if (answerInputByQuestion.Keys.Any(id => !activeQuestionIds.Contains(id)))
             return AssessmentSubmitOutcome.Failure("پرسشنامه تغییر کرده است؛ صفحه را تازه‌سازی و دوباره ارسال کنید.");
-        if (questions.Any(question => question.IsRequired &&
+        if (questions.Any(question => (question.IsRequired || template.Code == "factory-diagnostic-30") &&
                                       (!answerInputByQuestion.TryGetValue(question.Id, out var answer) || answer.OptionId is null)))
             return AssessmentSubmitOutcome.Failure("به همه سؤال‌های الزامی پاسخ دهید.");
 
@@ -233,6 +236,7 @@ public sealed class RtsAssessmentService(IDb db) : IRtsAssessmentService
             if (!selectedOptions.TryGetValue(answer.OptionId!.Value, out var option) ||
                 !questionById.TryGetValue(answer.QuestionId, out var question) ||
                 option.AssessmentQuestionId != question.Id ||
+                (template.Code == "factory-diagnostic-30" && option.Score is not (1 or 3 or 5)) ||
                 !sectionById.TryGetValue(question.AssessmentSectionId, out var section))
             {
                 return AssessmentSubmitOutcome.Failure("یکی از پاسخ‌ها معتبر نیست؛ صفحه را تازه‌سازی و دوباره ارسال کنید.");
@@ -252,7 +256,7 @@ public sealed class RtsAssessmentService(IDb db) : IRtsAssessmentService
                     AssessmentSectionId = section.Id,
                     SectionTitleSnapshot = section.Title,
                     ScoreAverage = decimal.Round(average, 2, MidpointRounding.AwayFromZero),
-                    Percent = decimal.Round(average / 5m * 100m, 2, MidpointRounding.AwayFromZero),
+                    Percent = decimal.Round((template.Code == "factory-diagnostic-30" ? (average - 1m) / 4m : average / 5m) * 100m, 2, MidpointRounding.AwayFromZero),
                     SectionWeight = section.Weight
                 };
             })
@@ -261,8 +265,9 @@ public sealed class RtsAssessmentService(IDb db) : IRtsAssessmentService
         if (sectionScores.Count == 0 || sectionScores.Sum(item => item.SectionWeight) <= 0)
             return AssessmentSubmitOutcome.Failure("برای محاسبه نتیجه، دست‌کم به یک سؤال پاسخ دهید.");
 
-        var overallPercent = sectionScores.Sum(item => item.Percent * item.SectionWeight) /
-                             sectionScores.Sum(item => item.SectionWeight);
+        var overallPercent = template.Code == "factory-diagnostic-30"
+            ? (scoredAnswers.Sum(item => item.Option.Score) - 30m) / 1.2m
+            : sectionScores.Sum(item => item.Percent * item.SectionWeight) / sectionScores.Sum(item => item.SectionWeight);
         overallPercent = decimal.Round(overallPercent, 2, MidpointRounding.AwayFromZero);
         var resultTitle = overallPercent < template.NeedsAttentionBelowPercent
             ? "نیازمند بررسی و اقدام"
@@ -281,7 +286,7 @@ public sealed class RtsAssessmentService(IDb db) : IRtsAssessmentService
             BusinessType = request.BusinessType.Trim(),
             MonthlyCapacity = request.MonthlyCapacity,
             YearsOperating = request.YearsOperating,
-            OverallScore = decimal.Round(overallPercent / 20m, 2, MidpointRounding.AwayFromZero),
+            OverallScore = decimal.Round(scoredAnswers.Sum(item => item.Option.Score * item.Question.Weight) / scoredAnswers.Sum(item => item.Question.Weight), 2, MidpointRounding.AwayFromZero),
             OverallPercent = overallPercent,
             ResultTitle = resultTitle,
             SubmittedAtUtc = DateTime.UtcNow
