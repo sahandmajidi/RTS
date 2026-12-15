@@ -62,6 +62,8 @@
                         <span data-assessment-step-title>اطلاعات کارخانه</span>
                     </div>
 
+                    <progress class="assessment-progress-bar" data-assessment-progress-bar value="1" max="@Model.StepCount" aria-label="پیشرفت ارزیابی"></progress>
+
                     <section class="assessment-step" data-assessment-step data-step-title="اطلاعات کارخانه">
                         <h3>درباره مجموعه</h3>
                         <p>اطلاعات پایه کمک می‌کند نتیجه در زمینه فعالیت شما بررسی شود.</p>
@@ -170,6 +172,7 @@
                 const steps = [...form.querySelectorAll('[data-assessment-step]')];
                 const progress = form.querySelector('[data-assessment-progress]');
                 const title = form.querySelector('[data-assessment-step-title]');
+                const progressBar = form.querySelector('[data-assessment-progress-bar]');
                 let activeIndex = 0;
                 const validateStep = step => {
                     const invalid = [...step.querySelectorAll('input, select, textarea')].find(input => !input.checkValidity());
@@ -192,6 +195,8 @@
                     });
                     progress.textContent = `مرحله ${activeIndex + 1} از ${steps.length}`;
                     title.textContent = steps[activeIndex].dataset.stepTitle;
+                    progressBar.max = steps.length;
+                    progressBar.value = activeIndex + 1;
                 };
 
                 form.querySelectorAll('[data-assessment-next]').forEach(button => button.addEventListener('click', () => {
