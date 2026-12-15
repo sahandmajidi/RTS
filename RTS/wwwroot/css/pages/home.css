@@ -409,3 +409,5 @@ h1 em::after { content: ""; position: absolute; right: 2px; bottom: 0; width: 10
   .site-dialog { padding: 28px 20px; }
   .dialog-close { top: 14px; left: 14px; }
 }
+
+img.brand-mark { display: block; width: 52px; height: 52px; flex: none; object-fit: contain; border: 0; border-radius: 0; }

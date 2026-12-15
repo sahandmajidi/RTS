@@ -76,3 +76,5 @@ body.auth-body { min-height: 100vh; color: var(--auth-text); background: var(--a
   .auth-panel-header { margin-bottom: 42px; }
   .auth-panel h2 { font-size: 1.7rem; }
 }
+
+img.auth-brand-mark { display: block; width: 52px; height: 52px; flex: none; object-fit: contain; border: 0; border-radius: 0; }
