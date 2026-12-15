@@ -171,7 +171,7 @@
                 @if (serviceItems.Count > 0)
                 {
                     <details class="public-nav-group" data-nav-dropdown>
-                        <summary class="@(serviceGroupActive ? "is-active" : "")">خدمات <span aria-hidden="true">⌄</span></summary>
+                        <summary class="@(serviceGroupActive ? "is-active" : "")">خدمات <span class="nav-chevron" aria-hidden="true"></span></summary>
                         <div class="public-nav-dropdown">
                             @foreach (var item in serviceItems)
                             {
@@ -188,7 +188,7 @@
                 @if (resourceItems.Count > 0)
                 {
                     <details class="public-nav-group" data-nav-dropdown>
-                        <summary class="@(resourceGroupActive ? "is-active" : "")">آموزش و رسانه <span aria-hidden="true">⌄</span></summary>
+                        <summary class="@(resourceGroupActive ? "is-active" : "")">آموزش و رسانه <span class="nav-chevron" aria-hidden="true"></span></summary>
                         <div class="public-nav-dropdown">
                             @foreach (var item in resourceItems)
                             {
@@ -205,7 +205,7 @@
                 @if (connectionItems.Count > 0)
                 {
                     <details class="public-nav-group" data-nav-dropdown>
-                        <summary class="@(connectionGroupActive ? "is-active" : "")">درباره و ارتباط <span aria-hidden="true">⌄</span></summary>
+                        <summary class="@(connectionGroupActive ? "is-active" : "")">درباره و ارتباط <span class="nav-chevron" aria-hidden="true"></span></summary>
                         <div class="public-nav-dropdown">
                             @foreach (var item in connectionItems)
                             {
@@ -242,7 +242,7 @@
 
     <footer class="public-footer">
         <div class="public-container public-footer-grid">
-            <div><strong>Rahimi Tircheh System</strong><p>مسیرهای دقیق برای ساختن کارخانه‌ای که به سیستم متکی است.</p></div>
+            <div class="public-footer-brand"><strong>Rahimi Tircheh System</strong><p>مسیرهای دقیق برای ساختن کارخانه‌ای که به سیستم متکی است.</p></div>
             <div><strong>مسیرهای سریع</strong><a href="/services">خدمات منتورینگ کارخانه</a><a href="/price">محاسبه قیمت تیرچه</a><a href="/assessment">ارزیابی کارخانه</a><a href="/seminars">سمینارهای تیرچه صنعتی</a></div>
             <div><strong>دانش و ارتباط</strong><a href="/about">درباره جمال رحیمی</a>@if (hasPublishedArticles){<a href="/articles">مقالات تیرچه صنعتی</a>}@if (hasPublishedGalleryItems){<a href="/gallery">گالری تجربه‌ها</a>}<a href="/contact">مشاوره اولیه و ثبت درخواست همکاری</a><a href="/privacy">حریم خصوصی</a></div>
         </div>

@@ -8,16 +8,20 @@
   syncHeader();
   window.addEventListener("scroll", syncHeader, { passive: true });
 
-  menuButton?.addEventListener("click", () => {
-    const isOpen = nav?.classList.toggle("is-open") ?? false;
-    menuButton.setAttribute("aria-expanded", String(isOpen));
+  const setMenuOpen = (isOpen) => {
+    nav?.classList.toggle("is-open", isOpen);
+    menuButton?.setAttribute("aria-expanded", String(isOpen));
+    menuButton?.setAttribute("aria-label", isOpen ? "بستن منو" : "باز کردن منو");
+    if (!isOpen) nav?.querySelectorAll("[data-nav-dropdown]").forEach((dropdown) => { dropdown.open = false; });
+  };
+  menuButton?.addEventListener("click", () => setMenuOpen(!nav?.classList.contains("is-open")));
+  nav?.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => setMenuOpen(false)));
+  document.addEventListener("click", (event) => {
+    if (nav?.classList.contains("is-open") && !nav.contains(event.target) && !menuButton?.contains(event.target)) setMenuOpen(false);
   });
-
-  nav?.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => {
-    nav.classList.remove("is-open");
-    menuButton?.setAttribute("aria-expanded", "false");
-  }));
-
+  window.matchMedia("(min-width: 681px)").addEventListener("change", (event) => {
+    if (event.matches) setMenuOpen(false);
+  });
   const navDropdowns = nav?.querySelectorAll("[data-nav-dropdown]") ?? [];
   document.addEventListener("click", (event) => {
     navDropdowns.forEach((dropdown) => {
@@ -27,6 +31,7 @@
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
     navDropdowns.forEach((dropdown) => { dropdown.open = false; });
+    if (nav?.classList.contains("is-open")) { setMenuOpen(false); menuButton?.focus(); }
   });
 
   document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {

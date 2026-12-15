@@ -51,7 +51,7 @@
                 @if (serviceItems.Count > 0)
                 {
                     <details class="main-nav-group" data-nav-dropdown>
-                        <summary class="@(serviceGroupActive ? "is-active" : "")">خدمات <span aria-hidden="true">⌄</span></summary>
+                        <summary class="@(serviceGroupActive ? "is-active" : "")">خدمات <span class="nav-chevron" aria-hidden="true"></span></summary>
                         <div class="main-nav-dropdown">
                             @foreach (var item in serviceItems)
                             {
@@ -68,7 +68,7 @@
                 @if (resourceItems.Count > 0)
                 {
                     <details class="main-nav-group" data-nav-dropdown>
-                        <summary class="@(resourceGroupActive ? "is-active" : "")">آموزش و رسانه <span aria-hidden="true">⌄</span></summary>
+                        <summary class="@(resourceGroupActive ? "is-active" : "")">آموزش و رسانه <span class="nav-chevron" aria-hidden="true"></span></summary>
                         <div class="main-nav-dropdown">
                             @foreach (var item in resourceItems)
                             {
@@ -85,7 +85,7 @@
                 @if (connectionItems.Count > 0)
                 {
                     <details class="main-nav-group" data-nav-dropdown>
-                        <summary class="@(connectionGroupActive ? "is-active" : "")">درباره و ارتباط <span aria-hidden="true">⌄</span></summary>
+                        <summary class="@(connectionGroupActive ? "is-active" : "")">درباره و ارتباط <span class="nav-chevron" aria-hidden="true"></span></summary>
                         <div class="main-nav-dropdown">
                             @foreach (var item in connectionItems)
                             {
