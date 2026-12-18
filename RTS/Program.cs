@@ -136,6 +136,23 @@ app.UseStaticFiles(new StaticFileOptions
     }
 });
 
+app.Use(async (context, next) =>
+{
+    var extension = Path.GetExtension(context.Request.Path.Value ?? string.Empty);
+    var isStaticAsset = extension is ".css" or ".js" or ".png" or ".webp" or ".ico" or ".svg" or ".woff" or ".woff2";
+    if (context.Request.Query.ContainsKey("v") && isStaticAsset)
+    {
+        context.Response.OnStarting(() =>
+        {
+            if (context.Response.StatusCode == StatusCodes.Status200OK)
+                context.Response.Headers["Cache-Control"] = "public,max-age=31536000,immutable";
+            return Task.CompletedTask;
+        });
+    }
+
+    await next();
+});
+
 app.UseRouting();
 
 app.UseAuthorization();
