@@ -1,9 +1,11 @@
 User-agent: *
 Allow: /
+
+# Keep private administration pages out of search crawling. This is not access control.
 Disallow: /App/
 Disallow: /app/
-Disallow: /login
-Disallow: /Login
+
+# Allow crawlers to read the login page's noindex directive.
 Disallow: /Logout
 Disallow: /logout
 
