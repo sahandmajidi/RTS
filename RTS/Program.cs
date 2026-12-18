@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.CookiePolicy;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.Extensions.FileProviders;
 using Persistence;
 using RTS.Infrastructure;
 using Services;
@@ -121,14 +122,17 @@ app.Use(async (context, next) =>
     await next();
 });
 
+var webRootPath = app.Environment.WebRootPath ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot");
+var uploadedMediaPath = Path.Combine(webRootPath, "uploads", "media");
+Directory.CreateDirectory(uploadedMediaPath);
+
 app.UseStaticFiles(new StaticFileOptions
 {
+    FileProvider = new PhysicalFileProvider(uploadedMediaPath),
+    RequestPath = "/uploads/media",
     OnPrepareResponse = context =>
     {
-        if (context.Context.Request.Path.StartsWithSegments("/uploads/media"))
-            context.Context.Response.Headers["Cache-Control"] = "public,max-age=31536000,immutable";
-        else if (context.Context.Request.Query.ContainsKey("v"))
-            context.Context.Response.Headers["Cache-Control"] = "public,max-age=31536000,immutable";
+        context.Context.Response.Headers["Cache-Control"] = "public,max-age=31536000,immutable";
     }
 });
 

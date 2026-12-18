@@ -11,6 +11,7 @@
         canonical = $"https://jamalrahimi.com{Context.Request.PathBase}{Context.Request.Path}";
     var robots = ViewData["Robots"] as string ?? "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1";
     var skipTarget = ViewData["SkipTarget"] as string ?? "main-content";
+    var preloadImage = ViewData["PreloadImage"] as string;
     var schema = new Dictionary<string, object>
     {
         ["@context"] = "https://schema.org",
@@ -55,6 +56,11 @@
     <link rel="icon" type="image/x-icon" href="~/favicon.ico" asp-append-version="true" />
     <link rel="icon" type="image/png" sizes="32x32" href="~/favicon-32.png" asp-append-version="true" />
     <link rel="apple-touch-icon" sizes="180x180" href="~/favicon-180.png" asp-append-version="true" />
+    <link rel="preload" href="~/fonts/vazir/Vazir.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    @if (!string.IsNullOrWhiteSpace(preloadImage))
+    {
+        <link rel="preload" href="@preloadImage" as="image" type="image/webp" fetchpriority="high" />
+    }
     <meta name="description" content="@description" />
     <meta name="robots" content="@robots" />
     <link rel="canonical" href="@canonical" />
@@ -81,7 +87,7 @@
         @RenderBody()
     </div>
 
-    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
