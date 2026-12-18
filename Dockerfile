@@ -2,12 +2,22 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 # Preserve the sibling layout expected by the existing ProjectReferences.
+# Restore from project files first so source-only changes reuse this layer.
+COPY vendor/Common/Entities.Common/Entities.Common.csproj Common/Entities.Common/
+COPY vendor/Common/Services.Common/Services.Common.csproj Common/Services.Common/
+COPY vendor/Common/Persistence.Common/Persistence.Common.csproj Common/Persistence.Common/
+COPY vendor/Common/Web.Common/Web.Common.csproj Common/Web.Common/
+COPY Entities/Entities.csproj RTS/Entities/
+COPY Services/Services.csproj RTS/Services/
+COPY Persistence/Persistence.csproj RTS/Persistence/
+COPY RTS/RTS.csproj RTS/RTS/
+RUN dotnet restore RTS/RTS/RTS.csproj
+
 COPY vendor/Common/ Common/
 COPY Entities/ RTS/Entities/
 COPY Services/ RTS/Services/
 COPY Persistence/ RTS/Persistence/
 COPY RTS/ RTS/RTS/
-RUN dotnet restore RTS/RTS/RTS.csproj
 RUN dotnet publish RTS/RTS/RTS.csproj -c Release --no-restore -o /app/publish /p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
