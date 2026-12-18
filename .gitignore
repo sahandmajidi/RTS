@@ -7,3 +7,6 @@ riderModule.iml
 /RTS/wwwroot/uploads/media/
 *.dump
 *.backup
+.env
+.env.*
+!.env.example

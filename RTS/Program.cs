@@ -15,6 +15,7 @@ if (builder.Environment.IsDevelopment())
     builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
     builder.Configuration.AddUserSecrets<Program>(optional: true);
 }
+RtsDatabaseConfiguration.AddLocalEnvironment(builder.Configuration, builder.Environment.ContentRootPath);
 builder.Configuration.AddEnvironmentVariables();
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
@@ -47,9 +48,7 @@ if (!string.IsNullOrWhiteSpace(keyRingPath))
 
 builder.Services.AddRazorPages();
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-if (string.IsNullOrWhiteSpace(connectionString))
-    throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
+var connectionString = RtsDatabaseConfiguration.GetConnectionString(builder.Configuration);
 
 builder.Services.AddCommonApplicationServices<RtsDbContext>(
     builder.Configuration,

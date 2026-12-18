@@ -7,13 +7,36 @@ No custom build or start command is needed.
 Configure these runtime environment variables:
 
 ```text
-ConnectionStrings__DefaultConnection=Host=INTERNAL_DATABASE_HOST;Port=5432;Database=rts;Username=postgres;Password=YOUR_PASSWORD
+DB_HOST=INTERNAL_DATABASE_HOST
+DB_PORT=5432
+DB_NAME=rts
+DB_USER=postgres
+DB_PASSWORD=YOUR_PASSWORD
 ForwardedHeaders__KnownProxies__0=TRUSTED_PROXY_IP
 ```
 
 Use the database's internal hostname and the same destination network. Set the
 trusted proxy IP to the address from which the application receives Coolify proxy
 requests so HTTPS forwarding works. Never commit production credentials.
+
+Remove the old `ConnectionStrings__DefaultConnection` variable. Enable Runtime
+for DB variables; the build does not need them. Enter the raw password rather
+than a URL-encoded value. Use Literal in Coolify for passwords containing `$`.
+
+For local development, copy `.env.example` to `.env` in the repository root and
+fill in the password. Root `.env` is loaded first, then optional `RTS/.env`, then
+process environment variables override both. Use INI-style `KEY=value` lines,
+double quotes to preserve surrounding spaces, and full-line comments. Shell
+expansion and inline comments are not supported. The application and EF tooling
+both use these DB variables; legacy connection strings are no longer used.
+
+Creating a PostgreSQL database does not create its application tables. Apply
+migrations manually from the repository root in an SDK environment with network
+access to the target database and its DB variables:
+
+```sh
+dotnet ef database update --project Persistence/Persistence.csproj --startup-project RTS/RTS.csproj
+```
 
 Configure persistent storage at `/app/data/keys` and
 `/app/wwwroot/uploads/media`. Both paths must be writable by the image's `app`
