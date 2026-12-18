@@ -1,0 +1,23 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+# Preserve the sibling layout expected by the existing ProjectReferences.
+COPY vendor/Common/ Common/
+COPY Entities/ RTS/Entities/
+COPY Services/ RTS/Services/
+COPY Persistence/ RTS/Persistence/
+COPY RTS/ RTS/RTS/
+RUN dotnet restore RTS/RTS/RTS.csproj
+RUN dotnet publish RTS/RTS/RTS.csproj -c Release --no-restore -o /app/publish /p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+WORKDIR /app
+ENV ASPNETCORE_ENVIRONMENT=Production \
+    ASPNETCORE_HTTP_PORTS=8080 \
+    DataProtection__KeyRingPath=/app/data/keys
+COPY --from=build /app/publish .
+RUN mkdir -p /app/data/keys /app/wwwroot/uploads/media \
+    && chown -R app:app /app/data /app/wwwroot/uploads
+USER app
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "RTS.dll"]
