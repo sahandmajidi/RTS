@@ -1,24 +1,24 @@
 @page
 @model LoginModel
 @{
-    ViewData["Title"] = "ورود به پنل مدیریت";
+    ViewData["Title"] = "ورود به حساب کاربری";
     ViewData["PageStyles"] = "auth.css";
     ViewData["Robots"] = "noindex,nofollow";
     ViewData["SkipTarget"] = "login-form";
 }
 
-<div class="auth-shell auth-body">
-    <section class="auth-art" aria-label="معرفی پنل RTS">
-        <a class="auth-brand" asp-page="/Index">
-            <img class="auth-brand-mark" src="/Image/logo.png" alt="" />
-            <span><strong>Rahimi Tircheh System</strong><small>پلتفرم تخصصی تیرچه صنعتی</small></span>
+<main class="auth-shell auth-body">
+    <section class="auth-art" aria-label="سامانه مدیریت RTS">
+        <a class="auth-brand" asp-page="/Index" aria-label="بازگشت به وب‌سایت">
+            <img class="auth-brand-mark" src="/Image/logo.png" alt="نشان RTS" />
+            <span><strong>Rahimi Tircheh System</strong><small>سامانه مدیریت تیرچه صنعتی</small></span>
         </a>
         <div class="auth-art-copy">
-            <span class="auth-kicker">RTS / CONTROL CENTER</span>
-            <h1>مرکز فرمان<br /><em>کارخانه‌ی شما.</em></h1>
-            <p>از مدیریت محتوا و کاربران تا پایش عملکرد سامانه؛ همه‌چیز در یک فضای دقیق و قابل کنترل.</p>
+            <span class="auth-kicker">RTS&nbsp; / &nbsp;مدیریت سامانه</span>
+            <h1>همه‌چیز<br />برای یک شروع <em>دقیق.</em></h1>
+            <p>مدیریت محتوای وب‌سایت و ابزارهای کاری، در یک فضای یکپارچه.</p>
         </div>
-        <div class="auth-art-rail">استانداردسازی · سیستم‌سازی · سودآوری</div>
+        <div class="auth-art-rail"><span></span>مدیریت ساده، تصمیم‌گیری روشن</div>
         <div class="auth-geometry" aria-hidden="true">
             <svg viewBox="0 0 600 260" fill="none" preserveAspectRatio="none">
                 <path d="M10 230h580M70 230V70m115 160V35m115 195V15m115 215V35m115 195V70" />
@@ -29,33 +29,33 @@
         </div>
     </section>
 
-    <section class="auth-panel" id="login-form" tabindex="-1">
+    <section class="auth-panel" id="login-form" tabindex="-1" aria-labelledby="login-title">
         <div class="auth-panel-inner">
-            <div class="auth-panel-header">
-                <a class="auth-brand auth-mobile-brand" asp-page="/Index"><img class="auth-brand-mark" src="/Image/logo.png" alt="" /><span><strong>RTS</strong><small>پنل مدیریت</small></span></a>
-                <button class="auth-theme-toggle" type="button" data-theme-toggle aria-label="تغییر حالت رنگ">◐</button>
-            </div>
-            <p class="eyebrow">ورود امن مدیران</p>
-            <h2>خوش برگشتی.</h2>
-            <p class="auth-panel-lead">برای ادامه، اطلاعات حساب خود را وارد کنید.</p>
+            <a class="auth-brand auth-mobile-brand" asp-page="/Index">
+                <img class="auth-brand-mark" src="/Image/logo.png" alt="" />
+                <span><strong>RTS</strong><small>سامانه مدیریت</small></span>
+            </a>
+            <p class="eyebrow">ورود مدیران</p>
+            <h2 id="login-title">به حساب خود وارد شوید</h2>
+            <p class="auth-panel-lead">نام کاربری و رمز عبورتان را وارد کنید.</p>
 
             <form method="post" class="auth-form">
                 <div asp-validation-summary="ModelOnly" class="auth-error"></div>
                 <label class="auth-field" asp-for="Input.Username">
                     نام کاربری
-                    <input asp-for="Input.Username" autocomplete="username" maxlength="50" autofocus placeholder="نام کاربری شما" />
+                    <input asp-for="Input.Username" autocomplete="username" maxlength="50" autofocus placeholder="نام کاربری" />
                     <span asp-validation-for="Input.Username"></span>
                 </label>
                 <label class="auth-field" asp-for="Input.Password">
                     رمز عبور
-                    <input asp-for="Input.Password" autocomplete="current-password" maxlength="256" placeholder="رمز عبور شما" />
+                    <input asp-for="Input.Password" autocomplete="current-password" maxlength="256" placeholder="رمز عبور" />
                     <span asp-validation-for="Input.Password"></span>
                 </label>
-                <button class="auth-submit" type="submit">ورود به پنل مدیریت <span>←</span></button>
+                <button class="auth-submit" type="submit">ورود به سامانه <span aria-hidden="true">←</span></button>
             </form>
 
-            <p class="auth-hint">دسترسی این بخش فقط برای کاربران تعریف‌شده در سامانه مجاز است. اگر حسابی ندارید، با مدیر سامانه تماس بگیرید.</p>
-            <a class="auth-back" asp-page="/Index">← بازگشت به وبسایت</a>
+            <p class="auth-hint">این بخش فقط برای کاربران مجاز است. برای دریافت دسترسی با مدیر سامانه تماس بگیرید.</p>
+            <a class="auth-back" asp-page="/Index"><span aria-hidden="true">→</span> بازگشت به وب‌سایت</a>
         </div>
     </section>
-</div>
+</main>
