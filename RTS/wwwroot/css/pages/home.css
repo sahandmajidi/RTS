@@ -104,6 +104,7 @@ h1 em::after { content: ""; position: absolute; right: 2px; bottom: 0; width: 10
 .live-dot i { width: 6px; height: 6px; border-radius: 50%; background: #ff8792; box-shadow: 0 0 0 4px rgba(255,88,102,.18); }
 .profile-backdrop { position: absolute; top: 76px; right: 5%; bottom: 0; width: 54%; border-radius: 48% 48% 18px 18px; background: radial-gradient(ellipse at 50% 28%, #fff 0, #e7e7e2 60%, #bdc5ca 100%); }
 .hero-portrait { position: absolute; z-index: 1; right: 1%; bottom: 0; width: 62%; height: calc(100% - 55px); object-fit: contain; object-position: bottom center; filter: drop-shadow(0 10px 12px rgba(0,0,0,.2)); }
+.hero-portrait img, .about-portrait img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: bottom center; }
 .profile-experience { position: absolute; z-index: 2; top: 91px; left: 24px; display: flex; align-items: center; gap: 10px; padding: 10px 13px; border: 1px solid rgba(255,255,255,.2); border-radius: 13px; background: rgba(12,20,31,.76); box-shadow: 0 12px 30px rgba(0,0,0,.12); backdrop-filter: blur(10px); }
 .profile-experience strong { color: #ff8792; font-size: 1.5rem; line-height: 1; }
 .profile-experience span { color: rgba(242,247,240,.8); font-size: .62rem; line-height: 1.7; }

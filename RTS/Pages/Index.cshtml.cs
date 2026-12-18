@@ -14,6 +14,7 @@ public class IndexModel(IMenuService menuService) : PageModel
         ViewData["SeoTitle"] = "منتورینگ کارخانه تیرچه و سیستم‌سازی | جمال رحیمی";
         ViewData["MetaDescription"] = "جمال رحیمی، مدیر صنعتی و منتور کارخانه‌های تیرچه؛ همراهی برای استانداردسازی تولید، سیستم‌سازی مدیریت و رشد سودآور. ارزیابی کارخانه را شروع کنید.";
         ViewData["CanonicalUrl"] = "https://jamalrahimi.com/";
+        ViewData["PreloadImage"] = "/Image/jamalrahimi.webp?v=1";
 
         try
         {

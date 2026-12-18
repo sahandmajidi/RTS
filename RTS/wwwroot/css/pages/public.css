@@ -442,7 +442,8 @@ img.public-brand-mark { display: block; width: 52px; height: 52px; flex: none; o
 .about-profile-copy .public-button { gap: 20px; margin-top: 24px; }
 .about-profile-visual { position: relative; min-height: 360px; overflow: hidden; background: radial-gradient(circle at 50% 50%, #344a5d, #142130 70%); }
 .about-profile-visual::before { content: ""; position: absolute; inset: 20px; border: 1px solid rgba(255,255,255,.15); border-radius: 50% 50% 10px 10px; }
-.about-profile-visual img { position: absolute; bottom: 0; left: 50%; width: 90%; height: 95%; object-fit: contain; object-position: center bottom; transform: translateX(-50%); }
+.about-profile-visual picture { position: absolute; bottom: 0; left: 50%; width: 90%; height: 95%; transform: translateX(-50%); }
+.about-profile-visual img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
 .about-profile-number { position: absolute; top: 10px; left: 8%; color: rgba(255,255,255,.1); font-size: clamp(7rem, 15vw, 13rem); font-weight: 900; line-height: 1; }
 .about-profile-caption { position: absolute; inset-inline-end: 20px; bottom: 20px; padding: 10px 15px; border: 1px solid rgba(255,255,255,.2); border-radius: 12px; color: #fff; background: rgba(12,20,31,.85); font-weight: 800; }
 .about-profile-caption small { display: block; margin-top: 4px; color: #cbd4dd; font-size: .65rem; font-weight: 400; }
