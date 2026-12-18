@@ -1,12 +1,16 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.RateLimiting;
 using Services.Common.Security;
 
 namespace RTS.Pages;
 
+[EnableRateLimiting("login")]
 public class LoginModel(ILogin login, IActorService actorService, ILogger<LoginModel> logger) : PageModel
 {
+    private const string LoginFailureMessage = "نام کاربری یا رمز عبور اشتباه است.";
+
     [BindProperty]
     public Credentials Input { get; set; } = new();
 
@@ -39,7 +43,7 @@ public class LoginModel(ILogin login, IActorService actorService, ILogger<LoginM
                 ? LocalRedirect(ReturnUrl!)
                 : RedirectToPage("/App/Index");
         }
-        catch (Exception exception) when (IsExpectedAuthenticationFailure(exception.Message))
+        catch (Exception exception) when (exception.Message == LoginFailureMessage)
         {
             ModelState.AddModelError(string.Empty, exception.Message);
             return Page();
@@ -64,9 +68,4 @@ public class LoginModel(ILogin login, IActorService actorService, ILogger<LoginM
         [Display(Name = "رمز عبور")]
         public string Password { get; set; } = string.Empty;
     }
-
-    private static bool IsExpectedAuthenticationFailure(string message) => message is
-        "حساب کاربری به دلیل تلاش‌های ناموفق زیاد قفل شده است. ۱۵ دقیقه صبر کنید." or
-        "نام کاربری یا رمز عبور اشتباه است." or
-        "حساب کاربری غیرفعال است.";
 }

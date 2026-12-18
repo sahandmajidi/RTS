@@ -12,9 +12,8 @@ public class CookieService(IDb db, IHttpContextAccessor httpContextAccessor, ITi
 
     public void Append(string sessionId)
     {
-        var isHttps = HttpContext.Request.IsHttps ||
-                      string.Equals(HttpContext.Request.Headers["X-Forwarded-Proto"], "https",
-                          StringComparison.OrdinalIgnoreCase);
+        // Forwarded headers are applied by the trusted proxy middleware before the request reaches this service.
+        var isHttps = HttpContext.Request.IsHttps;
 
         var cookieOptions = new CookieOptions
         {

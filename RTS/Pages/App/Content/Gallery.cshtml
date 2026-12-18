@@ -40,7 +40,7 @@
         <div class="table-scroll"><table class="admin-table"><thead><tr><th>تصویر</th><th>دسته‌بندی</th><th>وضعیت</th><th>ترتیب</th><th>عملیات</th></tr></thead><tbody>
         @foreach (var item in Model.Items)
         {
-            <tr><td class="cms-gallery-row"><img src="@item.MediaAsset?.Url" alt="@item.MediaAsset?.AltText" /><strong>@item.Title</strong></td><td>@item.Category?.Name</td><td><span class="badge">@(item.IsPublished ? "منتشرشده" : "پیش‌نویس")</span></td><td>@item.SortOrder</td><td class="cms-actions"><a class="admin-button secondary" asp-page="/App/Content/Gallery" asp-route-id="@item.Id" asp-route-page="@Model.PageNumber">ویرایش</a><form method="post" asp-page-handler="Delete" asp-route-id="@item.Id"><input type="hidden" name="page" value="@Model.PageNumber" /><button class="admin-button danger" type="submit" onclick="return confirm('این مورد گالری حذف شود؟');">حذف</button></form></td></tr>
+            <tr><td class="cms-gallery-row"><img src="@item.MediaAsset?.Url" alt="@item.MediaAsset?.AltText" /><strong>@item.Title</strong></td><td>@item.Category?.Name</td><td><span class="badge">@(item.IsPublished ? "منتشرشده" : "پیش‌نویس")</span></td><td>@item.SortOrder</td><td class="cms-actions"><a class="admin-button secondary" asp-page="/App/Content/Gallery" asp-route-id="@item.Id" asp-route-page="@Model.PageNumber">ویرایش</a><form method="post" asp-page-handler="Delete" asp-route-id="@item.Id"><input type="hidden" name="page" value="@Model.PageNumber" /><button class="admin-button danger" type="submit" data-confirm-message="این مورد گالری حذف شود؟">حذف</button></form></td></tr>
         }
         </tbody></table></div>
     }

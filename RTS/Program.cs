@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.CookiePolicy;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.FileProviders;
 using Persistence;
 using RTS.Infrastructure;
@@ -10,6 +11,8 @@ using Services.Common;
 using Services.Common.Caching;
 using Web.Common.Extensions;
 using System.Net;
+using System.Security.Cryptography;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 if (builder.Environment.IsDevelopment())
@@ -63,6 +66,19 @@ if (!string.IsNullOrWhiteSpace(keyRingPath))
 }
 
 builder.Services.AddRazorPages();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("login", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 10,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0,
+            AutoReplenishment = true
+        }));
+});
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<PublicReadCache>();
 
@@ -118,10 +134,21 @@ app.UseCookiePolicy();
 
 app.Use(async (context, next) =>
 {
+    var cspNonce = Convert.ToBase64String(RandomNumberGenerator.GetBytes(18));
+    context.Items["CspNonce"] = cspNonce;
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
     context.Response.Headers["X-Frame-Options"] = "DENY";
     context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
     context.Response.Headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
+    context.Response.Headers["Content-Security-Policy"] =
+        "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; " +
+        "img-src 'self' data:; font-src 'self'; style-src 'self'; style-src-attr 'none'; " +
+        "script-src 'self' 'nonce-" + cspNonce + "'; script-src-attr 'none'; connect-src 'self'";
+    if (context.Request.Path.StartsWithSegments("/App") ||
+        context.Request.Path.Equals("/Login", StringComparison.OrdinalIgnoreCase))
+    {
+        context.Response.Headers["Cache-Control"] = "no-store";
+    }
     await next();
 });
 
@@ -157,6 +184,7 @@ app.Use(async (context, next) =>
 });
 
 app.UseRouting();
+app.UseRateLimiter();
 
 app.UseAuthorization();
 

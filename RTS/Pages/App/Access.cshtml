@@ -19,7 +19,7 @@
         <form method="get" class="role-access-selector">
             <label class="admin-field">
                 نوع کاربر یا نقش
-                <select asp-for="RoleId" asp-items="Model.RoleOptions" onchange="this.form.submit()"></select>
+                <select asp-for="RoleId" asp-items="Model.RoleOptions" data-submit-on-change></select>
             </label>
             <p>انتخاب دسترسی‌ها برای نقش «@Model.SelectedRoleTitle» اعمال می‌شود.</p>
         </form>

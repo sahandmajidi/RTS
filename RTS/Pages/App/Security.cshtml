@@ -20,7 +20,7 @@
     <article class="stat-card"><span class="stat-label">گزارش‌های امنیتی</span><strong class="stat-value">@Model.Security.RecentAuditLogs.Count</strong><span class="stat-meta">آخرین رویدادهای ثبت‌شده</span></article>
 </section>
 
-<section class="admin-card" style="margin-top:18px">
+<section class="admin-card admin-card-spaced">
     <div class="card-header"><div><h2>فعالیت‌های پنل مدیریت</h2><p>درخواست‌های تغییردهنده و خروجی‌های CSV؛ داده‌های فرم و اطلاعات مخاطبان ذخیره نمی‌شوند.</p></div></div>
     @if (Model.RecentAdminOperations.Count == 0)
     {
@@ -90,7 +90,7 @@
     </section>
 </div>
 
-<section class="admin-card" style="margin-top:18px">
+<section class="admin-card admin-card-spaced">
     <div class="card-header"><div><h2>گزارش رویدادها</h2><p>ثبت تغییرات و رخدادهای مرتبط با حساب‌های کاربری</p></div></div>
     @if (Model.Security.RecentAuditLogs.Count == 0)
     {

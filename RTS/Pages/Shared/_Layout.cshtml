@@ -74,7 +74,7 @@
     <meta name="twitter:title" content="@title" />
     <meta name="twitter:description" content="@description" />
     <title>@title</title>
-    <script type="application/ld+json">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(schema))</script>
+    <script type="application/ld+json" nonce="@Context.Items["CspNonce"]">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(schema))</script>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     @if (!string.IsNullOrWhiteSpace(pageStyles))
     {

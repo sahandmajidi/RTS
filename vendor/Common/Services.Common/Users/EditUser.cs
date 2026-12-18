@@ -24,7 +24,8 @@ public class EditUser(IDb db) : IEditUser
         if (isUserExist)
             throw new Exception("کاربر تعریف شده‌است");
 
-        if (!string.IsNullOrEmpty(request.Password))
+        var passwordChanged = !string.IsNullOrEmpty(request.Password);
+        if (passwordChanged)
         {
             ValidatePassword(request.Password);
             user.Password = HashPassword.Hash(request.UserName, request.Password);
@@ -33,11 +34,12 @@ public class EditUser(IDb db) : IEditUser
         // Sessions store the username and actor type, so sync renames and revoke stale roles.
         var sessions = db.Set<AppSession>().Where(s => s.Username == user.Username).ToList();
         var userTypeChanged = user.UserType != request.UserType;
+        var accountDisabled = user.Enabled && !request.Enabled;
 
         foreach (var session in sessions)
         {
             session.Username = request.UserName;
-            if (userTypeChanged)
+            if (userTypeChanged || accountDisabled || passwordChanged)
                 session.Authenticated = false;
         }
 

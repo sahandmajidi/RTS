@@ -14,6 +14,7 @@ public class Login(
 {
     private const int MaxFailedAttempts = 5;
     private const int LockoutMinutes = 15;
+    private static readonly string DummyPasswordHash = HashPassword.Hash("dummy", "not-a-real-password");
 
     public Actor Respond(string username, string password, string ipAddress, string userAgent)
     {
@@ -22,30 +23,33 @@ public class Login(
         var isLockedOut = IsAccountLocked(username, ipAddress);
         if (isLockedOut)
         {
+            _ = HashPassword.Verify(username, password, DummyPasswordHash);
             RecordAttempt(username, ipAddress, userAgent, false, "Account locked");
             auditService.Log(AuditEventType.AccountLocked, username, $"IP: {ipAddress}");
-            throw new Exception("حساب کاربری به دلیل تلاش‌های ناموفق زیاد قفل شده است. ۱۵ دقیقه صبر کنید.");
+            throw new LoginFailedException();
         }
 
         if (user == null)
         {
+            _ = HashPassword.Verify(username, password, DummyPasswordHash);
             RecordAttempt(username, ipAddress, userAgent, false, "User not found");
             auditService.Log(AuditEventType.LoginFailed, username, $"IP: {ipAddress} - User not found");
-            throw new Exception("نام کاربری یا رمز عبور اشتباه است.");
+            throw new LoginFailedException();
         }
 
         if (!user.Enabled)
         {
+            _ = HashPassword.Verify(username, password, DummyPasswordHash);
             RecordAttempt(username, ipAddress, userAgent, false, "Account disabled");
             auditService.Log(AuditEventType.LoginFailed, username, $"IP: {ipAddress} - Account disabled");
-            throw new Exception("حساب کاربری غیرفعال است.");
+            throw new LoginFailedException();
         }
 
         if (!HashPassword.Verify(username, password, user.Password))
         {
             RecordAttempt(username, ipAddress, userAgent, false, "Wrong password");
             auditService.Log(AuditEventType.LoginFailed, username, $"IP: {ipAddress} - Wrong password");
-            throw new Exception("نام کاربری یا رمز عبور اشتباه است.");
+            throw new LoginFailedException();
         }
 
         RecordAttempt(username, ipAddress, userAgent, true, null);
@@ -104,5 +108,12 @@ public class Login(
 
         db.Set<LoginAttempt>().Add(attempt);
         db.Save();
+    }
+}
+
+public sealed class LoginFailedException : Exception
+{
+    public LoginFailedException() : base("نام کاربری یا رمز عبور اشتباه است.")
+    {
     }
 }

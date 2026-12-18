@@ -33,7 +33,7 @@
 
     @if (Model.Package.Id > 0)
     {
-        <form method="post" asp-page-handler="Delete" class="access-save-row" onsubmit="return confirm('این بسته حذف شود؟');">
+        <form method="post" asp-page-handler="Delete" class="access-save-row" data-confirm-message="این بسته حذف شود؟">
             <input asp-for="Package.Id" type="hidden" />
             <button class="admin-button danger" type="submit">حذف بسته</button>
         </form>

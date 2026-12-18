@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Security.Cryptography;
 using Entities.Common;
 using Entities.Common.Security;
 using Entities.Common.Users;
@@ -16,52 +17,49 @@ public class ActorService(
     IAuditService auditService)
     : IActorService
 {
+    private static readonly object ActorCacheKey = new();
     private HttpContext HttpContext => httpContextAccessor.HttpContext!;
 
     public void SetActor(Actor actor)
     {
-        var sessionId = cookieService.Get();
-
-        if (string.IsNullOrWhiteSpace(sessionId))
-        {
-            sessionId = Guid.NewGuid().ToString();
-            cookieService.Append(sessionId);
-        }
+        // Always rotate the identifier after authentication to prevent session fixation.
+        var sessionId = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+        cookieService.Append(sessionId);
 
         var actorData = JsonSerializer.Serialize(actor);
         var now = timeService.Now;
 
-        var appSession = db.Set<AppSession>().SingleOrDefault(s => s.Key == sessionId);
         var username = db.Query<User>().GetById(actor.UserId, i => i.Username);
 
-        if (appSession == null)
+        var appSession = new AppSession
         {
-            appSession = new AppSession
-            {
-                Key = sessionId,
-                Authenticated = actor.IsAuthenticated,
-                Agent = HttpContext.Request.Headers["User-Agent"].ToString(),
-                Host = HttpContext.Connection.RemoteIpAddress?.ToString() ?? string.Empty,
-                Username = username ?? string.Empty,
-                Started = now,
-                LastAccess = now,
-                ExtraInfo = actorData
-            };
+            Key = sessionId,
+            Authenticated = actor.IsAuthenticated,
+            Agent = HttpContext.Request.Headers["User-Agent"].ToString(),
+            Host = HttpContext.Connection.RemoteIpAddress?.ToString() ?? string.Empty,
+            Username = username ?? string.Empty,
+            Started = now,
+            LastAccess = now,
+            ExtraInfo = actorData
+        };
 
-            db.Set<AppSession>().Add(appSession);
-        }
-        else
-        {
-            appSession.Authenticated = actor.IsAuthenticated;
-            appSession.LastAccess = now;
-            appSession.ExtraInfo = actorData;
-            db.Set<AppSession>().Update(appSession);
-        }
+        db.Set<AppSession>().Add(appSession);
 
         db.Save();
+        HttpContext.Items[ActorCacheKey] = actor;
     }
 
     public Actor? GetActor()
+    {
+        if (HttpContext.Items.TryGetValue(ActorCacheKey, out var cachedActor))
+            return cachedActor as Actor;
+
+        var actor = GetActorFromSession();
+        HttpContext.Items[ActorCacheKey] = actor;
+        return actor;
+    }
+
+    private Actor? GetActorFromSession()
     {
         var sessionId = cookieService.Get();
 
@@ -70,8 +68,16 @@ public class ActorService(
 
         var appSession = db.Set<AppSession>().SingleOrDefault(s => s.Key == sessionId);
 
-        if (appSession == null || appSession.LastAccess.AddHours(2) < timeService.Now)
+        if (appSession == null)
             return null;
+
+        if (appSession.LastAccess.AddHours(2) < timeService.Now)
+        {
+            appSession.Authenticated = false;
+            db.Save();
+            cookieService.Remove();
+            return null;
+        }
 
         if (!appSession.Authenticated)
             return null;
@@ -92,10 +98,20 @@ public class ActorService(
             return null;
         }
 
+        var actor = JsonSerializer.Deserialize<Actor>(appSession.ExtraInfo);
+        var user = actor is null ? null : db.Set<User>().SingleOrDefault(u => u.Id == actor.UserId);
+        if (actor is null || user is null || !user.Enabled || user.UserType != actor.UserType)
+        {
+            appSession.Authenticated = false;
+            db.Save();
+            cookieService.Remove();
+            return null;
+        }
+
         appSession.LastAccess = timeService.Now;
         db.Save();
 
-        return JsonSerializer.Deserialize<Actor>(appSession.ExtraInfo);
+        return actor;
     }
 
     public bool IsAuthenticated => GetActor()?.IsAuthenticated ?? false;
