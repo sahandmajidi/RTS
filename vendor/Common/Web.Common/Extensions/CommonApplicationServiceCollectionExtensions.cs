@@ -14,22 +14,6 @@ public static class CommonApplicationServiceCollectionExtensions
     public static IServiceCollection AddCommonApplicationServices<TDbContext>(
         this IServiceCollection services,
         IConfiguration configuration,
-        params Assembly[] applicationAssemblies)
-        where TDbContext : DbContext, IDb
-    {
-        var connectionString = configuration.GetConnectionString("DefaultConnection");
-        if (string.IsNullOrWhiteSpace(connectionString))
-            throw new InvalidOperationException("ConnectionStrings:DefaultConnection is required.");
-
-        return services.AddCommonApplicationServices<TDbContext>(
-            configuration,
-            options => options.UseSqlServer(connectionString),
-            applicationAssemblies);
-    }
-
-    public static IServiceCollection AddCommonApplicationServices<TDbContext>(
-        this IServiceCollection services,
-        IConfiguration configuration,
         Action<DbContextOptionsBuilder> configureDatabase,
         params Assembly[] applicationAssemblies)
         where TDbContext : DbContext, IDb

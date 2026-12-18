@@ -82,6 +82,20 @@ uses the original sibling repository. When changing Common, update this snapshot
 as well and review the diff before deployment. No credentials or build outputs
 should be copied into it.
 
+The RTS copy intentionally omits the unused SQL Server registration overload and
+`Microsoft.EntityFrameworkCore.SqlServer` dependency from Web.Common. RTS supplies
+its PostgreSQL provider explicitly. Preserve this adjustment when refreshing the
+snapshot to avoid restoring SqlClient and its Azure authentication dependencies.
+
+Services.Common uses the ASP.NET Core shared framework instead of legacy Http
+and WebUtilities packages. Web.Common's unused explicit Pkcs reference is removed.
+Keep these RTS-specific changes when refreshing the vendored snapshot.
+
+Docker restore and publish both set `EnableEfDesignTools=false` to omit EF design
+tools and their Roslyn/MSBuild dependencies. Compiled migrations and the manual
+`--migrate` command remain available. Local builds keep EF design tools enabled
+by default for `dotnet ef`; do not disable them when creating migrations.
+
 ## Local image build
 
 From the repository root with Docker installed:

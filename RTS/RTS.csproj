@@ -14,8 +14,8 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
-        <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+        <!-- EF CLI needs Design locally; the runtime image uses compiled migrations. -->
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" Condition="'$(EnableEfDesignTools)' != 'false'">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>

@@ -14,7 +14,7 @@ COPY RTS/RTS.csproj RTS/RTS/
 # Keep downloaded packages across builds, including incomplete restore attempts.
 RUN --mount=type=cache,id=rts-nuget-packages,target=/root/.nuget/packages,sharing=locked \
     --mount=type=cache,id=rts-nuget-http,target=/root/.local/share/NuGet/http-cache,sharing=locked \
-    dotnet restore RTS/RTS/RTS.csproj --verbosity normal
+    dotnet restore RTS/RTS/RTS.csproj -p:EnableEfDesignTools=false --verbosity normal
 
 COPY vendor/Common/ Common/
 COPY Entities/ RTS/Entities/
@@ -22,7 +22,7 @@ COPY Services/ RTS/Services/
 COPY Persistence/ RTS/Persistence/
 COPY RTS/ RTS/RTS/
 RUN --mount=type=cache,id=rts-nuget-packages,target=/root/.nuget/packages,sharing=locked \
-    dotnet publish RTS/RTS/RTS.csproj -c Release --no-restore -o /app/publish /p:UseAppHost=false
+    dotnet publish RTS/RTS/RTS.csproj -c Release --no-restore -o /app/publish /p:UseAppHost=false -p:EnableEfDesignTools=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
