@@ -1,4 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Persistence;
 
@@ -11,7 +14,8 @@ internal static class MigrationCommand
         try
         {
             await using var scope = services.CreateAsyncScope();
-            var db = scope.ServiceProvider.GetRequiredService<RtsDbContext>().Database;
+            var context = scope.ServiceProvider.GetRequiredService<RtsDbContext>();
+            var db = context.Database;
             // Require an existing database even for the first migration.
             await db.OpenConnectionAsync();
             var connection = db.GetDbConnection();
@@ -30,11 +34,7 @@ internal static class MigrationCommand
             foreach (var id in pending)
                 Console.WriteLine($"  Pending  {id}");
 
-            if (known.Length == 0 || !applied.SequenceEqual(known.Take(applied.Length)))
-            {
-                Console.Error.WriteLine("Migration history does not match this build. Check the database and image version.");
-                return 1;
-            }
+            MigrationSafetyPolicy.ValidateHistory(known, applied);
 
             check.CommandText = applied.Length == 0
                 ? """
@@ -57,9 +57,19 @@ internal static class MigrationCommand
 
             if (apply && pending.Length > 0)
             {
+                // Inspect the entire pending batch before allowing any schema/data changes.
+                var assembly = context.GetService<IMigrationsAssembly>();
+                foreach (var id in pending)
+                {
+                    var migration = assembly.CreateMigration(assembly.Migrations[id], db.ProviderName!);
+                    MigrationSafetyPolicy.Validate(id, migration.UpOperations);
+                }
+                // EF/Npgsql manages its migration lock and transaction; never wrap in an outer transaction.
                 await db.MigrateAsync();
                 Console.WriteLine("Migrations completed.");
             }
+            else if (apply)
+                Console.WriteLine("Database is up to date; no migrations applied.");
             return 0;
         }
         catch (PostgresException ex)

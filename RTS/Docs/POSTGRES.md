@@ -16,28 +16,12 @@ rts
 
 مقدار Owner را `postgres` قرار دهید.
 
-## Connection string
+## Database configuration
 
-تنظیمات اتصال توسعه در فایل `RTS/appsettings.Local.json` قرار می‌گیرد. این فایل عمداً در Git نادیده گرفته شده است تا رمز PostgreSQL وارد repository نشود. فایل نمونه در `RTS/appsettings.Local.example.json` قرار دارد.
-
-مقدار `Password` در فایل `appsettings.Local.json` را با رمزی که هنگام نصب PostgreSQL تعیین کرده‌اید جایگزین کنید:
-
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Host=localhost;Port=5432;Database=rts;Username=postgres;Password=YOUR_POSTGRES_PASSWORD"
-  }
-}
-```
-
-برای توسعه می‌توان connection string و رمز seed مدیر را در User Secrets نگه داشت:
-
-```powershell
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=rts;Username=postgres;Password=YOUR_POSTGRES_PASSWORD" --project RTS\RTS.csproj
-dotnet user-secrets set "AdminSeed:Password" "A_UNIQUE_LOCAL_PASSWORD" --project RTS\RTS.csproj
-```
-
-در production، مقدار `ConnectionStrings__DefaultConnection` را از secret store یا environment امن تزریق کنید. `appsettings.Development.json` و فایل نمونه هیچ رمز دیتابیسی واقعی ندارند. `RtsDbContextFactory` نیز ابتدا همین متغیر محیطی را برای فرمان‌های EF بررسی می‌کند.
+Connection settings come only from `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and
+`DB_PASSWORD`. For local development copy `.env.example` to `.env` and fill in the
+values. In Coolify set these as runtime environment variables; environment values
+have priority. Do not put database credentials in appsettings or Git.
 
 ## Migrations
 
@@ -55,7 +39,7 @@ dotnet ef database update --project Persistence\Persistence.csproj --startup-pro
 
 از حذف migrationهای قبلی یا `EnsureCreated` استفاده نکنید؛ تاریخچهٔ قبلی برای دیتابیس‌های موجود لازم است.
 
-Migrationها عمداً به‌صورت خودکار هنگام startup اجرا نمی‌شوند تا در production کنترل استقرار schema دست تیم باقی بماند.
+در هر Deploy، برنامه پیش از seedها فقط migrationهای جدید را خودکار اعمال می‌کند. مسیر اجرای برنامه عملیات مخرب و SQL تأییدنشده را رد می‌کند؛ جزئیات در COOLIFY.md است. دستور مستقیم EF بالا فقط برای مدیریت دستی است و این کنترل ایمنی را دور می‌زند.
 
 برای تهیه فایل پشتیبان منطقی با فرمت custom، رمز را در command line قرار ندهید؛ از prompt امن PostgreSQL یا فایل `pgpass` با دسترسی محدود استفاده کنید:
 
@@ -76,15 +60,16 @@ pg_restore --host localhost --port 5432 --username postgres --dbname rts_restore
 
 ## First administrator
 
-اجرای migration فقط ساختار جدول‌ها را انجام می‌دهد و مدیر سامانه را وارد نمی‌کند. پس از `dotnet ef database update`، برنامه را یک بار با `AdminSeed:Enabled=true` اجرا کنید تا `RtsAdminSeeder` حساب مدیر را ایجاد کند. اگر نام کاربری از قبل وجود داشته باشد همان حساب را فعال و به مدیر سامانه ارتقا می‌دهد؛ وجود کاربران دیگر مانع ساخت این حساب نیست.
+`20261218164959_SeedSahandSuperAdmin` creates or updates `sahandmajidi` as an enabled
+SysAdmin with display name سهند مجیدی. Only a fixed BCrypt hash is stored in the
+migration. The generated password is delivered separately, outside the repository.
+The migration deliberately updates an existing account with that exact username;
+other accounts are unchanged. Startup does not create admins or reset passwords.
 
-اطلاعات ورود را در `RTS/appsettings.Local.json` که در Git نیست یا در User Secrets نگه دارید. برنامه و `RtsDbContextFactory` هر دو User Secrets را می‌خوانند:
+Startup applies this migration automatically once. The optional `superadmin-migration.sql` targets the
+same database. It includes migration history guards and requires the previous 15
+migrations. Subsequent runs skip this migration. Rollback preserves the account
+because the previous password cannot be reconstructed. If this migration is rolled
+back and later reapplied, it will reset the account to the initial password again.
 
-```powershell
-dotnet user-secrets set "AdminSeed:Enabled" "true" --project RTS\RTS.csproj
-dotnet user-secrets set "AdminSeed:Username" "admin" --project RTS\RTS.csproj
-dotnet user-secrets set "AdminSeed:FullName" "مدیر سیستم" --project RTS\RTS.csproj
-dotnet user-secrets set "AdminSeed:Password" "A_UNIQUE_LOCAL_PASSWORD" --project RTS\RTS.csproj
-```
-
-پس از اولین اجرای موفق، `AdminSeed:Enabled` را به `false` تغییر دهید. اجرای دوبارهٔ migration نیازی به Seed کاربر ندارد؛ Seeder در startup برنامه اجرا می‌شود.
+The other content, menu, assessment and pricing seeders remain unchanged.

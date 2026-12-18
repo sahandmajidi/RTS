@@ -5,8 +5,8 @@
 ## تنظیمات و اسرار
 
 - [ ] `DOTNET_ENVIRONMENT=Production` تنظیم باشد.
-- [ ] `ConnectionStrings__DefaultConnection` از secret store محیط اجرا تزریق شود؛ رمز در Git، خط فرمان یا لاگ قرار نگیرد.
-- [ ] `AdminSeed__Enabled=false` باشد. اگر ساخت نخستین مدیر لازم است، رمز یک‌بارمصرف را امن تزریق و بلافاصله seed را غیرفعال کنید.
+- [ ] Runtime database variables `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` are configured.
+- [ ] Apply `SeedSahandSuperAdmin` once; administrator credentials are not stored in appsettings.
 - [ ] `AllowedHosts` فقط دامنه‌های واقعی همان محیط را شامل شود.
 - [ ] `DataProtection__KeyRingPath` به پوشه‌ی پایدار و محدود به حساب برنامه اشاره کند؛ در چند replica، key ring باید مشترک و محافظت‌شده باشد.
 - [ ] `MediaStorage__MaxUploadBytes` روی سقف موردنیاز تنظیم شود؛ سقف برنامه ۲۵ مگابایت است.
@@ -15,7 +15,7 @@
 ## دیتابیس و فایل‌ها
 
 - [ ] پیش از ارتقای schema از PostgreSQL نسخه پشتیبان بگیرید.
-- [ ] اسکریپت migration بازبینی و پیش از نسخه جدید برنامه اعمال شود؛ migration خودکار در startup اجرا نمی‌شود.
+- [ ] migration جدید بازبینی شود؛ startup آن را پس از کنترل ایمنی و پیش از seedها اعمال می‌کند. عملیات مخرب یا SQL تأییدنشده باعث توقف startup می‌شود.
 - [ ] پس از migration جدول `AdminOperationAudits` ایجاد و نمایش آخرین فعالیت‌های مدیریتی در صفحه امنیت بررسی شود؛ رویدادها payload فرم را نگه نمی‌دارند.
 - [ ] برنامه با کاربر دیتابیس دارای حداقل مجوز لازم اجرا شود؛ کاربر migration از کاربر runtime جدا باشد.
 - [ ] روش backup و restore دیتابیس و پوشه `RTS/wwwroot/uploads/media` طبق `POSTGRES.md` تمرین شود.

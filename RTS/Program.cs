@@ -12,7 +12,6 @@ using System.Net;
 var builder = WebApplication.CreateBuilder(args);
 if (builder.Environment.IsDevelopment())
 {
-    builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
     builder.Configuration.AddUserSecrets<Program>(optional: true);
 }
 RtsDatabaseConfiguration.AddLocalEnvironment(builder.Configuration, builder.Environment.ContentRootPath);
@@ -77,13 +76,21 @@ builder.Services.AddScoped<RtsMediaStorage>();
 
 var app = builder.Build();
 
+// Every deployment/restart checks history. Only unapplied, reviewed-safe migrations run.
+// Stop before seeders and HTTP startup if migration validation or execution fails.
+if (await MigrationCommand.RunAsync(app.Services, apply: true) != 0)
+{
+    Environment.ExitCode = 1;
+    await app.DisposeAsync();
+    return;
+}
+
 if (!app.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(keyRingPath))
     app.Logger.LogWarning("No durable Data Protection key ring is configured; antiforgery tokens may not survive restarts or multiple replicas.");
 
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<IDb>();
-    RtsAdminSeeder.Seed(db, app.Configuration);
     RtsMenuSeeder.Seed(db);
     RtsContentSeeder.Seed(db);
     RtsAssessmentSeeder.Seed(db);

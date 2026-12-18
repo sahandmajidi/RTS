@@ -30,48 +30,47 @@ double quotes to preserve surrounding spaces, and full-line comments. Shell
 expansion and inline comments are not supported. The application and EF tooling
 both use these DB variables; legacy connection strings are no longer used.
 
-Creating a PostgreSQL database does not create its application tables. Apply
-migrations manually from the repository root in an SDK environment with network
-access to the target database and its DB variables:
+## Automatic migrations on deploy
+
+The application checks migration history at startup, before seeders and HTTP
+listening. Every deployment or restart applies only pending migrations. A push
+without a new migration does not rerun previous migrations or the admin setup.
+No custom start command or deploy hook is needed; keep `dotnet RTS.dll`.
+The PostgreSQL database must already exist and DB_USER must have schema migration
+permissions. Existing tables without migration history and incompatible history
+are rejected; the application never deletes/recreates the database or rolls back.
+
+All pending operations are validated before any migration is applied. The runtime
+path allows additive schema operations and renames. Table/column drops, column
+alterations, data updates/deletes and unreviewed raw SQL are blocked. A blocked or
+failed migration stops startup with exit code 1 before seeders run. Resolve it by
+writing a data-preserving migration, not deleting migration history. EF/Npgsql
+provides migration locking and transaction management for concurrent deploys.
+A rolling deployment can still overlap old application code with the new schema;
+keep schema changes backward compatible.
+
+Two existing SQL statements have pinned SHA-256 review exceptions: the legacy
+conditional public copy refresh and the one-time `SeedSahandSuperAdmin` migration.
+Changing their SQL invalidates approval. The latter sets the requested password
+once; once recorded in `__EFMigrationsHistory` it does not run again, even if the
+password is subsequently changed. Never remove applied migrations/history.
+Other startup seeders remain unchanged, including menu/role updates.
+
+`dotnet RTS.dll --migration-status` remains available for diagnosis without seeders.
+`dotnet RTS.dll --migrate` uses the same validation as startup. SQL files and direct
+`dotnet ef database update` bypass this runtime policy and are not the normal
+deployment mechanism. Keep database backups: operation checks are conservative
+protection, not proof against every possible custom migration or database trigger.
+
+Configure persistent storage at `/app/data/keys` and `/app/wwwroot/uploads/media`.
+Both must be writable by the image user (UID 1654). Keep the PostgreSQL service
+volume and backups. These contain user data and must survive deployments.
+
+Run the offline migration policy checks before deploying migration changes:
 
 ```sh
-dotnet ef database update --project Persistence/Persistence.csproj --startup-project RTS/RTS.csproj
+dotnet run --project tests/MigrationSafetyChecks/MigrationSafetyChecks.csproj
 ```
-
-Alternatively, the published image supports `dotnet RTS.dll --migration-status`
-and `dotnet RTS.dll --migrate`. These explicit commands exit without running the
-website or startup seeders. Normal startup never applies migrations. Status lists
-applied and pending migrations. Apply refuses a nonempty database without migration
-history or a history incompatible with the image. Review migrations and back up
-existing data before applying them.
-
-If the application is crash-looping, run a separate one-off container from Bash
-on the Docker host after deploying the new image. Get the current application
-container name with `docker ps -a`, then replace the placeholder below. The command
-reuses its environment without printing secrets. Use the same destination network:
-
-```bash
-APP_CONTAINER=YOUR_CURRENT_RTS_CONTAINER_NAME
-IMAGE=$(docker inspect --format '{{.Image}}' "$APP_CONTAINER")
-docker run --rm --network jachsutnyn6lcfzcifnlcxeh \
-  --env-file <(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$APP_CONTAINER") \
-  "$IMAGE" --migration-status
-docker run --rm --network jachsutnyn6lcfzcifnlcxeh \
-  --env-file <(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$APP_CONTAINER") \
-  "$IMAGE" --migrate
-```
-
-After successful migration, restart the application in Coolify. Do not put these
-commands in the application's start command or automatic deploy hooks.
-
-Configure persistent storage at `/app/data/keys` and
-`/app/wwwroot/uploads/media`. Both paths must be writable by the image's `app`
-user (UID 1654). Keep the PostgreSQL service's own persistent volume and backups.
-
-The image only starts `RTS.dll`: it does not run migrations or delete/recreate
-the database. Apply reviewed migrations manually before the first application
-start and when deploying schema changes. Existing application startup seeders
-still run, including menu updates; Docker does not change this behavior.
 
 ## Shared libraries
 
