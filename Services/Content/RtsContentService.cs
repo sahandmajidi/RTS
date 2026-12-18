@@ -1,29 +1,34 @@
 using Entities;
+using Microsoft.EntityFrameworkCore;
 using Services.Common;
+using Services.Common.Caching;
 
 namespace Services.Content;
 
-public sealed class RtsContentService(IDb db) : IRtsContentService
+public sealed class RtsContentService(IDb db, PublicReadCache publicReadCache) : IRtsContentService
 {
-    public PublicContentPage? GetPublishedPage(string slug) => db.Query<PublicContentPage>()
-        .SingleOrDefault(item => item.Slug == slug && item.IsPublished);
+    public PublicContentPage? GetPublishedPage(string slug) => publicReadCache.GetOrCreate("content-pages", slug, () =>
+        db.Query<PublicContentPage>().AsNoTracking()
+            .SingleOrDefault(item => item.Slug == slug && item.IsPublished));
 
     public PublicContentPage? GetPageForManagement(string slug) => db.Query<PublicContentPage>()
         .SingleOrDefault(item => item.Slug == slug);
 
-    public IReadOnlyList<ServicePackage> GetPublishedPackages() => db.Query<ServicePackage>()
+    public IReadOnlyList<ServicePackage> GetPublishedPackages() => publicReadCache.GetOrCreate("service-packages", "published", () => db.Query<ServicePackage>()
+        .AsNoTracking()
         .Where(item => item.IsPublished)
         .OrderBy(item => item.SortOrder)
         .ThenBy(item => item.Id)
-        .ToList();
+        .ToList())!;
 
     public IReadOnlyList<ServicePackage> GetPackagesForManagement() => db.Query<ServicePackage>()
         .OrderBy(item => item.SortOrder)
         .ThenBy(item => item.Id)
         .ToList();
 
-    public ServicePackage? GetPublishedPackage(string slug) => db.Query<ServicePackage>()
-        .SingleOrDefault(item => item.Slug == slug && item.IsPublished);
+    public ServicePackage? GetPublishedPackage(string slug) => publicReadCache.GetOrCreate("service-packages", $"slug:{slug}", () => db.Query<ServicePackage>()
+        .AsNoTracking()
+        .SingleOrDefault(item => item.Slug == slug && item.IsPublished));
 
     public ServicePackage? GetPackageForManagement(int id) => db.Query<ServicePackage>()
         .SingleOrDefault(item => item.Id == id);
@@ -52,6 +57,7 @@ public sealed class RtsContentService(IDb db) : IRtsContentService
         }
 
         db.Save();
+        publicReadCache.Invalidate("content-pages");
     }
 
     public void SavePackage(ServicePackage package)
@@ -84,6 +90,7 @@ public sealed class RtsContentService(IDb db) : IRtsContentService
         target.SeoCanonicalUrl = package.SeoCanonicalUrl.Trim();
         target.UpdatedAtUtc = DateTime.UtcNow;
         db.Save();
+        publicReadCache.Invalidate("service-packages");
     }
 
     public void DeletePackage(int id)
@@ -94,5 +101,6 @@ public sealed class RtsContentService(IDb db) : IRtsContentService
 
         db.Set<ServicePackage>().Remove(package);
         db.Save();
+        publicReadCache.Invalidate("service-packages");
     }
 }

@@ -1,12 +1,16 @@
 using Entities.Content;
 using Microsoft.EntityFrameworkCore;
 using Services.Common;
+using Services.Common.Caching;
 
 namespace Services.Content;
 
-public sealed class RtsCmsService(IDb db) : IRtsCmsService
+public sealed class RtsCmsService(IDb db, PublicReadCache publicReadCache) : IRtsCmsService
 {
-    public IReadOnlyList<Article> GetPublishedArticles(string? categorySlug = null, int page = 1, int pageSize = 9)
+    public IReadOnlyList<Article> GetPublishedArticles(string? categorySlug = null, int page = 1, int pageSize = 9) =>
+        publicReadCache.GetOrCreate("published-articles", $"{categorySlug}:{page}:{pageSize}", () => GetPublishedArticlesFromDatabase(categorySlug, page, pageSize))!;
+
+    private IReadOnlyList<Article> GetPublishedArticlesFromDatabase(string? categorySlug, int page, int pageSize)
     {
         IQueryable<Article> query = db.Query<Article>().AsNoTracking()
             .Include(item => item.Category)
@@ -24,7 +28,10 @@ public sealed class RtsCmsService(IDb db) : IRtsCmsService
             .ToList();
     }
 
-    public int CountPublishedArticles(string? categorySlug = null)
+    public int CountPublishedArticles(string? categorySlug = null) =>
+        publicReadCache.GetOrCreate("published-articles", $"count:{categorySlug}", () => CountPublishedArticlesFromDatabase(categorySlug));
+
+    private int CountPublishedArticlesFromDatabase(string? categorySlug)
     {
         var query = db.Query<Article>().Where(item => item.IsPublished && item.PublishedAtUtc != null && item.Category != null && item.Category.IsActive);
         if (!string.IsNullOrWhiteSpace(categorySlug))
@@ -32,19 +39,19 @@ public sealed class RtsCmsService(IDb db) : IRtsCmsService
         return query.Count();
     }
 
-    public IReadOnlyList<Article> GetPublishedArticlesForSitemap() => db.Query<Article>()
+    public IReadOnlyList<Article> GetPublishedArticlesForSitemap() => publicReadCache.GetOrCreate("published-articles", "sitemap", () => db.Query<Article>()
         .AsNoTracking()
         .Where(item => item.IsPublished && item.PublishedAtUtc != null && item.Category != null && item.Category.IsActive)
         .OrderByDescending(item => item.UpdatedAtUtc)
-        .ToList();
+        .ToList())!;
 
-    public bool HasPublishedArticles() => db.Query<Article>()
-        .Any(item => item.IsPublished && item.PublishedAtUtc != null && item.Category != null && item.Category.IsActive);
+    public bool HasPublishedArticles() => publicReadCache.GetOrCreate("published-articles", "has-published", () => db.Query<Article>()
+        .Any(item => item.IsPublished && item.PublishedAtUtc != null && item.Category != null && item.Category.IsActive));
 
-    public Article? GetPublishedArticle(string slug) => db.Query<Article>().AsNoTracking()
+    public Article? GetPublishedArticle(string slug) => publicReadCache.GetOrCreate("published-articles", $"slug:{slug}", () => db.Query<Article>().AsNoTracking()
         .Include(item => item.Category)
         .Include(item => item.FeaturedMedia)
-        .SingleOrDefault(item => item.Slug == slug && item.IsPublished && item.PublishedAtUtc != null && item.Category != null && item.Category.IsActive);
+        .SingleOrDefault(item => item.Slug == slug && item.IsPublished && item.PublishedAtUtc != null && item.Category != null && item.Category.IsActive));
 
     public IReadOnlyList<Article> GetArticlesForManagement(int page = 1, int pageSize = 50)
     {
@@ -101,6 +108,7 @@ public sealed class RtsCmsService(IDb db) : IRtsCmsService
             target.PublishedAtUtc = null;
 
         db.Save();
+        publicReadCache.Invalidate("published-articles");
     }
 
     public void DeleteArticle(int id)
@@ -109,6 +117,7 @@ public sealed class RtsCmsService(IDb db) : IRtsCmsService
             ?? throw new InvalidOperationException("مقاله پیدا نشد.");
         db.Set<Article>().Remove(article);
         db.Save();
+        publicReadCache.Invalidate("published-articles");
     }
 
     public IReadOnlyList<ContentCategory> GetCategories(ContentCategoryKind kind, bool activeOnly = true)
@@ -143,6 +152,8 @@ public sealed class RtsCmsService(IDb db) : IRtsCmsService
         target.SortOrder = category.SortOrder;
         target.IsActive = category.IsActive;
         db.Save();
+        publicReadCache.Invalidate("published-articles");
+        publicReadCache.Invalidate("published-gallery");
     }
 
     public IReadOnlyList<MediaAsset> GetMediaAssets() => db.Query<MediaAsset>()
@@ -174,7 +185,10 @@ public sealed class RtsCmsService(IDb db) : IRtsCmsService
         return asset;
     }
 
-    public IReadOnlyList<GalleryItem> GetPublishedGalleryItems(string? categorySlug = null, int page = 1, int pageSize = 12)
+    public IReadOnlyList<GalleryItem> GetPublishedGalleryItems(string? categorySlug = null, int page = 1, int pageSize = 12) =>
+        publicReadCache.GetOrCreate("published-gallery", $"{categorySlug}:{page}:{pageSize}", () => GetPublishedGalleryItemsFromDatabase(categorySlug, page, pageSize))!;
+
+    private IReadOnlyList<GalleryItem> GetPublishedGalleryItemsFromDatabase(string? categorySlug, int page, int pageSize)
     {
         IQueryable<GalleryItem> query = db.Query<GalleryItem>().AsNoTracking()
             .Include(item => item.Category)
@@ -192,7 +206,10 @@ public sealed class RtsCmsService(IDb db) : IRtsCmsService
             .ToList();
     }
 
-    public int CountPublishedGalleryItems(string? categorySlug = null)
+    public int CountPublishedGalleryItems(string? categorySlug = null) =>
+        publicReadCache.GetOrCreate("published-gallery", $"count:{categorySlug}", () => CountPublishedGalleryItemsFromDatabase(categorySlug));
+
+    private int CountPublishedGalleryItemsFromDatabase(string? categorySlug)
     {
         var query = db.Query<GalleryItem>().Where(item => item.IsPublished && item.PublishedAtUtc != null && item.Category != null && item.Category.IsActive);
         if (!string.IsNullOrWhiteSpace(categorySlug))
@@ -200,8 +217,8 @@ public sealed class RtsCmsService(IDb db) : IRtsCmsService
         return query.Count();
     }
 
-    public bool HasPublishedGalleryItems() => db.Query<GalleryItem>()
-        .Any(item => item.IsPublished && item.PublishedAtUtc != null && item.Category != null && item.Category.IsActive);
+    public bool HasPublishedGalleryItems() => publicReadCache.GetOrCreate("published-gallery", "has-published", () => db.Query<GalleryItem>()
+        .Any(item => item.IsPublished && item.PublishedAtUtc != null && item.Category != null && item.Category.IsActive));
 
     public IReadOnlyList<GalleryItem> GetGalleryItemsForManagement(int page = 1, int pageSize = 50)
     {
@@ -248,6 +265,7 @@ public sealed class RtsCmsService(IDb db) : IRtsCmsService
             ? wasPublished ? target.PublishedAtUtc ?? DateTime.UtcNow : DateTime.UtcNow
             : null;
         db.Save();
+        publicReadCache.Invalidate("published-gallery");
     }
 
     public void DeleteGalleryItem(int id)
@@ -256,6 +274,7 @@ public sealed class RtsCmsService(IDb db) : IRtsCmsService
             ?? throw new InvalidOperationException("مورد گالری پیدا نشد.");
         db.Set<GalleryItem>().Remove(item);
         db.Save();
+        publicReadCache.Invalidate("published-gallery");
     }
 
     private static string NormalizeSlug(string slug) => slug.Trim().ToLowerInvariant();

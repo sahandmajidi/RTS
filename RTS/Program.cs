@@ -7,6 +7,7 @@ using Persistence;
 using RTS.Infrastructure;
 using Services;
 using Services.Common;
+using Services.Common.Caching;
 using Web.Common.Extensions;
 using System.Net;
 
@@ -62,6 +63,8 @@ if (!string.IsNullOrWhiteSpace(keyRingPath))
 }
 
 builder.Services.AddRazorPages();
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<PublicReadCache>();
 
 var connectionString = RtsDatabaseConfiguration.GetConnectionString(builder.Configuration);
 
