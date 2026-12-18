@@ -18,6 +18,21 @@ if (builder.Environment.IsDevelopment())
 RtsDatabaseConfiguration.AddLocalEnvironment(builder.Configuration, builder.Environment.ContentRootPath);
 builder.Configuration.AddEnvironmentVariables();
 
+if (args.Any(arg => arg is "--migrate" or "--migration-status"))
+{
+    if (args.Length != 1)
+    {
+        Console.Error.WriteLine("Run --migrate or --migration-status alone.");
+        Environment.ExitCode = 2;
+        return;
+    }
+    builder.Services.AddDbContext<RtsDbContext>(options =>
+        options.UseNpgsql(RtsDatabaseConfiguration.GetConnectionString(builder.Configuration)));
+    await using var command = builder.Build();
+    Environment.ExitCode = await MigrationCommand.RunAsync(command.Services, apply: args[0] == "--migrate");
+    return;
+}
+
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;

@@ -37,7 +37,8 @@ public static class RtsDatabaseConfiguration
         {
             Host = Required("DB_HOST"), Port = port,
             Database = Required("DB_NAME"), Username = Required("DB_USER"),
-            Password = Required("DB_PASSWORD")
+            Password = Required("DB_PASSWORD"),
+            GssEncryptionMode = GssEncryptionMode.Disable
         }.ConnectionString;
     }
 }

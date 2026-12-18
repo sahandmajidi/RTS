@@ -38,6 +38,32 @@ access to the target database and its DB variables:
 dotnet ef database update --project Persistence/Persistence.csproj --startup-project RTS/RTS.csproj
 ```
 
+Alternatively, the published image supports `dotnet RTS.dll --migration-status`
+and `dotnet RTS.dll --migrate`. These explicit commands exit without running the
+website or startup seeders. Normal startup never applies migrations. Status lists
+applied and pending migrations. Apply refuses a nonempty database without migration
+history or a history incompatible with the image. Review migrations and back up
+existing data before applying them.
+
+If the application is crash-looping, run a separate one-off container from Bash
+on the Docker host after deploying the new image. Get the current application
+container name with `docker ps -a`, then replace the placeholder below. The command
+reuses its environment without printing secrets. Use the same destination network:
+
+```bash
+APP_CONTAINER=YOUR_CURRENT_RTS_CONTAINER_NAME
+IMAGE=$(docker inspect --format '{{.Image}}' "$APP_CONTAINER")
+docker run --rm --network jachsutnyn6lcfzcifnlcxeh \
+  --env-file <(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$APP_CONTAINER") \
+  "$IMAGE" --migration-status
+docker run --rm --network jachsutnyn6lcfzcifnlcxeh \
+  --env-file <(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$APP_CONTAINER") \
+  "$IMAGE" --migrate
+```
+
+After successful migration, restart the application in Coolify. Do not put these
+commands in the application's start command or automatic deploy hooks.
+
 Configure persistent storage at `/app/data/keys` and
 `/app/wwwroot/uploads/media`. Both paths must be writable by the image's `app`
 user (UID 1654). Keep the PostgreSQL service's own persistent volume and backups.
