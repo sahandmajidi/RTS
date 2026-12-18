@@ -92,3 +92,10 @@ docker build -t rts:local .
 
 The build requires access to Microsoft container images and NuGet. Docker/buildx
 installation problems on the Coolify host must be resolved separately.
+
+The Dockerfile requires BuildKit for persistent NuGet package and HTTP cache
+mounts. Restore and publish share the package cache. These caches belong to the
+builder and may be removed by cache cleanup. Restore uses normal verbosity so
+download requests, timings, and retries are visible in deployment debug logs.
+If restore is slow, inspect those lines before changing package sources. Cache
+mounts reduce repeat downloads but do not fix connectivity to NuGet.
