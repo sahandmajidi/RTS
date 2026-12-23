@@ -48,6 +48,7 @@
 .main-nav a, .main-nav summary { position: relative; padding: 8px 9px; border: 1px solid transparent; border-radius: 8px; white-space: nowrap; transition: color .2s ease, background .2s ease, border-color .2s ease; }
 .main-nav a:hover, .main-nav a.is-active, .main-nav summary:hover, .main-nav summary.is-active { border-color: rgba(255,88,102,.25); color: var(--orange); background: rgba(255,88,102,.1); }
 .main-nav .main-nav-child { color: var(--ink-soft); }
+.main-nav .mobile-login-link { display: none; }
 .main-nav-group { position: relative; }
 .main-nav-group > summary { display: flex; align-items: center; gap: 5px; list-style: none; cursor: pointer; }
 .main-nav-group > summary::-webkit-details-marker { display: none; }
@@ -383,6 +384,7 @@ h1 em::after { content: ""; position: absolute; right: 2px; bottom: 0; width: 10
   .menu-button { display: grid; width: 36px; height: 36px; gap: 4px; border-radius: 8px; }
   .main-nav { position: absolute; top: 66px; right: 12px; left: 12px; display: none; max-height: calc(100vh - 82px); flex-direction: column; align-items: stretch; gap: 4px; overflow-y: auto; overscroll-behavior: contain; padding: 9px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); box-shadow: 0 20px 45px rgba(0,0,0,.2); }
   .main-nav.is-open { display: flex; }
+  .main-nav .mobile-login-link { display: block; }
   .main-nav a, .main-nav summary { width: 100%; }
   .main-nav-group { width: 100%; }
   .main-nav-dropdown { position: static; min-width: 0; margin: 3px 10px 7px; padding: 0 10px 0 0; border: 0; border-right: 1px solid var(--line); border-radius: 0; background: transparent; box-shadow: none; }
