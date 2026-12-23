@@ -136,6 +136,45 @@ body.admin-body { min-height: 100vh; color: var(--admin-text); background: var(-
 .toolbar-copy { color: var(--admin-muted); font-size: .68rem; }
 .user-management-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, .5fr); gap: 18px; align-items: start; }
 .form-card { padding: 20px; }
+.zigzag-heading-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.zigzag-form { display: grid; gap: 18px; }
+.zigzag-form > .validation-summary-valid { display: none; }
+.zigzag-panel { overflow: hidden; }
+.zigzag-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 24px; border-bottom: 1px solid var(--admin-border); }
+.zigzag-panel h2 { margin: 0; color: var(--admin-text); font-size: .95rem; }
+.zigzag-panel-heading p, .zigzag-new-heading p { margin: 7px 0 0; color: var(--admin-muted); font-size: .7rem; line-height: 1.8; }
+.zigzag-rates-link { flex: none; color: var(--admin-accent); font-size: .7rem; font-weight: 800; }
+.zigzag-rates-link:hover { text-decoration: underline; }
+.zigzag-list { padding: 4px 24px; }
+.zigzag-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: start; gap: 16px; padding: 15px 0; }
+.zigzag-list .zigzag-row + .zigzag-row { border-top: 1px solid var(--admin-border); }
+.zigzag-field { display: grid; gap: 7px; min-width: 0; color: var(--admin-muted); font-size: .68rem; font-weight: 700; }
+.zigzag-field input { width: 100%; min-width: 0; min-height: 43px; padding: 9px 12px; border: 1px solid var(--admin-border); border-radius: 9px; color: var(--admin-text); background: var(--admin-field); font: inherit; font-size: .74rem; }
+.zigzag-field input[dir="ltr"] { text-align: left; }
+.zigzag-field input[readonly] { color: var(--admin-muted); }
+.zigzag-field input:focus { outline: 0; border-color: var(--admin-accent); box-shadow: 0 0 0 3px var(--admin-soft-accent); }
+.zigzag-field input.input-validation-error { border-color: var(--admin-accent); }
+.zigzag-error { color: var(--admin-accent); line-height: 1.7; }
+.zigzag-error:empty { display: none; }
+.zigzag-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 43px; margin-top: 23px; padding: 0 14px; border: 1px solid var(--admin-border); border-radius: 9px; color: var(--admin-text); background: var(--admin-surface); font-size: .7rem; font-weight: 700; cursor: pointer; }
+.zigzag-toggle input { width: 17px; height: 17px; accent-color: var(--admin-button); }
+.zigzag-panel-note { padding: 14px 24px; border-top: 1px solid var(--admin-border); color: var(--admin-muted); background: var(--admin-field); font-size: .67rem; line-height: 1.8; }
+.zigzag-new { padding: 22px 24px; }
+.zigzag-new-heading { display: flex; align-items: center; gap: 12px; }
+.zigzag-add-icon { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: 10px; color: var(--admin-accent); background: var(--admin-soft-accent); font-size: 1.4rem; }
+.zigzag-new-row { padding: 20px 0 0; }
+.zigzag-form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
+.zigzag-form-actions .admin-button { min-width: 150px; }
+.zigzag-form-actions > span { color: var(--admin-muted); font-size: .68rem; }
+@media (max-width: 680px) {
+  .zigzag-panel-heading { align-items: flex-start; flex-direction: column; }
+  .zigzag-panel-heading, .zigzag-new { padding: 18px; }
+  .zigzag-list { padding-inline: 18px; }
+  .zigzag-row { grid-template-columns: 1fr; gap: 12px; }
+  .zigzag-toggle { justify-self: start; margin-top: 0; }
+  .zigzag-panel-note { padding-inline: 18px; }
+  .zigzag-form-actions .admin-button { width: 100%; }
+}
 .pricing-management .pricing-group { padding: 16px; border: 1px solid var(--admin-border); border-radius: 12px; }
 .pricing-management .pricing-group h3 { margin: 0 0 10px; }
 .pricing-management td small { display: block; margin-top: 5px; color: var(--admin-muted); }

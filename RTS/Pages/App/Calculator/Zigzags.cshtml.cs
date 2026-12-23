@@ -37,7 +37,7 @@ public sealed class ZigzagsModel(IRtsPricingService pricingService) : RtsPermiss
                     IsEnabled = item.IsEnabled
                 })
                 .ToArray());
-            TempData["SuccessMessage"] = "نوع‌ها و وزن مصرفی زیگزاگ ذخیره شدند.";
+            TempData["SuccessMessage"] = "نوع‌های زیگزاگ ذخیره شدند.";
             return RedirectToPage();
         }
         catch (InvalidOperationException exception)

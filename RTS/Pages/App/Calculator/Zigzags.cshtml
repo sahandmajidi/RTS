@@ -5,38 +5,92 @@
     ViewData["ActiveNav"] = "pricing-zigzags";
 }
 
-<div class="page-heading">
-    <div><p class="admin-eyebrow">PRICING / ZIGZAG TYPES</p><h1>نوع‌های زیگزاگ</h1><p>نوع‌های زیگزاگ را مدیریت کنید؛ وزن هر متر و قیمت هر کیلو در صفحهٔ نرخ‌ها تنظیم می‌شود.</p></div>
+<div class="page-heading zigzag-heading">
     <div>
-        <a class="admin-button secondary" asp-page="/App/Calculator/Prices">نرخ روز سیم و مواد</a>
-        <a class="admin-button secondary" asp-page="/App/Calculator/History">تاریخچه</a>
+        <p class="admin-eyebrow">PRICING / ZIGZAG TYPES</p>
+        <h1>نوع‌های زیگزاگ</h1>
+        <p>عنوان و وضعیت نمایش هر نوع را مدیریت کنید و نوع جدید اضافه کنید.</p>
+    </div>
+    <div class="zigzag-heading-actions">
+        <a class="admin-button secondary" asp-page="/App/Calculator/Prices">تنظیم وزن و قیمت</a>
+        <a class="admin-button secondary" asp-page="/App/Calculator/History">تاریخچه قیمت‌ها</a>
     </div>
 </div>
 
-<section class="admin-card form-card">
-    <p>نوع زیگزاگ را اینجا اضافه یا فعال کنید؛ وزن هر متر و قیمت هر کیلوگرم را در صفحه نرخ روز تنظیم کنید.</p>
-    <form method="post" asp-page-handler="Save" class="admin-form">
-        <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
-        <div class="full table-wrap">
-            <table class="admin-table">
-                <thead><tr><th>کد ثابت</th><th>عنوان در محاسبه‌گر</th><th>کیلوگرم در هر متر تیرچه</th><th>فعال</th></tr></thead>
-                <tbody>
-                @for (var index = 0; index < Model.Specifications.Count; index++)
-                {
-                    <tr>
-                        <td>
-                            <input asp-for="Specifications[index].Id" type="hidden" />
-                            <input asp-for="Specifications[index].Code" dir="ltr" placeholder="ZIGZAG-CROSS-4.2" />
-                            <span asp-validation-for="Specifications[index].Code"></span>
-                        </td>
-                        <td><input asp-for="Specifications[index].Title" placeholder="زیگزاگ ضربدری ۴٫۲" /><span asp-validation-for="Specifications[index].Title"></span></td>
-                        <td><input asp-for="Specifications[index].KilogramsPerTirche" type="hidden" /><a asp-page="/App/Calculator/Prices">تنظیم در نرخ روز</a></td>
-                        <td><input asp-for="Specifications[index].IsEnabled" type="checkbox" /></td>
-                    </tr>
-                }
-                </tbody>
-            </table>
+<form method="post" asp-page-handler="Save" class="zigzag-form">
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+    <section class="admin-card zigzag-panel" aria-labelledby="zigzag-list-title">
+        <div class="zigzag-panel-heading">
+            <div>
+                <h2 id="zigzag-list-title">فهرست زیگزاگ‌ها</h2>
+                <p>نوع‌های فعال در محاسبه‌گر نمایش داده می‌شوند، اگر وزن و قیمت آن‌ها ثبت شده باشد.</p>
+            </div>
+            <a asp-page="/App/Calculator/Prices" class="zigzag-rates-link">مدیریت وزن و قیمت <span aria-hidden="true">←</span></a>
         </div>
-        <button class="admin-button full" type="submit">ذخیره نوع‌های زیگزاگ</button>
-    </form>
-</section>
+
+        <div class="zigzag-list">
+            @for (var index = 0; index < Model.Specifications.Count; index++)
+            {
+                var item = Model.Specifications[index];
+                var isNew = index == Model.Specifications.Count - 1 && item.Id == 0;
+                if (isNew)
+                {
+                    continue;
+                }
+                <div class="zigzag-row">
+                    <input asp-for="Specifications[index].Id" type="hidden" />
+                    <input asp-for="Specifications[index].KilogramsPerTirche" type="hidden" />
+                    <label class="zigzag-field">
+                        <span>عنوان در محاسبه‌گر</span>
+                        <input asp-for="Specifications[index].Title" placeholder="مثلاً زیگزاگ دوبل ۴" />
+                        <span asp-validation-for="Specifications[index].Title" class="zigzag-error"></span>
+                    </label>
+                    <label class="zigzag-field">
+                        <span>کد زیگزاگ</span>
+                        <input asp-for="Specifications[index].Code" dir="ltr" readonly="@(item.Id > 0)" />
+                        <span asp-validation-for="Specifications[index].Code" class="zigzag-error"></span>
+                    </label>
+                    <label class="zigzag-toggle">
+                        <input asp-for="Specifications[index].IsEnabled" />
+                        <span>فعال</span>
+                    </label>
+                </div>
+            }
+        </div>
+        <div class="zigzag-panel-note">کد زیگزاگ پس از ثبت قابل تغییر نیست. برای تنظیم وزن مصرفی و قیمت هر نوع، به صفحه نرخ‌ها بروید.</div>
+    </section>
+
+    @if (Model.Specifications.Count > 0 && Model.Specifications[^1].Id == 0)
+    {
+        var index = Model.Specifications.Count - 1;
+        <section class="admin-card zigzag-panel zigzag-new" aria-labelledby="zigzag-new-title">
+            <div class="zigzag-new-heading">
+                <span class="zigzag-add-icon" aria-hidden="true">+</span>
+                <div><h2 id="zigzag-new-title">افزودن نوع جدید</h2><p>برای افزودن زیگزاگ، عنوان و یک کد انگلیسی یکتا وارد کنید.</p></div>
+            </div>
+            <div class="zigzag-row zigzag-new-row">
+                <input asp-for="Specifications[index].Id" type="hidden" />
+                <input asp-for="Specifications[index].KilogramsPerTirche" type="hidden" />
+                <label class="zigzag-field">
+                    <span>عنوان در محاسبه‌گر</span>
+                    <input asp-for="Specifications[index].Title" placeholder="مثلاً زیگزاگ ضربدری ۴٫۲" />
+                    <span asp-validation-for="Specifications[index].Title" class="zigzag-error"></span>
+                </label>
+                <label class="zigzag-field">
+                    <span>کد زیگزاگ</span>
+                    <input asp-for="Specifications[index].Code" dir="ltr" placeholder="ZIGZAG-CROSS-4.2" />
+                    <span asp-validation-for="Specifications[index].Code" class="zigzag-error"></span>
+                </label>
+                <label class="zigzag-toggle">
+                    <input asp-for="Specifications[index].IsEnabled" />
+                    <span>فعال</span>
+                </label>
+            </div>
+        </section>
+    }
+
+    <div class="zigzag-form-actions">
+        <button class="admin-button" type="submit">ذخیره تغییرات</button>
+        <span>تغییرات پس از ذخیره اعمال می‌شوند.</span>
+    </div>
+</form>
