@@ -136,6 +136,11 @@ body.admin-body { min-height: 100vh; color: var(--admin-text); background: var(-
 .toolbar-copy { color: var(--admin-muted); font-size: .68rem; }
 .user-management-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, .5fr); gap: 18px; align-items: start; }
 .form-card { padding: 20px; }
+.pricing-management .pricing-group { padding: 16px; border: 1px solid var(--admin-border); border-radius: 12px; }
+.pricing-management .pricing-group h3 { margin: 0 0 10px; }
+.pricing-management td small { display: block; margin-top: 5px; color: var(--admin-muted); }
+.pricing-management td input { width: 100%; min-width: 120px; min-height: 40px; padding: 8px 10px; border: 1px solid var(--admin-border); border-radius: 8px; color: var(--admin-text); background: var(--admin-field); }
+.pricing-management td input:focus { border-color: var(--admin-accent); outline: 0; box-shadow: 0 0 0 3px var(--admin-soft-accent); }
 .form-card h2 { margin: 0 0 4px; font-size: .92rem; }
 .form-card > p { margin-bottom: 20px; color: var(--admin-muted); font-size: .66rem; }
 .admin-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }

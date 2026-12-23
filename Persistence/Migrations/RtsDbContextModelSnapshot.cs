@@ -1306,6 +1306,10 @@ namespace Persistence.Migrations
                         .HasMaxLength(12)
                         .HasColumnType("character varying(12)");
 
+                    b.Property<decimal?>("KilogramsPerMeter")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("numeric(18,6)");
+
                     b.Property<int>("Kind")
                         .HasColumnType("integer");
 

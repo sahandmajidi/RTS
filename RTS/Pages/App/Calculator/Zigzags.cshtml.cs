@@ -31,8 +31,8 @@ public sealed class ZigzagsModel(IRtsPricingService pricingService) : RtsPermiss
                 .Select(item => new TircheZigzagSpecification
                 {
                     Id = item.Id,
-                    Code = item.Code,
-                    Title = item.Title,
+                    Code = item.Code ?? string.Empty,
+                    Title = item.Title ?? string.Empty,
                     KilogramsPerTirche = item.KilogramsPerTirche,
                     IsEnabled = item.IsEnabled
                 })
@@ -76,7 +76,7 @@ public sealed class ZigzagsModel(IRtsPricingService pricingService) : RtsPermiss
             ];
         }
 
-        while (Specifications.Count < 6)
+        if (Specifications.Count < 50)
             Specifications.Add(new ZigzagInput());
     }
 
@@ -112,8 +112,8 @@ public sealed class ZigzagsModel(IRtsPricingService pricingService) : RtsPermiss
     public sealed class ZigzagInput
     {
         public int Id { get; set; }
-        public string Code { get; set; } = string.Empty;
-        public string Title { get; set; } = string.Empty;
+        public string? Code { get; set; }
+        public string? Title { get; set; }
         public decimal? KilogramsPerTirche { get; set; }
         public bool IsEnabled { get; set; } = true;
     }

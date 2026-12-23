@@ -22,9 +22,9 @@
     </div>
 </div>
 
-<section class="admin-card form-card">
+<section class="admin-card form-card pricing-management">
     <h2>ویرایش دستی قیمت‌ها</h2>
-    <p>قیمت هر مورد را تغییر دهید و در پایان یک‌بار ذخیره کنید. قیمت سیم زیگزاگ برای هر کیلوگرم و قیمت میلگرد و پاشنه برای هر متر است.</p>
+    <p>برای هر میلگرد و زیگزاگ، وزن مصرفی هر متر و قیمت هر کیلوگرم را وارد کنید. وزن زیگزاگ مربوط به یک متر طول تیرچه است. نرخ قدیمی میلگرد تا زمان ثبت هر دو مقدار معتبر می‌ماند.</p>
     <form method="post" asp-page-handler="Save" class="admin-form">
         <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
         @foreach (var kind in kinds)
@@ -33,7 +33,7 @@
                 .Select((rate, index) => new { Rate = rate, Index = index })
                 .Where(item => item.Rate.Kind == kind)
                 .ToList();
-            <div class="full">
+            <div class="full pricing-group">
                 <h3>@(kind switch
                 {
                     PricingComponentKind.TircheRebarOption => "میلگرد A36",
@@ -42,7 +42,7 @@
                 })</h3>
                 <div class="table-wrap">
                     <table class="admin-table">
-                        <thead><tr><th>مورد</th><th>قیمت</th><th>واحد</th></tr></thead>
+                        <thead><tr><th>مورد</th>@if (kind != PricingComponentKind.TircheHeelOption) { <th>وزن هر متر (کیلوگرم)</th> }<th>قیمت (@(kind == PricingComponentKind.TircheHeelOption ? "تومان/متر" : "تومان/کیلوگرم"))</th></tr></thead>
                         <tbody>
                         @foreach (var row in rows)
                         {
@@ -50,16 +50,20 @@
                                 <td>
                                     @row.Rate.Title
                                     <small dir="ltr">@row.Rate.SpecificationCode</small>
+                                    @if (row.Rate.PreviousPerMeter.HasValue) { <small>نرخ قبلی هر متر: @row.Rate.PreviousPerMeter.Value.ToString("N0") تومان</small> }
                                     <input asp-for="RateInputs[row.Index].Kind" type="hidden" />
                                     <input asp-for="RateInputs[row.Index].SpecificationCode" type="hidden" />
                                 </td>
+                                @if (kind != PricingComponentKind.TircheHeelOption)
+                                {
+                                    <td><label class="admin-field"><input asp-for="RateInputs[row.Index].KilogramsPerMeter" type="number" min="0.000001" step="0.000001" inputmode="decimal" /><span asp-validation-for="RateInputs[row.Index].KilogramsPerMeter"></span></label></td>
+                                }
                                 <td>
                                     <label class="admin-field">
                                         <input asp-for="RateInputs[row.Index].Amount" type="number" min="0.01" step="0.01" inputmode="decimal" />
                                         <span asp-validation-for="RateInputs[row.Index].Amount"></span>
                                     </label>
                                 </td>
-                                <td>@row.Rate.Unit</td>
                             </tr>
                         }
                         </tbody>
@@ -67,6 +71,16 @@
                 </div>
             </div>
         }
+        <div class="full">
+            <h3>افزودن سایز میلگرد</h3>
+            <p>برای افزودن سایز جدید، هر چهار فیلد را تکمیل کنید.</p>
+            <div class="table-wrap"><table class="admin-table"><thead><tr><th>کد</th><th>عنوان</th><th>وزن هر متر (کیلوگرم)</th><th>قیمت هر کیلوگرم (تومان)</th></tr></thead><tbody><tr>
+                <td><input asp-for="NewRebar.Code" dir="ltr" placeholder="REBAR-18" /><span asp-validation-for="NewRebar.Code"></span></td>
+                <td><input asp-for="NewRebar.Title" placeholder="میلگرد سایز ۱۸" /><span asp-validation-for="NewRebar.Title"></span></td>
+                <td><input asp-for="NewRebar.KilogramsPerMeter" type="number" min="0.000001" step="0.000001" /><span asp-validation-for="NewRebar.KilogramsPerMeter"></span></td>
+                <td><input asp-for="NewRebar.Amount" type="number" min="0.01" step="0.01" /><span asp-validation-for="NewRebar.Amount"></span></td>
+            </tr></tbody></table></div>
+        </div>
         <button class="admin-button full" type="submit">ذخیرهٔ قیمت‌ها</button>
     </form>
 </section>

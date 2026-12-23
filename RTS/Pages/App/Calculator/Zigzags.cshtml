@@ -6,7 +6,7 @@
 }
 
 <div class="page-heading">
-    <div><p class="admin-eyebrow">PRICING / ZIGZAG TYPES</p><h1>نوع‌های زیگزاگ</h1><p>وزن مصرفی هر تیرچه را یک‌بار مشخص کنید؛ قیمت روزِ هر کیلو سیم در صفحهٔ نرخ‌ها به‌صورت مشترک ثبت می‌شود.</p></div>
+    <div><p class="admin-eyebrow">PRICING / ZIGZAG TYPES</p><h1>نوع‌های زیگزاگ</h1><p>نوع‌های زیگزاگ را مدیریت کنید؛ وزن هر متر و قیمت هر کیلو در صفحهٔ نرخ‌ها تنظیم می‌شود.</p></div>
     <div>
         <a class="admin-button secondary" asp-page="/App/Calculator/Prices">نرخ روز سیم و مواد</a>
         <a class="admin-button secondary" asp-page="/App/Calculator/History">تاریخچه</a>
@@ -14,12 +14,12 @@
 </div>
 
 <section class="admin-card form-card">
-    <p>وزن هر گزینه بر اساس جدول محاسباتی و به‌ازای هر تیرچه ثبت شده است. گزینه‌های دوبل ۴ تا ۵٫۵ در برآورد عمومی نمایش داده می‌شوند؛ سایز ۶ در فهرست مدیریت غیرفعال است چون در فهرست انتخاب‌های فرم نمونه دیده نمی‌شود.</p>
+    <p>نوع زیگزاگ را اینجا اضافه یا فعال کنید؛ وزن هر متر و قیمت هر کیلوگرم را در صفحه نرخ روز تنظیم کنید.</p>
     <form method="post" asp-page-handler="Save" class="admin-form">
         <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
         <div class="full table-wrap">
             <table class="admin-table">
-                <thead><tr><th>کد ثابت</th><th>عنوان در محاسبه‌گر</th><th>کیلوگرم در هر تیرچه</th><th>فعال</th></tr></thead>
+                <thead><tr><th>کد ثابت</th><th>عنوان در محاسبه‌گر</th><th>کیلوگرم در هر متر تیرچه</th><th>فعال</th></tr></thead>
                 <tbody>
                 @for (var index = 0; index < Model.Specifications.Count; index++)
                 {
@@ -30,7 +30,7 @@
                             <span asp-validation-for="Specifications[index].Code"></span>
                         </td>
                         <td><input asp-for="Specifications[index].Title" placeholder="زیگزاگ ضربدری ۴٫۲" /><span asp-validation-for="Specifications[index].Title"></span></td>
-                        <td><input asp-for="Specifications[index].KilogramsPerTirche" type="number" min="0.000001" step="0.000001" placeholder="از فایل محاسباتی" /><span asp-validation-for="Specifications[index].KilogramsPerTirche"></span></td>
+                        <td><input asp-for="Specifications[index].KilogramsPerTirche" type="hidden" /><a asp-page="/App/Calculator/Prices">تنظیم در نرخ روز</a></td>
                         <td><input asp-for="Specifications[index].IsEnabled" type="checkbox" /></td>
                     </tr>
                 }

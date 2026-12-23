@@ -12,6 +12,9 @@ public sealed class PricesModel(IRtsPricingService pricingService) : RtsPermissi
     [BindProperty]
     public List<RateInput> RateInputs { get; set; } = [];
 
+    [BindProperty]
+    public NewRebarInput NewRebar { get; set; } = new();
+
     public void OnGet() => LoadData();
 
     public async Task<IActionResult> OnPostSaveAsync()
@@ -29,29 +32,59 @@ public sealed class PricesModel(IRtsPricingService pricingService) : RtsPermissi
                 !string.Equals(input.SpecificationCode, definition.SpecificationCode, StringComparison.OrdinalIgnoreCase))
                 ModelState.AddModelError(string.Empty, "فهرست نرخ‌ها تغییر کرده است؛ صفحه را تازه‌سازی کنید.");
 
+            if (input.Kind != PricingComponentKind.TircheHeelOption && input.Amount is null && input.KilogramsPerMeter is null)
+                continue;
+
+            if (input.Kind != PricingComponentKind.TircheHeelOption && (input.KilogramsPerMeter is null or <= 0))
+                ModelState.AddModelError($"RateInputs[{index}].KilogramsPerMeter", "وزن هر متر باید بیشتر از صفر باشد.");
+
             if (input.Amount is null or <= 0)
                 ModelState.AddModelError($"RateInputs[{index}].Amount", "قیمت باید بیشتر از صفر باشد.");
         }
 
+        var newCode = (NewRebar.Code ?? string.Empty).Trim().ToUpperInvariant();
+        var hasNewRebar = newCode.Length > 0 || !string.IsNullOrWhiteSpace(NewRebar.Title) || NewRebar.Amount.HasValue || NewRebar.KilogramsPerMeter.HasValue;
+        if (hasNewRebar)
+        {
+            if (!System.Text.RegularExpressions.Regex.IsMatch(newCode, "^REBAR-[A-Z0-9._-]+$"))
+                ModelState.AddModelError("NewRebar.Code", "کد باید با REBAR- شروع شود و فقط حروف انگلیسی، عدد، نقطه، خط تیره و زیرخط داشته باشد.");
+            if (definitions.Any(rate => rate.Kind == PricingComponentKind.TircheRebarOption && rate.SpecificationCode.Equals(newCode, StringComparison.OrdinalIgnoreCase)))
+                ModelState.AddModelError("NewRebar.Code", "این کد قبلاً ثبت شده است.");
+            if (string.IsNullOrWhiteSpace(NewRebar.Title) || NewRebar.Title.Length > 160 || newCode.Length > 60)
+                ModelState.AddModelError("NewRebar.Title", "عنوان معتبر وارد کنید.");
+            if (NewRebar.Amount is null or <= 0)
+                ModelState.AddModelError("NewRebar.Amount", "قیمت هر کیلوگرم باید بیشتر از صفر باشد.");
+            if (NewRebar.KilogramsPerMeter is null or <= 0)
+                ModelState.AddModelError("NewRebar.KilogramsPerMeter", "وزن هر متر باید بیشتر از صفر باشد.");
+        }
+
         if (!ModelState.IsValid)
         {
-            LoadData();
+            RestoreLabels(definitions);
             return Page();
         }
 
-        var rates = definitions.Select((definition, index) => new PricingRate
+        var rates = definitions.Select((definition, index) => new { definition, index })
+            .Where(item => RateInputs[item.index].Amount.HasValue)
+            .Select(item => new PricingRate
         {
-            Kind = definition.Kind,
-            SpecificationCode = definition.SpecificationCode,
-            Title = definition.Title,
-            Unit = definition.Unit,
+            Kind = item.definition.Kind,
+            SpecificationCode = item.definition.SpecificationCode,
+            Title = item.definition.Title,
+            Unit = item.definition.Kind == PricingComponentKind.TircheHeelOption ? "تومان/متر" : "تومان/کیلوگرم",
+            KilogramsPerMeter = RateInputs[item.index].KilogramsPerMeter,
             Currency = "تومان",
-            Amount = RateInputs[index].Amount!.Value,
+            Amount = RateInputs[item.index].Amount!.Value,
             City = string.Empty,
             ValidFrom = DateOnly.FromDateTime(DateTime.UtcNow),
             Source = "ثبت دستی از پنل مدیریت",
-            Notes = definition.Notes
-        }).ToArray();
+            Notes = item.definition.Notes
+        }).ToList();
+
+        if (hasNewRebar)
+            rates.Add(new PricingRate { Kind = PricingComponentKind.TircheRebarOption, SpecificationCode = newCode,
+                Title = NewRebar.Title!.Trim(), Unit = "تومان/کیلوگرم", Currency = "تومان", Amount = NewRebar.Amount!.Value,
+                KilogramsPerMeter = NewRebar.KilogramsPerMeter, ValidFrom = DateOnly.FromDateTime(DateTime.UtcNow), Source = "ثبت دستی از پنل مدیریت" });
 
         try
         {
@@ -65,7 +98,7 @@ public sealed class PricesModel(IRtsPricingService pricingService) : RtsPermissi
         catch (InvalidOperationException exception)
         {
             ModelState.AddModelError(string.Empty, exception.Message);
-            LoadData();
+            RestoreLabels(definitions);
             return Page();
         }
     }
@@ -82,9 +115,20 @@ public sealed class PricesModel(IRtsPricingService pricingService) : RtsPermissi
             SpecificationCode = rate.SpecificationCode,
             Title = rate.Title,
             Unit = rate.Unit,
-            Amount = rate.Amount
+            Amount = rate.Kind == PricingComponentKind.TircheRebarOption && rate.Unit == "تومان/متر" || rate.Amount <= 0 ? null : rate.Amount,
+            KilogramsPerMeter = rate.KilogramsPerMeter,
+            PreviousPerMeter = rate.Kind == PricingComponentKind.TircheRebarOption && rate.Unit == "تومان/متر" ? rate.Amount : null
         })
         .ToList();
+
+    private void RestoreLabels(List<PricingRate> definitions)
+    {
+        for (var index = 0; index < Math.Min(RateInputs.Count, definitions.Count); index++)
+        {
+            RateInputs[index].Title = definitions[index].Title;
+            RateInputs[index].Unit = definitions[index].Unit;
+        }
+    }
 
     private List<PricingRate> GetRateDefinitions()
     {
@@ -99,10 +143,23 @@ public sealed class PricesModel(IRtsPricingService pricingService) : RtsPermissi
                 definitions.Add(key, rate);
         }
 
+        definitions.Remove((PricingComponentKind.ZigzagWirePerKilogram, "ZIGZAG-WIRE"));
+        var shared = pricingService.GetRateOptions(PricingComponentKind.ZigzagWirePerKilogram)
+            .FirstOrDefault(rate => rate.SpecificationCode == "ZIGZAG-WIRE");
+        foreach (var zigzag in pricingService.GetZigzagSpecifications())
+        {
+            var key = (PricingComponentKind.ZigzagWirePerKilogram, zigzag.Code);
+            if (!definitions.ContainsKey(key))
+                definitions[key] = new PricingRate { Kind = key.Item1, SpecificationCode = zigzag.Code, Title = zigzag.Title,
+                    Unit = "تومان/کیلوگرم", Amount = zigzag.KilogramsPerTirche is > 0 ? shared?.Amount ?? 0 : 0,
+                    KilogramsPerMeter = shared is null ? null : zigzag.KilogramsPerTirche };
+        }
+
         foreach (var kind in Enum.GetValues<PricingComponentKind>().Where(IsCalculatorRate))
         {
             foreach (var activeRate in pricingService.GetRateOptions(kind))
-                definitions[(activeRate.Kind, activeRate.SpecificationCode)] = activeRate;
+                if (activeRate.SpecificationCode != "ZIGZAG-WIRE")
+                    definitions[(activeRate.Kind, activeRate.SpecificationCode)] = activeRate;
         }
 
         return definitions.Values
@@ -138,8 +195,18 @@ public sealed class PricesModel(IRtsPricingService pricingService) : RtsPermissi
     {
         public PricingComponentKind Kind { get; set; }
         public string SpecificationCode { get; set; } = string.Empty;
-        public string Title { get; set; } = string.Empty;
-        public string Unit { get; set; } = string.Empty;
+        public string? Title { get; set; }
+        public string? Unit { get; set; }
         public decimal? Amount { get; set; }
+        public decimal? KilogramsPerMeter { get; set; }
+        public decimal? PreviousPerMeter { get; set; }
+    }
+
+    public sealed class NewRebarInput
+    {
+        public string? Code { get; set; }
+        public string? Title { get; set; }
+        public decimal? Amount { get; set; }
+        public decimal? KilogramsPerMeter { get; set; }
     }
 }

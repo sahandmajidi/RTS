@@ -13,6 +13,7 @@ public sealed class PricingRateConfig : IEntityTypeConfiguration<PricingRate>
         builder.Property(item => item.Unit).HasMaxLength(30).IsRequired();
         builder.Property(item => item.Currency).HasMaxLength(12).IsRequired();
         builder.Property(item => item.Amount).HasPrecision(18, 2);
+        builder.Property(item => item.KilogramsPerMeter).HasPrecision(18, 6);
         builder.Property(item => item.City).HasMaxLength(100).HasDefaultValue(string.Empty);
         builder.Property(item => item.ValidFrom).HasColumnType("date");
         builder.Property(item => item.ValidUntil).HasColumnType("date");

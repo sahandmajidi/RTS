@@ -60,7 +60,7 @@
                         @foreach (var option in Model.ZigzagOptions)
                         {
                             <option value="@option.Code" selected="@(Model.Input.ZigzagCode == option.Code)"
-                                    data-amount="@Model.ZigzagPricePerKilogram.ToString(CultureInfo.InvariantCulture)"
+                                    data-amount="@option.Amount.ToString(CultureInfo.InvariantCulture)"
                                     data-kilograms="@option.KilogramsPerTirche.ToString(CultureInfo.InvariantCulture)">@PriceModel.PersianDigits(option.Title)</option>
                         }
                     </select>

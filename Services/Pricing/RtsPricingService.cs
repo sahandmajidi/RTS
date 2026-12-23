@@ -251,18 +251,21 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
 
         var expectedUnit = rate.Kind switch
         {
-            PricingComponentKind.TircheRebarOption or PricingComponentKind.TircheHeelOption => "تومان/متر",
+            PricingComponentKind.TircheHeelOption => "تومان/متر",
             PricingComponentKind.ZigzagWirePerKilogram => "تومان/کیلوگرم",
             _ => null
         };
         if (expectedUnit is not null && !rate.Unit.Trim().Equals(expectedUnit, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException($"واحد این نرخ باید «{expectedUnit}» باشد.");
+        if (rate.Kind == PricingComponentKind.TircheRebarOption &&
+            (!rate.Unit.Trim().Equals("تومان/کیلوگرم", StringComparison.OrdinalIgnoreCase) || rate.KilogramsPerMeter is not > 0))
+            throw new InvalidOperationException("برای میلگرد قیمت هر کیلوگرم و وزن مثبت هر متر الزامی است.");
+        if (rate.Kind == PricingComponentKind.ZigzagWirePerKilogram && rate.SpecificationCode != "ZIGZAG-WIRE" && rate.KilogramsPerMeter is not > 0)
+            throw new InvalidOperationException("وزن مصرفی زیگزاگ در هر متر تیرچه باید بیشتر از صفر باشد.");
         if (rate.ValidUntil is DateOnly validUntil && validUntil < rate.ValidFrom)
             throw new InvalidOperationException("تاریخ پایان نمی‌تواند پیش از تاریخ شروع باشد.");
 
         rate.SpecificationCode = rate.SpecificationCode.Trim().ToUpperInvariant();
-        if (rate.Kind == PricingComponentKind.ZigzagWirePerKilogram && rate.SpecificationCode != "ZIGZAG-WIRE")
-            throw new InvalidOperationException("برای سیم زیگزاگ فقط یک نرخ مشترک با کد ثابت ZIGZAG-WIRE ثبت می‌شود.");
         rate.City = (rate.City ?? string.Empty).Trim().ToUpperInvariant();
         rate.Title = rate.Title.Trim();
         rate.Unit = rate.Unit.Trim();
@@ -274,7 +277,7 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
         var specificationRates = db.Query<PricingRate>()
             .Where(item => item.Kind == rate.Kind && item.SpecificationCode == rate.SpecificationCode)
             .ToList();
-        if (rate.Kind != PricingComponentKind.ZigzagWirePerKilogram &&
+        if (rate.Kind is not (PricingComponentKind.ZigzagWirePerKilogram or PricingComponentKind.TircheRebarOption) &&
             specificationRates.Any(item => !item.Unit.Equals(rate.Unit, StringComparison.OrdinalIgnoreCase)))
             throw new InvalidOperationException("واحد یک مشخصه باید در همه شهرها و نسخه‌های نرخ ثابت بماند.");
 
@@ -352,7 +355,7 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
                     if (string.IsNullOrWhiteSpace(rate.Source)) rate.Source = previous.Source;
                     if (string.IsNullOrWhiteSpace(rate.Notes)) rate.Notes = previous.Notes;
                     if (previous.ValidUntil is null && previous.ValidFrom <= rate.ValidFrom &&
-                        previous.Amount == rate.Amount && previous.Unit.Equals(rate.Unit, StringComparison.OrdinalIgnoreCase) &&
+                        previous.Amount == rate.Amount && previous.KilogramsPerMeter == rate.KilogramsPerMeter && previous.Unit.Equals(rate.Unit, StringComparison.OrdinalIgnoreCase) &&
                         previous.Currency.Equals(rate.Currency, StringComparison.OrdinalIgnoreCase))
                         continue;
                 }
@@ -507,18 +510,18 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
 
         var bottom = FindRate(PricingComponentKind.TircheRebarOption, request.BottomRebarCode, city, today);
         var top = FindRate(PricingComponentKind.TircheRebarOption, request.TopRebarCode, city, today);
-        var zigzagRate = FindRate(PricingComponentKind.ZigzagWirePerKilogram, "ZIGZAG-WIRE", city, today);
+        var zigzagRate = FindRate(PricingComponentKind.ZigzagWirePerKilogram, request.ZigzagCode, city, today)
+            ?? FindRate(PricingComponentKind.ZigzagWirePerKilogram, "ZIGZAG-WIRE", city, today);
         var zigzagSpecification = GetZigzagSpecification(request.ZigzagCode);
         var heel = FindRate(PricingComponentKind.TircheHeelOption, request.HeelCode, city, today);
         if (bottom is null || top is null || zigzagRate is null || zigzagSpecification is null || heel is null)
             return PriceCalculationOutcome.Failure("یکی از نرخ‌های انتخاب‌شده برای امروز پیدا نشد.");
-        if (zigzagSpecification.KilogramsPerTirche is not > 0)
-            return PriceCalculationOutcome.Failure("وزن مصرفی هر تیرچه برای این نوع زیگزاگ ثبت نشده است.");
+        var zigzagWeight = zigzagRate.KilogramsPerMeter ?? zigzagSpecification.KilogramsPerTirche;
+        if (zigzagWeight is not > 0)
+            return PriceCalculationOutcome.Failure("وزن مصرفی هر متر تیرچه برای این نوع زیگزاگ ثبت نشده است.");
         if (!zigzagRate.Unit.Equals("تومان/کیلوگرم", StringComparison.OrdinalIgnoreCase))
             return PriceCalculationOutcome.Failure("واحد نرخ زیگزاگ باید به‌ازای کیلوگرم باشد؛ نرخ روز را در پنل اصلاح کنید.");
-        if (!bottom.Unit.Equals("تومان/متر", StringComparison.OrdinalIgnoreCase) ||
-            !top.Unit.Equals("تومان/متر", StringComparison.OrdinalIgnoreCase) ||
-            !heel.Unit.Equals("تومان/متر", StringComparison.OrdinalIgnoreCase))
+        if (!ValidRebarRate(bottom) || !ValidRebarRate(top) || !heel.Unit.Equals("تومان/متر", StringComparison.OrdinalIgnoreCase))
             return PriceCalculationOutcome.Failure("واحد نرخ میلگرد و پاشنه باید به‌ازای متر باشد.");
 
         var selectedRates = new List<(PricingRate Rate, decimal Factor)> { (bottom, 2m), (top, 1m), (heel, 1m) };
@@ -535,7 +538,7 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
             var rate = FindRate(PricingComponentKind.TircheRebarOption, reinforcement.Item1, city, today);
             if (rate is null)
                 return PriceCalculationOutcome.Failure("گزینهٔ میلگرد تقویتی برای امروز پیدا نشد.");
-            if (!rate.Unit.Equals("تومان/متر", StringComparison.OrdinalIgnoreCase))
+            if (!ValidRebarRate(rate))
                 return PriceCalculationOutcome.Failure("واحد نرخ میلگرد باید به‌ازای متر باشد.");
             reinforcementRates.Add((rate, reinforcement.Item2 / 100m));
         }
@@ -554,9 +557,9 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
             TitleSnapshot = item.Rate.Title,
             UnitSnapshot = item.Rate.Unit,
             CurrencySnapshot = item.Rate.Currency,
-            Quantity = decimal.Round(item.Factor * totalLength, 6, MidpointRounding.AwayFromZero),
+            Quantity = decimal.Round(item.Factor * totalLength * RateQuantityFactor(item.Rate), 6, MidpointRounding.AwayFromZero),
             RateAmount = item.Rate.Amount,
-            LineAmount = decimal.Round(item.Rate.Amount * item.Factor * totalLength, 2, MidpointRounding.AwayFromZero)
+            LineAmount = decimal.Round(item.Rate.Amount * item.Factor * totalLength * RateQuantityFactor(item.Rate), 2, MidpointRounding.AwayFromZero)
         }).ToList();
 
         foreach (var (rate, factor) in reinforcementRates)
@@ -569,13 +572,13 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
                 TitleSnapshot = rate.Title,
                 UnitSnapshot = rate.Unit,
                 CurrencySnapshot = rate.Currency,
-                Quantity = decimal.Round(factor * totalLength, 6, MidpointRounding.AwayFromZero),
+                Quantity = decimal.Round(factor * totalLength * RateQuantityFactor(rate), 6, MidpointRounding.AwayFromZero),
                 RateAmount = rate.Amount,
-                LineAmount = decimal.Round(rate.Amount * factor * totalLength, 2, MidpointRounding.AwayFromZero)
+                LineAmount = decimal.Round(rate.Amount * factor * totalLength * RateQuantityFactor(rate), 2, MidpointRounding.AwayFromZero)
             });
         }
 
-        var zigzagKilograms = zigzagSpecification.KilogramsPerTirche.Value * request.Quantity;
+        var zigzagKilograms = zigzagWeight.Value * totalLength;
         lines.Add(new PriceCalculationLine
         {
             PricingRateId = zigzagRate.Id,
@@ -589,9 +592,9 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
             LineAmount = decimal.Round(zigzagRate.Amount * zigzagKilograms, 2, MidpointRounding.AwayFromZero)
         });
 
-        var basePricePerMeter = selectedRates.Sum(item => item.Rate.Amount * item.Factor) +
-                                reinforcementRates.Sum(item => item.Rate.Amount * item.Factor) +
-                                zigzagRate.Amount * zigzagSpecification.KilogramsPerTirche.Value / request.LengthMeters;
+        var basePricePerMeter = selectedRates.Sum(item => item.Rate.Amount * item.Factor * RateQuantityFactor(item.Rate)) +
+                                reinforcementRates.Sum(item => item.Rate.Amount * item.Factor * RateQuantityFactor(item.Rate)) +
+                                zigzagRate.Amount * zigzagWeight.Value;
 
         lines.Add(new PriceCalculationLine
         {
@@ -645,6 +648,14 @@ public sealed class RtsPricingService(IDb db) : IRtsPricingService
         db.Save();
         return PriceCalculationOutcome.Success(calculation);
     }
+
+    private static bool ValidRebarRate(PricingRate rate) =>
+        rate.Unit.Equals("تومان/متر", StringComparison.OrdinalIgnoreCase) ||
+        (rate.Unit.Equals("تومان/کیلوگرم", StringComparison.OrdinalIgnoreCase) && rate.KilogramsPerMeter is > 0);
+
+    private static decimal RateQuantityFactor(PricingRate rate) =>
+        rate.Kind == PricingComponentKind.TircheRebarOption && rate.Unit.Equals("تومان/کیلوگرم", StringComparison.OrdinalIgnoreCase)
+            ? rate.KilogramsPerMeter ?? 0 : 1m;
 
     private static bool IsValidReinforcement(string code, int percent) =>
         string.IsNullOrWhiteSpace(code) ? percent == 0 : percent is 55 or 60 or 70 or 80 or 90 or 100;

@@ -47,7 +47,7 @@
                 return;
             }
             const rawPerMeter = getRate("bottom-rebar") * 2 + getRate("top-rebar") + reinforcement1 + reinforcement2 +
-                getRate("heel") + (getRate("zigzag") * kilogramsPerTirche / length);
+                getRate("heel") + (getRate("zigzag") * kilogramsPerTirche);
             const perMeter = rawPerMeter * (1 + heightFactor);
             const values = { meter: perMeter, piece: perMeter * length, total: perMeter * length * quantity };
             for (const [key, amount] of Object.entries(values)) {

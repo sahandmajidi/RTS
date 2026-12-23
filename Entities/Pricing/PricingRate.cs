@@ -23,6 +23,8 @@ public sealed class PricingRate : IEntity
 
     public decimal Amount { get; set; }
 
+    public decimal? KilogramsPerMeter { get; set; }
+
     [StringLength(100)]
     public string City { get; set; } = string.Empty;
 

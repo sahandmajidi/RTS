@@ -18,7 +18,7 @@ public sealed class PriceModel(IRtsPricingService pricingService) : PublicPageMo
     public IReadOnlyList<PricingOption> ReinforcementOptions { get; private set; } = [];
     public bool HasEnabledProduct { get; private set; }
     public decimal ZigzagPricePerKilogram { get; private set; }
-    public bool HasFormulaRateOptions => BottomRebarOptions.Count > 0 && ZigzagOptions.Count > 0 && HeelOptions.Count > 0 && ZigzagPricePerKilogram > 0;
+    public bool HasFormulaRateOptions => BottomRebarOptions.Count > 0 && ZigzagOptions.Count > 0 && HeelOptions.Count > 0;
     public IReadOnlyList<(string Title, int Value)> ReinforcementPercentOptions { get; } =
     [
         ("۵۵٪", 55), ("۶۰٪", 60), ("۷۰٪", 70), ("۸۰٪", 80), ("۹۰٪", 90), ("۱۰۰٪", 100)
@@ -87,21 +87,24 @@ public sealed class PriceModel(IRtsPricingService pricingService) : PublicPageMo
         BottomRebarOptions = Options(PricingComponentKind.TircheRebarOption);
         TopRebarOptions = BottomRebarOptions;
         ReinforcementOptions = BottomRebarOptions;
-        var zigzagRate = pricingService.GetRateOptions(PricingComponentKind.ZigzagWirePerKilogram)
+        var zigzagRates = pricingService.GetRateOptions(PricingComponentKind.ZigzagWirePerKilogram);
+        var zigzagRate = zigzagRates
             .SingleOrDefault(item => item.SpecificationCode == "ZIGZAG-WIRE");
         ZigzagPricePerKilogram = zigzagRate?.Unit.Equals("تومان/کیلوگرم", StringComparison.OrdinalIgnoreCase) == true
             ? zigzagRate.Amount
             : 0;
         ZigzagOptions = pricingService.GetZigzagSpecifications(enabledOnly: true)
-            .Where(item => item.KilogramsPerTirche is > 0)
-            .Select(item => new ZigzagOption(item.Code, item.Title, item.KilogramsPerTirche!.Value))
+            .Select(item => new { Spec = item, Rate = zigzagRates.FirstOrDefault(rate => rate.SpecificationCode == item.Code) ?? zigzagRate })
+            .Where(item => item.Rate is not null && (item.Rate.KilogramsPerMeter ?? item.Spec.KilogramsPerTirche) is > 0)
+            .Select(item => new ZigzagOption(item.Spec.Code, item.Spec.Title, (item.Rate!.KilogramsPerMeter ?? item.Spec.KilogramsPerTirche)!.Value, item.Rate.Amount))
             .ToList();
         HeelOptions = Options(PricingComponentKind.TircheHeelOption);
     }
 
     private IReadOnlyList<PricingOption> Options(PricingComponentKind kind) => pricingService
         .GetRateOptions(kind)
-        .Select(item => new PricingOption(item.SpecificationCode, item.Title, item.Amount, item.Unit))
+        .Where(item => kind != PricingComponentKind.TircheRebarOption || item.Unit == "تومان/متر" || item.KilogramsPerMeter > 0)
+        .Select(item => new PricingOption(item.SpecificationCode, item.Title, item.Amount * (item.Unit == "تومان/کیلوگرم" ? item.KilogramsPerMeter ?? 0 : 1), item.Unit))
         .ToList();
 
     private void SetSeoMetadata()
@@ -118,7 +121,7 @@ public sealed class PriceModel(IRtsPricingService pricingService) : PublicPageMo
         decimal Amount,
         string Unit);
 
-    public sealed record ZigzagOption(string Code, string Title, decimal KilogramsPerTirche);
+    public sealed record ZigzagOption(string Code, string Title, decimal KilogramsPerTirche, decimal Amount);
 
     public static string PersianDigits(string value) => string.Concat(value.Select(c => c switch
     {
