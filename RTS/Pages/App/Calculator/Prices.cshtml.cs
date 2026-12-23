@@ -127,6 +127,10 @@ public sealed class PricesModel(IRtsPricingService pricingService) : RtsPermissi
         {
             RateInputs[index].Title = definitions[index].Title;
             RateInputs[index].Unit = definitions[index].Unit;
+            RateInputs[index].PreviousPerMeter = definitions[index].Kind == PricingComponentKind.TircheRebarOption &&
+                                                 definitions[index].Unit == "تومان/متر"
+                ? definitions[index].Amount
+                : null;
         }
     }
 

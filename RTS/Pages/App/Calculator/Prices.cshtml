@@ -4,83 +4,65 @@
 @{
     ViewData["Title"] = "نرخ روز تیرچه";
     ViewData["ActiveNav"] = "pricing-rates";
-    var kinds = new[]
-    {
-        PricingComponentKind.TircheRebarOption,
-        PricingComponentKind.ZigzagWirePerKilogram,
-        PricingComponentKind.TircheHeelOption
-    };
+    var kinds = new[] { PricingComponentKind.TircheRebarOption, PricingComponentKind.ZigzagWirePerKilogram, PricingComponentKind.TircheHeelOption };
 }
 
-<div class="page-heading">
-    <div><p class="admin-eyebrow">PRICING / DAILY RATES</p><h1>نرخ روز تیرچه</h1><p>قیمت هر مورد را مستقیم در همین صفحه وارد کنید؛ مبلغ‌ها به تومان هستند.</p></div>
-    <div>
-        <a class="admin-button secondary" asp-page="/App/Calculator/Products">تیرچه‌ها</a>
+<div class="page-heading pricing-heading">
+    <div><p class="admin-eyebrow">PRICING / DAILY RATES</p><h1>نرخ روز تیرچه</h1><p>وزن و قیمت مواد اولیه و هزینه پاشنه را در یک صفحه مدیریت کنید.</p></div>
+    <div class="pricing-heading-actions">
         <a class="admin-button secondary" asp-page="/App/Calculator/Zigzags">نوع‌های زیگزاگ</a>
-        <a class="admin-button secondary" asp-page="/App/Calculator/History">تاریخچهٔ نرخ و برآورد</a>
-        <a class="admin-button secondary" href="/price">صفحهٔ برآورد</a>
+        <a class="admin-button secondary" asp-page="/App/Calculator/Products">تیرچه‌ها</a>
+        <a class="admin-button secondary" asp-page="/App/Calculator/History">تاریخچه قیمت‌ها</a>
+        <a class="admin-button secondary" href="/price">صفحه برآورد</a>
     </div>
 </div>
 
-<section class="admin-card form-card pricing-management">
-    <h2>ویرایش دستی قیمت‌ها</h2>
-    <p>برای هر میلگرد و زیگزاگ، وزن مصرفی هر متر و قیمت هر کیلوگرم را وارد کنید. وزن زیگزاگ مربوط به یک متر طول تیرچه است. نرخ قدیمی میلگرد تا زمان ثبت هر دو مقدار معتبر می‌ماند.</p>
-    <form method="post" asp-page-handler="Save" class="admin-form">
-        <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
-        @foreach (var kind in kinds)
-        {
-            var rows = Model.RateInputs
-                .Select((rate, index) => new { Rate = rate, Index = index })
-                .Where(item => item.Rate.Kind == kind)
-                .ToList();
-            <div class="full pricing-group">
-                <h3>@(kind switch
+<form method="post" asp-page-handler="Save" class="pricing-form" data-pricing-form>
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+    <div class="pricing-info"><span aria-hidden="true">i</span><p>برای میلگرد و زیگزاگ، وزن و قیمت هر کیلوگرم را وارد کنید. وزن زیگزاگ به ازای هر متر طول تیرچه است. نرخ قبلی میلگرد تا ثبت هر دو مقدار معتبر می‌ماند.</p></div>
+
+    @foreach (var kind in kinds)
+    {
+        var rows = Model.RateInputs.Select((rate, index) => new { Rate = rate, Index = index }).Where(item => item.Rate.Kind == kind).ToList();
+        var isHeel = kind == PricingComponentKind.TircheHeelOption;
+        var groupTitle = kind switch { PricingComponentKind.TircheRebarOption => "میلگرد A36", PricingComponentKind.ZigzagWirePerKilogram => "سیم زیگزاگ", _ => "هزینه تولید پاشنه" };
+        var groupDescription = kind switch { PricingComponentKind.TircheRebarOption => "وزن یک متر میلگرد و قیمت هر کیلوگرم را ثبت کنید.", PricingComponentKind.ZigzagWirePerKilogram => "وزن مصرفی در یک متر تیرچه و قیمت هر کیلوگرم سیم را ثبت کنید.", _ => "هزینه تولید هر متر پاشنه را وارد کنید." };
+        <section class="admin-card pricing-panel" aria-label="@groupTitle">
+            <div class="pricing-panel-heading"><div><h2>@groupTitle</h2><p>@groupDescription</p></div>@if (kind == PricingComponentKind.ZigzagWirePerKilogram) { <a asp-page="/App/Calculator/Zigzags">مدیریت نوع‌ها ←</a> }</div>
+            <div class="pricing-rows">
+                @foreach (var row in rows)
                 {
-                    PricingComponentKind.TircheRebarOption => "میلگرد A36",
-                    PricingComponentKind.ZigzagWirePerKilogram => "سیم زیگزاگ",
-                    _ => "هزینهٔ تولید پاشنه"
-                })</h3>
-                <div class="table-wrap">
-                    <table class="admin-table">
-                        <thead><tr><th>مورد</th>@if (kind != PricingComponentKind.TircheHeelOption) { <th>وزن هر متر (کیلوگرم)</th> }<th>قیمت (@(kind == PricingComponentKind.TircheHeelOption ? "تومان/متر" : "تومان/کیلوگرم"))</th></tr></thead>
-                        <tbody>
-                        @foreach (var row in rows)
+                    <div class="pricing-row @(isHeel ? "pricing-row-heel" : "")" data-pricing-row>
+                        <div class="pricing-item">
+                            <strong>@row.Rate.Title</strong><small dir="ltr">@row.Rate.SpecificationCode</small>
+                            @if (row.Rate.PreviousPerMeter.HasValue) { <span class="pricing-previous">نرخ قبلی هر متر: @row.Rate.PreviousPerMeter.Value.ToString("N0") تومان</span> }
+                            <input asp-for="RateInputs[row.Index].Kind" type="hidden" />
+                            <input asp-for="RateInputs[row.Index].SpecificationCode" type="hidden" />
+                        </div>
+                        @if (!isHeel)
                         {
-                            <tr>
-                                <td>
-                                    @row.Rate.Title
-                                    <small dir="ltr">@row.Rate.SpecificationCode</small>
-                                    @if (row.Rate.PreviousPerMeter.HasValue) { <small>نرخ قبلی هر متر: @row.Rate.PreviousPerMeter.Value.ToString("N0") تومان</small> }
-                                    <input asp-for="RateInputs[row.Index].Kind" type="hidden" />
-                                    <input asp-for="RateInputs[row.Index].SpecificationCode" type="hidden" />
-                                </td>
-                                @if (kind != PricingComponentKind.TircheHeelOption)
-                                {
-                                    <td><label class="admin-field"><input asp-for="RateInputs[row.Index].KilogramsPerMeter" type="number" min="0.000001" step="0.000001" inputmode="decimal" /><span asp-validation-for="RateInputs[row.Index].KilogramsPerMeter"></span></label></td>
-                                }
-                                <td>
-                                    <label class="admin-field">
-                                        <input asp-for="RateInputs[row.Index].Amount" type="number" min="0.01" step="0.01" inputmode="decimal" />
-                                        <span asp-validation-for="RateInputs[row.Index].Amount"></span>
-                                    </label>
-                                </td>
-                            </tr>
+                            <label class="pricing-field"><span>وزن هر متر <small>کیلوگرم</small></span><input asp-for="RateInputs[row.Index].KilogramsPerMeter" type="number" min="0.000001" step="0.000001" inputmode="decimal" dir="ltr" placeholder="مثلاً 0.85" data-weight /><span asp-validation-for="RateInputs[row.Index].KilogramsPerMeter" class="pricing-error"></span></label>
                         }
-                        </tbody>
-                    </table>
-                </div>
+                        <label class="pricing-field"><span>قیمت <small>@(isHeel ? "تومان / متر" : "تومان / کیلوگرم")</small></span><input asp-for="RateInputs[row.Index].Amount" type="number" min="0.01" step="0.01" inputmode="decimal" dir="ltr" placeholder="مثلاً 129000" data-amount /><span asp-validation-for="RateInputs[row.Index].Amount" class="pricing-error"></span></label>
+                        @if (!isHeel) { <div class="pricing-preview" data-preview aria-live="polite"></div> }
+                    </div>
+                }
             </div>
-        }
-        <div class="full">
-            <h3>افزودن سایز میلگرد</h3>
-            <p>برای افزودن سایز جدید، هر چهار فیلد را تکمیل کنید.</p>
-            <div class="table-wrap"><table class="admin-table"><thead><tr><th>کد</th><th>عنوان</th><th>وزن هر متر (کیلوگرم)</th><th>قیمت هر کیلوگرم (تومان)</th></tr></thead><tbody><tr>
-                <td><input asp-for="NewRebar.Code" dir="ltr" placeholder="REBAR-18" /><span asp-validation-for="NewRebar.Code"></span></td>
-                <td><input asp-for="NewRebar.Title" placeholder="میلگرد سایز ۱۸" /><span asp-validation-for="NewRebar.Title"></span></td>
-                <td><input asp-for="NewRebar.KilogramsPerMeter" type="number" min="0.000001" step="0.000001" /><span asp-validation-for="NewRebar.KilogramsPerMeter"></span></td>
-                <td><input asp-for="NewRebar.Amount" type="number" min="0.01" step="0.01" /><span asp-validation-for="NewRebar.Amount"></span></td>
-            </tr></tbody></table></div>
+        </section>
+    }
+
+    <section class="admin-card pricing-panel pricing-new" aria-labelledby="new-rebar-title">
+        <div class="pricing-panel-heading"><div><h2 id="new-rebar-title">افزودن سایز میلگرد</h2><p>برای اضافه کردن یک سایز، هر چهار فیلد را تکمیل کنید.</p></div></div>
+        <div class="pricing-new-fields">
+            <label class="pricing-field"><span>عنوان میلگرد</span><input asp-for="NewRebar.Title" placeholder="مثلاً میلگرد سایز ۱۸" /><span asp-validation-for="NewRebar.Title" class="pricing-error"></span></label>
+            <label class="pricing-field"><span>کد انگلیسی</span><input asp-for="NewRebar.Code" dir="ltr" placeholder="REBAR-18" /><span asp-validation-for="NewRebar.Code" class="pricing-error"></span></label>
+            <label class="pricing-field"><span>وزن هر متر <small>کیلوگرم</small></span><input asp-for="NewRebar.KilogramsPerMeter" type="number" min="0.000001" step="0.000001" inputmode="decimal" dir="ltr" placeholder="مثلاً 0.85" /><span asp-validation-for="NewRebar.KilogramsPerMeter" class="pricing-error"></span></label>
+            <label class="pricing-field"><span>قیمت <small>تومان / کیلوگرم</small></span><input asp-for="NewRebar.Amount" type="number" min="0.01" step="0.01" inputmode="decimal" dir="ltr" placeholder="مثلاً 129000" /><span asp-validation-for="NewRebar.Amount" class="pricing-error"></span></label>
         </div>
-        <button class="admin-button full" type="submit">ذخیرهٔ قیمت‌ها</button>
-    </form>
-</section>
+    </section>
+    <div class="pricing-actions"><button class="admin-button" type="submit">ذخیره قیمت‌ها</button><span>تغییرات همه بخش‌ها با هم ذخیره می‌شوند.</span></div>
+</form>
+
+@section Scripts {
+    <script src="~/js/admin-prices.js" asp-append-version="true" defer></script>
+}
