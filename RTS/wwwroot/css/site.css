@@ -21,6 +21,26 @@
   text-rendering: optimizeLegibility;
 }
 
+/* Shared visual values for the public home page and content pages. */
+:root {
+  --rts-background: #0c141f;
+  --rts-surface: #142130;
+  --rts-text: #f4f6fa;
+  --rts-muted: #a3aebb;
+  --rts-accent: #ff5866;
+  --rts-button: #cf263d;
+  --rts-border: #2b394a;
+}
+:root[data-theme="light"] {
+  --rts-background: #f4f6f8;
+  --rts-surface: #fff;
+  --rts-text: #172332;
+  --rts-muted: #526171;
+  --rts-accent: #b71e34;
+  --rts-button: #bd2439;
+  --rts-border: #d4dce5;
+}
+
 html {
   min-width: 320px;
   scroll-behavior: smooth;

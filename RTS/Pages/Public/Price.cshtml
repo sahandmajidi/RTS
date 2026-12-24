@@ -11,26 +11,35 @@
     </div>
 </section>
 
-<div class="public-container public-page-body">
+<div class="public-container public-page-body calculator-page-body">
     <section class="public-form-card public-calculator-card">
-        <p class="public-kicker">PRICE ESTIMATE</p>
+        <p class="public-kicker">برآورد قیمت</p>
         <h2>مشخصات تیرچه</h2>
         @if (!Model.HasEnabledProduct)
         {
-            <div class="public-note">محاسبه‌گر به‌زودی آماده می‌شود.</div>
+            <div class="public-note">محاسبه‌گر به‌زودی آماده می‌شود. <a href="#tirche-guide-title">مشاهدهٔ راهنمای تیرچه</a></div>
         }
         else if (!Model.HasFormulaRateOptions)
         {
-            <div class="public-note">نرخ‌های میلگرد، زیگزاگِ دارای وزن مصرفی و پاشنه هنوز کامل ثبت نشده‌اند.</div>
+            <div class="public-note">نرخ‌های میلگرد، زیگزاگِ دارای وزن مصرفی و پاشنه هنوز کامل ثبت نشده‌اند. <a href="#tirche-guide-title">مشاهدهٔ راهنمای تیرچه</a></div>
         }
         else
         {
-            <p class="calculator-intro">ابتدا ابعاد و اجزای تیرچه را انتخاب کنید؛ برآورد هر متر، هر شاخه و کل سفارش در پایین فرم نمایش داده می‌شود.</p>
+            <p class="calculator-intro">با کامل شدن مشخصات، برآورد هر متر، هر شاخه و کل سفارش به‌صورت خودکار نمایش داده می‌شود.</p>
             <form method="post" asp-page-handler="Calculate" class="public-form" id="tirche-estimate-form">
                 <div asp-validation-summary="ModelOnly" class="public-status full" role="alert"></div>
+                <p class="calculator-status full" data-role="estimate-status" aria-live="polite">مشخصات و نرخ‌های لازم را انتخاب کنید تا برآورد نمایش داده شود.</p>
 
+                <fieldset class="calculator-group full">
+                    <legend>ابعاد سفارش</legend>
+                    <div class="calculator-fields">
                 <label class="public-field"><span>طول هر تیرچه، متر</span><input asp-for="Input.LengthMeters" type="text" inputmode="decimal" data-role="length" /><span asp-validation-for="Input.LengthMeters"></span></label>
                 <label class="public-field"><span>تعداد تیرچه</span><input asp-for="Input.Quantity" type="text" inputmode="numeric" data-role="quantity" /><span asp-validation-for="Input.Quantity"></span></label>
+                    </div>
+                </fieldset>
+                <fieldset class="calculator-group full">
+                    <legend>اجزای تیرچه</legend>
+                    <div class="calculator-fields">
                 <label class="public-field">
                     <span>میلگرد پایین (دو شاخه)</span>
                     <select asp-for="Input.BottomRebarCode" data-role="bottom-rebar">
@@ -87,6 +96,11 @@
                     </select>
                     <span asp-validation-for="Input.HeelCode"></span>
                 </label>
+                    </div>
+                </fieldset>
+                <fieldset class="calculator-group full">
+                    <legend>تقویت اختیاری</legend>
+                    <div class="calculator-fields">
                 <label class="public-field">
                     <span>میلگرد تقویت اول (اختیاری)</span>
                     <select asp-for="Input.Reinforcement1Code" data-role="reinforcement1">
@@ -97,16 +111,6 @@
                         }
                     </select>
                 </label>
-                <label class="public-field">
-                    <span>میلگرد تقویت دوم (اختیاری)</span>
-                    <select asp-for="Input.Reinforcement2Code" data-role="reinforcement2">
-                        <option value="">بدون تقویت</option>
-                        @foreach (var option in Model.ReinforcementOptions)
-                        {
-                            <option value="@option.Code" selected="@(Model.Input.Reinforcement2Code == option.Code)" data-amount="@option.Amount.ToString(CultureInfo.InvariantCulture)">@Model.RebarDisplayTitle(option)</option>
-                        }
-                    </select>
-                </label>
                 <label class="public-field @(string.IsNullOrWhiteSpace(Model.Input.Reinforcement1Code) ? "is-hidden" : string.Empty)" data-role="reinforcement1-percent-group">
                     <span>درصد تقویت اول</span>
                     <select asp-for="Input.Reinforcement1Percent" data-role="reinforcement1-percent">
@@ -114,6 +118,16 @@
                         @foreach (var option in Model.ReinforcementPercentOptions)
                         {
                             <option value="@option.Value" selected="@(Model.Input.Reinforcement1Percent == option.Value)">@option.Title</option>
+                        }
+                    </select>
+                </label>
+                <label class="public-field">
+                    <span>میلگرد تقویت دوم (اختیاری)</span>
+                    <select asp-for="Input.Reinforcement2Code" data-role="reinforcement2">
+                        <option value="">بدون تقویت</option>
+                        @foreach (var option in Model.ReinforcementOptions)
+                        {
+                            <option value="@option.Code" selected="@(Model.Input.Reinforcement2Code == option.Code)" data-amount="@option.Amount.ToString(CultureInfo.InvariantCulture)">@Model.RebarDisplayTitle(option)</option>
                         }
                     </select>
                 </label>
@@ -128,6 +142,8 @@
                     </select>
                 </label>
 
+                    </div>
+                </fieldset>
                 <div class="tirche-result-list full is-hidden" id="tirche-estimate-preview" aria-live="polite">
                     <div class="tirche-result-row"><span>برآورد قیمت هر متر (تومان)</span><strong data-result="meter">—</strong></div>
                     <div class="tirche-result-row"><span>برآورد قیمت هر شاخه (تومان)</span><strong data-result="piece">—</strong></div>
@@ -200,6 +216,7 @@
             <span><b>fc</b> = ۲۵۰ کیلوگرم بر سانتی‌متر مربع</span>
         </div>
 
+        <p class="table-scroll-hint">برای دیدن همهٔ ستون‌ها جدول را به طرفین جابه‌جا کنید.</p>
         <div class="tirche-table-scroll" role="region" aria-label="جدول راهنمای تیرچه‌های مسکونی" tabindex="0">
             <table class="tirche-data-table">
                 <thead>

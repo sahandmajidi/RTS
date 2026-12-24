@@ -1,12 +1,15 @@
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Services.Common.Menu;
+using Services.Content;
 using Web.Common.Extensions;
 
 namespace RTS.Pages;
 
-public class IndexModel(IMenuService menuService) : PageModel
+public class IndexModel(IMenuService menuService, IRtsCmsService cmsService) : PageModel
 {
     public IReadOnlyList<MenuItemViewModel> PublicMenu { get; private set; } = [];
+    public bool HasPublishedArticles { get; private set; }
+    public bool HasPublishedGalleryItems { get; private set; }
 
     public void OnGet()
     {
@@ -40,5 +43,17 @@ public class IndexModel(IMenuService menuService) : PageModel
                 new() { Key = "gallery", Title = "گالری", Url = "/gallery", SortOrder = 70 }
             };
         }
+        try
+        {
+            HasPublishedArticles = cmsService.HasPublishedArticles();
+            HasPublishedGalleryItems = cmsService.HasPublishedGalleryItems();
+        }
+        catch
+        {
+            // The public page remains usable during database provisioning.
+        }
+        PublicMenu = PublicMenu.Where(item =>
+            (item.Url != "/articles" || HasPublishedArticles) &&
+            (item.Url != "/gallery" || HasPublishedGalleryItems)).ToList();
     }
 }

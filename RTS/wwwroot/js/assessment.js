@@ -25,20 +25,30 @@
                             input.required = stepIndex === activeIndex && radioGroups.get(key) === input;
                         });
                     });
-                    progress.textContent = `مرحله ${activeIndex + 1} از ${steps.length}`;
+                    progress.textContent = `مرحله ${(activeIndex + 1).toLocaleString('fa-IR')} از ${steps.length.toLocaleString('fa-IR')}`;
                     title.textContent = steps[activeIndex].dataset.stepTitle;
                     progressBar.max = steps.length;
                     progressBar.value = activeIndex + 1;
                 };
 
+                const focusStep = () => {
+                    const heading = steps[activeIndex].querySelector('h3');
+                    if (heading) {
+                        heading.tabIndex = -1;
+                        heading.focus();
+                    }
+                };
                 form.querySelectorAll('[data-assessment-next]').forEach(button => button.addEventListener('click', () => {
                     const step = steps[activeIndex];
                     if (!validateStep(step)) return;
                     showStep(activeIndex + 1);
-                    steps[activeIndex].querySelector('input, select, button')?.focus();
+                    focusStep();
                 }));
 
-                form.querySelectorAll('[data-assessment-back]').forEach(button => button.addEventListener('click', () => showStep(activeIndex - 1)));
+                form.querySelectorAll('[data-assessment-back]').forEach(button => button.addEventListener('click', () => {
+                    showStep(activeIndex - 1);
+                    focusStep();
+                }));
 
                 form.addEventListener('submit', event => {
                     for (let index = 0; index < steps.length; index++) {
@@ -50,5 +60,7 @@
                     }
                 });
 
-                showStep(0);
+                const errorIndex = steps.findIndex(step => step.querySelector('.field-validation-error, .input-validation-error'));
+                showStep(errorIndex < 0 ? 0 : errorIndex);
+                if (errorIndex >= 0) steps[errorIndex].querySelector('.input-validation-error')?.focus();
             })();

@@ -23,12 +23,20 @@
     @if (!string.IsNullOrWhiteSpace(Model.PageContent.Body))
     {
         <section class="public-card public-section">
-            @foreach (var paragraph in Model.BodyParagraphs)
+            @foreach (var paragraph in Model.BodyParagraphs.Take(1))
             {
                 <p>@paragraph</p>
             }
+            @if (Model.BodyParagraphs.Count() > 1)
+            {
+                <details class="public-more"><summary>ادامهٔ معرفی خدمات</summary>
+                    @foreach (var paragraph in Model.BodyParagraphs.Skip(1))
+                    {
+                        <p>@paragraph</p>
+                    }
+                </details>
+            }
         </section>
-        <br/>
     }
 
     <div class="services-section-heading" id="services-list">
@@ -36,6 +44,12 @@
         <h2>خدمات متناسب با نیاز کارخانه شما</h2>
         <p>با شناخت چالش‌های کارخانه، مسیر مناسب بهبود را انتخاب کنید.</p>
     </div>
+    @if (Model.Packages.Count == 0)
+    {
+        <section class="public-card public-empty-state"><h2>در حال حاضر خدمتی برای نمایش وجود ندارد.</h2><a class="public-button" href="/contact">درخواست گفت‌وگو</a></section>
+    }
+    else
+    {
     <section class="public-card-grid services-grid">
         @foreach (var package in Model.Packages)
         {
@@ -47,9 +61,14 @@
                 }
                 <h2>@package.Title</h2>
                 <p>@package.Summary</p>
-                @foreach (var descriptionParagraph in package.Description.Replace("\r", string.Empty).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(2))
+                @if (!string.IsNullOrWhiteSpace(package.Description))
                 {
-                    <p>@descriptionParagraph</p>
+                    <details class="public-more"><summary>دربارهٔ این خدمت</summary>
+                        @foreach (var descriptionParagraph in package.Description.Replace("\r", string.Empty).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(2))
+                        {
+                            <p>@descriptionParagraph</p>
+                        }
+                    </details>
                 }
                 @if (!string.IsNullOrWhiteSpace(package.Highlights))
                 {
@@ -68,6 +87,7 @@
             </article>
         }
     </section>
+    }
 
     <section class="public-section">
         <div class="public-split">

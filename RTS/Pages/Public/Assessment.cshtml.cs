@@ -51,7 +51,7 @@ public sealed class AssessmentModel(IRtsAssessmentService assessmentService) : P
             Phone = Input.Phone,
             FactoryName = Input.FactoryName,
             City = Input.City,
-            BusinessType = Input.BusinessType,
+            BusinessType = Input.BusinessType ?? string.Empty,
             MonthlyCapacity = Input.MonthlyCapacity,
             YearsOperating = Input.YearsOperating,
             Answers = Input.Answers.Select(item => new AssessmentAnswerInput
@@ -107,7 +107,7 @@ public sealed class AssessmentModel(IRtsAssessmentService assessmentService) : P
         public string City { get; set; } = string.Empty;
 
         [StringLength(160)]
-        public string BusinessType { get; set; } = string.Empty;
+        public string? BusinessType { get; set; }
 
         [Range(typeof(decimal), "0", "1000000000", ErrorMessage = "ظرفیت ماهانه نمی‌تواند منفی باشد.")]
         public decimal? MonthlyCapacity { get; set; }

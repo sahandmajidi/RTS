@@ -35,10 +35,10 @@ public sealed class DetailsModel(IRtsSeminarService seminarService) : PublicPage
             {
                 ContactName = Registration.ContactName,
                 Phone = Registration.Phone,
-                City = Registration.City,
-                Company = Registration.Company,
-                JobTitle = Registration.JobTitle,
-                Notes = Registration.Notes
+                City = Registration.City ?? string.Empty,
+                Company = Registration.Company ?? string.Empty,
+                JobTitle = Registration.JobTitle ?? string.Empty,
+                Notes = Registration.Notes ?? string.Empty
             }, cancellationToken);
             TempData["SeminarRegistrationCode"] = code;
             return RedirectToPage(new { slug });
@@ -100,22 +100,22 @@ public sealed class DetailsModel(IRtsSeminarService seminarService) : PublicPage
 
     public sealed class RegistrationInput
     {
-        [Required, StringLength(160)]
+        [Required(ErrorMessage = "نام و نام خانوادگی را وارد کنید."), StringLength(160)]
         public string ContactName { get; set; } = string.Empty;
 
-        [Required, StringLength(30)]
+        [Required(ErrorMessage = "شماره موبایل را وارد کنید."), StringLength(30)]
         public string Phone { get; set; } = string.Empty;
 
         [StringLength(100)]
-        public string City { get; set; } = string.Empty;
+        public string? City { get; set; }
 
         [StringLength(160)]
-        public string Company { get; set; } = string.Empty;
+        public string? Company { get; set; }
 
         [StringLength(120)]
-        public string JobTitle { get; set; } = string.Empty;
+        public string? JobTitle { get; set; }
 
         [StringLength(1000)]
-        public string Notes { get; set; } = string.Empty;
+        public string? Notes { get; set; }
     }
 }

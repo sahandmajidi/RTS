@@ -1,0 +1,15 @@
+@{
+    var hasArticles = ViewData["HasPublishedArticles"] as bool? == true;
+    var hasGallery = ViewData["HasPublishedGalleryItems"] as bool? == true;
+}
+<footer class="site-footer public-footer">
+    <div class="container public-container footer-grid public-footer-grid">
+        <div class="footer-brand public-footer-brand">
+            <a class="brand public-brand" href="/"><img class="brand-mark public-brand-mark" src="/Image/logo-208.png" width="208" height="181" asp-append-version="true" alt="" /><span class="brand-copy"><strong>جمال رحیمی</strong><small>منتور تخصصی تیرچه صنعتی</small></span></a>
+            <p>همراهی برای استانداردسازی، سیستم‌سازی و رشد سودآور کارخانه‌های تیرچه.</p>
+        </div>
+        <div class="footer-column"><strong>مسیرهای سریع</strong><a href="/services">خدمات منتورینگ کارخانه</a><a href="/price">محاسبه قیمت تیرچه</a><a href="/assessment">ارزیابی کارخانه</a><a href="/seminars">سمینارها</a></div>
+        <div class="footer-column"><strong>دانش و ارتباط</strong><a href="/about">درباره جمال رحیمی</a>@if (hasArticles){<a href="/articles">مقالات تیرچه صنعتی</a>}@if (hasGallery){<a href="/gallery">گالری تجربه‌ها</a>}<a href="/contact">درخواست مشاوره</a><a href="/privacy">حریم خصوصی</a></div>
+    </div>
+    <div class="container public-container footer-bottom public-footer-bottom"><span>© جمال رحیمی — تمامی حقوق محفوظ است.</span><span>Rahimi Tircheh System</span></div>
+</footer>

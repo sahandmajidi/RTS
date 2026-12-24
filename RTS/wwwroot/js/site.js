@@ -19,10 +19,13 @@
   document.addEventListener("click", (event) => {
     if (nav?.classList.contains("is-open") && !nav.contains(event.target) && !menuButton?.contains(event.target)) setMenuOpen(false);
   });
-  window.matchMedia("(min-width: 681px)").addEventListener("change", (event) => {
+  window.matchMedia("(min-width: 980px)").addEventListener("change", (event) => {
     if (event.matches) setMenuOpen(false);
   });
   const navDropdowns = nav?.querySelectorAll("[data-nav-dropdown]") ?? [];
+  navDropdowns.forEach((dropdown) => dropdown.querySelector("summary")?.addEventListener("click", () => {
+    if (!dropdown.open) navDropdowns.forEach((other) => { if (other !== dropdown) other.open = false; });
+  }));
   document.addEventListener("click", (event) => {
     navDropdowns.forEach((dropdown) => {
       if (!dropdown.contains(event.target)) dropdown.open = false;
@@ -30,20 +33,31 @@
   });
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
-    navDropdowns.forEach((dropdown) => { dropdown.open = false; });
-    if (nav?.classList.contains("is-open")) { setMenuOpen(false); menuButton?.focus(); }
+    const openDropdown = [...navDropdowns].find((dropdown) => dropdown.open);
+    if (openDropdown) {
+      openDropdown.open = false;
+      openDropdown.querySelector("summary")?.focus();
+    } else if (nav?.classList.contains("is-open")) { setMenuOpen(false); menuButton?.focus(); }
   });
 
-  document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
+  const themeToggle = document.querySelector("[data-theme-toggle]");
+  const syncThemeToggle = () => {
+    const light = root.dataset.theme === "light";
+    themeToggle?.setAttribute("aria-label", light ? "فعال کردن حالت تیره" : "فعال کردن حالت روشن");
+    themeToggle?.setAttribute("aria-pressed", String(light));
+  };
+  themeToggle?.addEventListener("click", () => {
     const isLight = root.dataset.theme === "light";
     root.dataset.theme = isLight ? "dark" : "light";
     try { localStorage.setItem("rts-theme", root.dataset.theme); } catch { /* storage is optional */ }
+    syncThemeToggle();
   });
 
   try {
     const savedTheme = localStorage.getItem("rts-theme");
     if (savedTheme === "dark" || savedTheme === "light") root.dataset.theme = savedTheme;
   } catch { /* storage is optional */ }
+  syncThemeToggle();
 
   const closeDialog = (dialog) => {
     if (dialog?.open) dialog.close();
@@ -81,6 +95,31 @@
     });
   });
 
+  document.querySelectorAll(".public-request-form, .seminar-registration-form, [data-assessment-form]").forEach((form) => {
+    form.addEventListener("submit", (event) => {
+      const button = event.submitter;
+      if (!button || !form.checkValidity()) return;
+      setTimeout(() => {
+        if (event.defaultPrevented) return;
+        button.disabled = true;
+        button.dataset.originalLabel = button.textContent;
+        button.textContent = "در حال ثبت…";
+      }, 0);
+    });
+  });
+  window.addEventListener("pageshow", () => {
+    document.querySelectorAll("[data-original-label]").forEach((button) => {
+      button.disabled = false;
+      button.textContent = button.dataset.originalLabel;
+      delete button.dataset.originalLabel;
+    });
+  });
+
+  const firstError = document.querySelector(".public-request-form .input-validation-error, .seminar-registration-form .input-validation-error");
+  const summaryError = document.querySelector(".public-request-form .validation-summary-errors, .seminar-registration-form .validation-summary-errors");
+  if (firstError) firstError.focus();
+  else if (summaryError?.textContent.trim()) summaryError.focus();
+
   const revealObserver = "IntersectionObserver" in window
     ? new IntersectionObserver((entries, observer) => {
       entries.forEach((entry) => {
@@ -92,7 +131,9 @@
     : null;
 
   document.querySelectorAll(".reveal-up").forEach((element) => {
-    if (revealObserver) revealObserver.observe(element);
-    else element.classList.add("is-visible");
+    if (revealObserver && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      element.classList.add("reveal-ready");
+      revealObserver.observe(element);
+    } else element.classList.add("is-visible");
   });
 })();

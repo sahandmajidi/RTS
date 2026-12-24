@@ -16,10 +16,10 @@
     @if (Model.Categories.Count > 0)
     {
         <nav class="public-category-filter" aria-label="دسته‌بندی مقالات">
-            <a class="@(Model.SelectedCategory is null ? "is-active" : "")" href="/articles">همه مقاله‌ها</a>
+            <a class="@(Model.SelectedCategory is null ? "is-active" : "")" aria-current="@(Model.SelectedCategory is null ? "page" : null)" href="/articles">همه مقاله‌ها</a>
             @foreach (var category in Model.Categories)
             {
-                <a class="@(Model.SelectedCategory == category.Slug ? "is-active" : "")" href="/articles?category=@Uri.EscapeDataString(category.Slug)">@category.Name</a>
+                <a class="@(Model.SelectedCategory == category.Slug ? "is-active" : "")" aria-current="@(Model.SelectedCategory == category.Slug ? "page" : null)" href="/articles?category=@Uri.EscapeDataString(category.Slug)">@category.Name</a>
             }
         </nav>
     }

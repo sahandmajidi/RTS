@@ -43,10 +43,10 @@ public sealed class ContactModel(IRtsCrmService crmService) : PublicPageModel
                 RequestType = Input.RequestType,
                 ContactName = Input.ContactName,
                 Phone = NormalizePhone(Input.Phone),
-                Company = Input.Company,
-                City = Input.City,
-                JobTitle = Input.JobTitle,
-                Message = Input.Message
+                Company = Input.Company ?? string.Empty,
+                City = Input.City ?? string.Empty,
+                JobTitle = Input.JobTitle ?? string.Empty,
+                Message = Input.Message ?? string.Empty
             });
             Submitted = true;
             return RedirectToPage();
@@ -87,19 +87,19 @@ public sealed class ContactModel(IRtsCrmService crmService) : PublicPageModel
         public LeadRequestType RequestType { get; set; } = LeadRequestType.FreeConsultation;
 
         [StringLength(160)]
-        public string Company { get; set; } = string.Empty;
+        public string? Company { get; set; }
 
         [StringLength(100)]
-        public string City { get; set; } = string.Empty;
+        public string? City { get; set; }
 
         [StringLength(120)]
-        public string JobTitle { get; set; } = string.Empty;
+        public string? JobTitle { get; set; }
 
         [StringLength(2000)]
-        public string Message { get; set; } = string.Empty;
+        public string? Message { get; set; }
 
         public bool Consent { get; set; }
 
-        public string Website { get; set; } = string.Empty;
+        public string? Website { get; set; }
     }
 }

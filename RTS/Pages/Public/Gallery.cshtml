@@ -1,5 +1,6 @@
 @page "/gallery"
 @model RTS.Pages.Public.GalleryModel
+@inject global::Services.Content.IRtsCmsService CmsService
 @{
     ViewData["Title"] = "گالری تجربه‌های تیرچه صنعتی";
 }
@@ -16,17 +17,17 @@
     @if (Model.Categories.Count > 0)
     {
         <nav class="public-category-filter" aria-label="دسته‌بندی‌های گالری">
-            <a class="@(Model.SelectedCategory is null ? "is-active" : "")" href="/gallery">همه تصویرها</a>
+            <a class="@(Model.SelectedCategory is null ? "is-active" : "")" aria-current="@(Model.SelectedCategory is null ? "page" : null)" href="/gallery">همه تصویرها</a>
             @foreach (var category in Model.Categories)
             {
-                <a class="@(Model.SelectedCategory == category.Slug ? "is-active" : "")" href="/gallery?category=@Uri.EscapeDataString(category.Slug)">@category.Name</a>
+                <a class="@(Model.SelectedCategory == category.Slug ? "is-active" : "")" aria-current="@(Model.SelectedCategory == category.Slug ? "page" : null)" href="/gallery?category=@Uri.EscapeDataString(category.Slug)">@category.Name</a>
             }
         </nav>
     }
 
     @if (Model.Items.Count == 0)
     {
-        <section class="public-card public-empty-state"><h2>تصویری در این دسته منتشر نشده است.</h2><p>بعد از انتشار تصویرهای تازه، اینجا می‌توانید روایت‌های میدانی و تجربه‌های کارخانه را ببینید.</p></section>
+        <section class="public-card public-empty-state"><h2>@(Model.SelectedCategory is null ? "هنوز تصویری منتشر نشده است." : "تصویری در این دسته منتشر نشده است.")</h2><p>بعد از انتشار تصویرهای تازه، اینجا می‌توانید روایت‌های میدانی و تجربه‌های کارخانه را ببینید.</p>@if (Model.SelectedCategory is not null){<a class="public-button secondary" href="/gallery">نمایش همه تصویرها</a>}</section>
     }
     else
     {
@@ -52,6 +53,6 @@
 
     <section class="public-split public-section">
         <article class="public-card"><p class="public-kicker">کارخانه در قاب واقعیت</p><h2>هر تصویر باید چیزی درباره‌ی کار بگوید</h2><p>نمایش یک دستگاه به‌تنهایی چیزی از کیفیت خروجی یا بهره‌وری خط نمی‌گوید. برای شناخت بهتر یک فرایند، باید بدانیم ورودی آن چیست، چه کسی مسئول هر مرحله است، چه چیزی کنترل می‌شود و نتیجه چگونه ثبت می‌شود. به همین دلیل روایت‌های گالری RTS بر زمینه و تجربه‌ی عملی تکیه می‌کنند.</p><p>موضوع‌های گالری از تولید صنعتی تیرچه و کیفیت محصول تا مدیریت تیم، مستندسازی و بهبود فرایند را در بر می‌گیرند.</p></article>
-        <aside class="public-form-card"><p class="public-kicker">یادگیری تخصصی</p><h2>تصویر را به تصمیم تبدیل کن</h2><p>اگر مسئله‌ی اصلی کارخانه‌تان را می‌شناسید، می‌توانید آن را با محورهای ارزیابی اولیه مقایسه کنید.</p><a class="public-button" href="/assessment">ارزیابی وضعیت کارخانه</a><a class="public-button secondary" href="/articles">خواندن مقالات تخصصی</a></aside>
+        <aside class="public-form-card"><p class="public-kicker">یادگیری تخصصی</p><h2>تصویر را به تصمیم تبدیل کن</h2><p>اگر مسئله‌ی اصلی کارخانه‌تان را می‌شناسید، می‌توانید آن را با محورهای ارزیابی اولیه مقایسه کنید.</p><div class="public-actions"><a class="public-button" href="/assessment">ارزیابی وضعیت کارخانه</a>@if (CmsService.HasPublishedArticles()){<a class="public-button secondary" href="/articles">خواندن مقالات تخصصی</a>}</div></aside>
     </section>
 </div>

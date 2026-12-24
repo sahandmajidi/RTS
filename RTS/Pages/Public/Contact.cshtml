@@ -4,7 +4,7 @@
 
 <section class="public-page-heading">
     <div class="public-container">
-        <p class="public-kicker">CONTACT / COOPERATION</p>
+        <p class="public-kicker">درخواست همکاری</p>
         <h1>برای قدم بعدی کارخانه‌تان گفت‌وگو کنیم</h1>
         <p>نوع همکاری موردنظرتان را انتخاب کنید. درخواست شما ثبت می‌شود و برای هماهنگی زمان گفت‌وگو با شما تماس می‌گیریم.</p>
     </div>
@@ -12,7 +12,7 @@
 
 <div class="public-container public-page-body">
     <div class="public-split">
-        <section class="public-form-card">
+        <section class="public-form-card public-interactive-card">
             <p class="public-kicker">ثبت درخواست همکاری</p>
             <h2>اطلاعات تماس و موضوع درخواست</h2>
             <p>ثبت این فرم رایگان است و به معنی تأیید قطعی جلسه یا شروع همکاری نیست.</p>
@@ -23,7 +23,7 @@
             else
             {
                 <form method="post" class="public-request-form">
-                    <div asp-validation-summary="ModelOnly" class="field-validation-error" role="alert"></div>
+                    <div asp-validation-summary="ModelOnly" class="field-validation-error" role="alert" tabindex="-1"></div>
                     <label class="public-field full"><span>موضوع درخواست</span>
                         <select asp-for="Input.RequestType">
                             <option value="2">مشاوره اولیه رایگان</option>
@@ -39,7 +39,7 @@
                     <label class="public-field full"><span>سمت شما در مجموعه</span><input asp-for="Input.JobTitle" placeholder="مثلاً مدیر کارخانه یا مالک" /></label>
                     <label class="public-field full"><span>توضیح کوتاه درباره نیاز یا مسئله کارخانه</span><textarea asp-for="Input.Message" rows="4" maxlength="2000"></textarea><span asp-validation-for="Input.Message"></span></label>
                     <label class="assessment-consent full"><input asp-for="Input.Consent" required /> موافقم از اطلاعات تماس من فقط برای بررسی و پیگیری این درخواست استفاده شود.</label>
-                    <span asp-validation-for="Input.Consent"></span>
+                    <span class="full" asp-validation-for="Input.Consent"></span>
                     <small class="privacy-form-note full">جزئیات نگهداری اطلاعات را در <a href="/privacy">سیاست حریم خصوصی</a> بخوانید.</small>
                     <div class="contact-honeypot" aria-hidden="true"><label>وب‌سایت<input asp-for="Input.Website" tabindex="-1" autocomplete="off" /></label></div>
                     <button class="public-button full" type="submit">ثبت درخواست و هماهنگی تماس</button>

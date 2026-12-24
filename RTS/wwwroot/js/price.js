@@ -39,6 +39,8 @@
                 reinforcement1Valid && reinforcement2Valid;
             const preview = form.querySelector("#tirche-estimate-preview");
             const note = form.querySelector('[data-role="estimate-note"]');
+            const status = form.querySelector('[data-role="estimate-status"]');
+            if (status) status.hidden = isReady;
             preview.classList.toggle("is-hidden", !isReady);
             note.classList.toggle("is-hidden", !isReady);
             if (!isReady) {

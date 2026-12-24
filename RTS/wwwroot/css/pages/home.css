@@ -32,7 +32,16 @@
   --shadow: 0 24px 70px rgba(37, 57, 80, .08);
 }
 
-.home-page { overflow: hidden; }
+.home-page {
+  overflow: clip;
+  --paper:var(--rts-background);
+  --white:var(--rts-surface);
+  --ink:var(--rts-text);
+  --ink-soft:var(--rts-muted);
+  --orange:var(--rts-accent);
+  --button-accent:var(--rts-button);
+  --line:var(--rts-border);
+}
 .container { width: min(1180px, calc(100% - 48px)); margin-inline: auto; }
 .site-header { position: sticky; top: 0; z-index: 20; background: rgba(12,20,31,.88); border-bottom: 1px solid transparent; backdrop-filter: blur(18px); transition: .25s ease; }
 [data-theme="light"] .site-header { background: rgba(255,255,255,.93); }
@@ -324,7 +333,7 @@ h1 em::after { content: ""; position: absolute; right: 2px; bottom: 0; width: 10
 .diagnostic-dialog { width: min(570px, calc(100% - 30px)); }
 .diagnostic-form { grid-template-columns: 1fr 1fr; }
 
-.reveal-up { opacity: 0; transform: translateY(18px); transition: opacity .65s ease, transform .65s ease; }
+.reveal-up.reveal-ready { opacity: 0; transform: translateY(18px); transition: opacity .65s ease, transform .65s ease; }
 .reveal-up.is-visible { opacity: 1; transform: translateY(0); }
 .method-grid .reveal-up:nth-child(2), .services-grid .reveal-up:nth-child(2) { transition-delay: .08s; }
 .method-grid .reveal-up:nth-child(3), .services-grid .reveal-up:nth-child(3) { transition-delay: .16s; }
@@ -503,3 +512,43 @@ img.brand-mark { display: block; width: 52px; height: 52px; flex: none; object-f
   .footer-bottom { gap: 6px; line-height: 1.8; }
 }
 @media (prefers-reduced-motion: reduce) { .main-nav-group > summary .nav-chevron, .menu-button span { transition: none; } }
+
+/* Public homepage spacing and readable controls */
+.home-page .container { width:min(1180px, calc(100% - 32px)); }
+.home-page h1, .home-page h2, .home-page h3 { letter-spacing:normal; text-wrap:balance; }
+.home-page .content-section, .home-paths { padding-block:64px; }
+.home-page .home-paths + .method-section { padding-top:0; }
+.home-page .hero-copy h1 { font-size:clamp(2rem, 3.6vw, 3.25rem); line-height:1.45; }
+.home-page .metric-row { margin-top:32px; }
+.home-page .method-card p, .home-page .home-path p, .home-page .home-faq-list details p { font-size:.9375rem; }
+.home-page .reveal-up.is-visible { opacity:1; transform:none; }
+.home-page .site-header { border-bottom-color:var(--line); }
+.home-page .footer-column a, .home-page .footer-brand p { font-size:.875rem; }
+@media (min-width:680px) { .home-page .container { width:min(1180px, calc(100% - 48px)); } }
+@media (min-width:980px) { .home-page .container { width:min(1180px, calc(100% - 64px)); } }
+@media (min-width:980px) {
+ .home-page .header-inner { flex-wrap:nowrap; padding-block:0; }
+ .home-page .main-nav { order:0; width:auto; flex:1; justify-content:center; }
+}
+@media (max-width:760px) {
+ .home-page .content-section, .home-paths { padding-block:40px; }
+ .home-page .home-paths + .method-section { padding-top:0; }
+ .home-page .method-section .method-card, .home-page .home-path { min-height:0; padding:20px; }
+}
+@media (max-width:680px) {
+ .home-page .main-nav { width:auto; right:16px; left:16px; }
+ .home-page .theme-toggle { display:inline-flex; }
+}
+@media (max-width:339px) { .home-page .container { width:calc(100% - 24px); } }
+@media (min-width:681px) and (max-width:979px) {
+ .home-page .header-inner { min-height:65px; flex-wrap:nowrap; padding-block:0; }
+ .home-page .header-cta, .home-page .header-login-link { display:none; }
+ .home-page .header-actions { margin-inline-start:auto; }
+ .home-page .menu-button { display:grid; width:44px; height:44px; }
+ .home-page .main-nav { position:absolute; top:calc(100% + 6px); right:24px; left:24px; width:auto; display:none; max-height:calc(100dvh - 82px); flex-direction:column; align-items:stretch; overflow-y:auto; padding:12px; border:1px solid var(--line); border-radius:16px; background:var(--paper); }
+ .home-page .main-nav.is-open { display:flex; }
+ .home-page .main-nav .mobile-login-link { display:block; }
+ .home-page .main-nav-group, .home-page .main-nav a, .home-page .main-nav summary { width:100%; }
+ .home-page .main-nav-dropdown { position:static; min-width:0; border:0; box-shadow:none; }
+ .home-page .main-nav a, .home-page .main-nav summary { min-height:44px; display:flex; align-items:center; }
+}

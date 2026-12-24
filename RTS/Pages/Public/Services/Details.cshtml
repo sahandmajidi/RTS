@@ -10,9 +10,10 @@
 </section>
 
 <div class="public-container public-page-body">
+    <nav class="public-breadcrumb" aria-label="مسیر صفحه"><a href="/">خانه</a><span>/</span><a href="/services">خدمات</a><span>/</span><span aria-current="page">@Model.Package.Title</span></nav>
     <div class="public-split">
         <section class="public-card">
-            <p class="public-kicker">SERVICE DETAILS</p>
+            <p class="public-kicker">شرح خدمت</p>
             <h2>درباره این مسیر همکاری</h2>
             @foreach (var paragraph in Model.DescriptionParagraphs)
             {
@@ -25,7 +26,7 @@
             <a class="public-button secondary" href="/services">بازگشت به خدمات</a>
         </section>
         <aside class="public-form-card">
-            <p class="public-kicker">WHAT'S INCLUDED</p>
+            <p class="public-kicker">محورهای همکاری</p>
             <h2>موضوعات این خدمت</h2>
             @if (Model.Highlights.Count > 0)
             {

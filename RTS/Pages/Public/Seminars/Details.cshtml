@@ -11,11 +11,15 @@
         <h1>@Model.Seminar.Title</h1>
         <p class="public-lead">@Model.Seminar.Summary</p>
         <div class="public-seminar-facts">
-            <span><strong>زمان</strong>@DetailsModel.LocalDate(Model.Seminar.StartsAtUtc) تا @DetailsModel.LocalDate(Model.Seminar.EndsAtUtc)</span>
+            <span><strong>زمان</strong><span><time dir="ltr" datetime="@Model.Seminar.StartsAtUtc.ToString("O")">@DetailsModel.LocalDate(Model.Seminar.StartsAtUtc)</time> تا <time dir="ltr" datetime="@Model.Seminar.EndsAtUtc.ToString("O")">@DetailsModel.LocalDate(Model.Seminar.EndsAtUtc)</time></span></span>
             <span><strong>مکان</strong>@Model.Seminar.City · @Model.Seminar.Venue</span>
             <span><strong>ظرفیت</strong>@Model.Seminar.ReservedSeats از @Model.Seminar.Capacity نفر ثبت‌نام کرده‌اند</span>
         </div>
     </header>
+    @if (Model.RegistrationOpen && string.IsNullOrWhiteSpace(Model.RegistrationCode))
+    {
+        <a class="text-link registration-jump" href="#seminar-registration">رفتن به فرم ثبت‌نام</a>
+    }
     @if (Model.Seminar.PosterMedia is not null)
     {
         <figure class="public-seminar-poster"><img src="@Model.Seminar.PosterMedia.Url" alt="@Model.Seminar.PosterMedia.AltText" /><figcaption>@Model.Seminar.PosterMedia.Title</figcaption></figure>
@@ -48,18 +52,18 @@
             }
         </section>
 
-        <aside class="public-form-card public-seminar-registration">
+        <aside class="public-form-card public-interactive-card public-seminar-registration" id="seminar-registration">
             <p class="public-kicker">ثبت‌نام بدون پرداخت آنلاین</p>
             <h2>برای حضور درخواست ثبت کن</h2>
             @if (!string.IsNullOrWhiteSpace(Model.RegistrationCode))
             {
-                <div class="public-success-state"><strong>درخواستت ثبت شد.</strong><p>کد پیگیری را نگه‌دار؛ وضعیت اولیه‌ی درخواست «در انتظار بررسی» است.</p><code dir="ltr">@Model.RegistrationCode</code></div>
+                <div class="public-success-state" role="status"><strong>درخواستت ثبت شد.</strong><p>کد پیگیری را نگه‌دار؛ وضعیت اولیه‌ی درخواست «در انتظار بررسی» است.</p><code dir="ltr">@Model.RegistrationCode</code></div>
             }
-            @if (Model.RegistrationOpen)
+            else if (Model.RegistrationOpen)
             {
                 <p>ثبت‌نام تا تکمیل ظرفیت یا زمان بسته‌شدن فرم باز است. هر شماره موبایل برای این رویداد یک ثبت‌نام دارد.</p>
                 <form method="post" asp-page-handler="Register" class="public-form seminar-registration-form">
-                    <div asp-validation-summary="ModelOnly" class="full validation-summary-errors"></div>
+                    <div asp-validation-summary="ModelOnly" class="full validation-summary-errors" role="alert" tabindex="-1"></div>
                     <label class="public-field">نام و نام خانوادگی<input asp-for="Registration.ContactName" autocomplete="name" maxlength="160" required /><span asp-validation-for="Registration.ContactName"></span></label>
                     <label class="public-field">شماره موبایل<input asp-for="Registration.Phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required /><span asp-validation-for="Registration.Phone"></span></label>
                     <label class="public-field">شهر<input asp-for="Registration.City" autocomplete="address-level2" maxlength="100" /></label>

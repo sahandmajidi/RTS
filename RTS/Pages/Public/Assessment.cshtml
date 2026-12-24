@@ -7,7 +7,7 @@
 
 <section class="public-page-heading">
     <div class="public-container">
-        <p class="public-kicker">FACTORY ASSESSMENT</p>
+        <p class="public-kicker">ارزیابی کارخانه</p>
         <h1>ارزیابی اولیه کارخانه یا کارگاه</h1>
         <p>@(Model.Questionnaire?.Template.Introduction ?? "وضعیت مدیریت، تولید، کنترل کیفیت و سودآوری کارخانه را مرور کنید؛ سپس نتیجه‌ی اولیه را برای شروع گفت‌وگو درباره‌ی اولویت‌های بهبود ببینید.")</p>
     </div>
@@ -17,7 +17,7 @@
     @if (Model.Result is not null)
     {
         <section class="public-card assessment-result" aria-labelledby="assessment-result-title">
-            <p class="public-kicker">ASSESSMENT RESULT</p>
+            <p class="public-kicker">نتیجهٔ ارزیابی</p>
             <h2 id="assessment-result-title">@Model.Result.ResultTitle</h2>
             <p>@Model.Result.TemplateTitle · نتیجه اولیه برای گفت‌وگوی تخصصی با شما آماده شد.</p>
             <div class="public-stat-grid">
@@ -46,8 +46,8 @@
     else
     {
         <div class="public-split">
-            <section class="public-form-card">
-                <p class="public-kicker">FACTORY CHECKUP</p>
+            <section class="public-form-card public-interactive-card">
+                <p class="public-kicker">ارزیابی اولیه</p>
                 <h2>ارزیابی وضعیت مجموعه</h2>
                 <p>این پرسشنامه شامل @Model.QuestionCount سؤال در @Model.Questionnaire.Sections.Count بخش است. برای هر سؤال، وضعیت کارگاه را از ۱ (ضعیف) تا ۵ (منظم و قابل اتکا) انتخاب کنید.</p>
                 @if (!string.IsNullOrWhiteSpace(Model.LookupMessage))
@@ -56,7 +56,7 @@
                 }
 
                 <form method="post" asp-page-handler="Submit" class="assessment-wizard" data-assessment-form>
-                    <div asp-validation-summary="ModelOnly" class="assessment-validation" role="alert"></div>
+                    <div asp-validation-summary="ModelOnly" class="assessment-validation" role="alert" tabindex="-1"></div>
                     <div class="assessment-progress">
                         <span data-assessment-progress>مرحله ۱ از @Model.StepCount</span>
                         <span data-assessment-step-title>اطلاعات کارخانه</span>
@@ -133,7 +133,7 @@
             </section>
 
             <aside class="public-form-card">
-                <p class="public-kicker">WHY ASSESSMENT</p>
+                <p class="public-kicker">چرا ارزیابی اولیه؟</p>
                 <h2>قبل از نسخه‌پیچی، وضعیت را ببینیم</h2>
                 <ul class="public-list">
                     <li>نقاط قابل بهبود تولید و تصمیم‌گیری را مشخص کنید.</li>
