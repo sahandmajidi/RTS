@@ -42,19 +42,19 @@
         };
     }
 
-    var adminSections = new List<(string Title, string[] Keys)>
+    var adminSections = new List<(string Title, string Icon, string[] Keys)>
     {
-        ("محتوای سایت", ["content", "articles-manage", "gallery-manage", "media-library", "content-categories"]),
-        ("قیمت‌گذاری", ["pricing-rates", "pricing-products", "pricing-zigzags", "pricing-history"]),
-        ("ارزیابی و درخواست‌ها", ["assessments", "assessment-questions", "crm"]),
-        ("سمینارها", ["seminars-manage", "seminar-speakers", "seminar-registrations"]),
-        ("کاربران و امنیت", ["access", "users", "security"])
+        ("محتوای سایت", "content", ["content", "articles-manage", "gallery-manage", "media-library", "content-categories"]),
+        ("قیمت‌گذاری", "tag", ["pricing-rates", "pricing-products", "pricing-zigzags", "pricing-history"]),
+        ("ارزیابی و درخواست‌ها", "clipboard", ["assessments", "assessment-questions", "crm"]),
+        ("سمینارها", "calendar", ["seminars-manage", "seminar-speakers", "seminar-registrations"]),
+        ("کاربران و امنیت", "users", ["access", "users", "security"])
     };
     var dashboardItem = adminMenu.FirstOrDefault(item => item.Key == "dashboard");
     var categorizedAdminKeys = adminSections.SelectMany(section => section.Keys).Append("dashboard").ToHashSet(StringComparer.OrdinalIgnoreCase);
     var otherAdminKeys = adminMenu.Where(item => !categorizedAdminKeys.Contains(item.Key)).Select(item => item.Key).ToArray();
     if (otherAdminKeys.Length > 0)
-        adminSections.Add(("سایر بخش‌ها", otherAdminKeys));
+        adminSections.Add(("سایر بخش‌ها", "folder", otherAdminKeys));
 
     var resolvedActiveNav = activeNav;
     if (activeNav == "seminars")
@@ -64,6 +64,7 @@
         resolvedActiveNav = currentSeminarItem?.Key ?? "seminars-manage";
     }
     bool IsAdminItemActive(MenuItemViewModel item) => item.Key == resolvedActiveNav || item.Children.Any(child => IsAdminItemActive(child));
+    static string PersianCount(int count) => string.Concat(count.ToString().Select(digit => (char)('۰' + digit - '0')));
 }
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
@@ -98,7 +99,10 @@
                 <span class="nav-caption">بخش‌های مدیریت</span>
                 @if (dashboardItem is not null)
                 {
-                    <a class="admin-nav-dashboard @(IsAdminItemActive(dashboardItem) ? "is-active" : "")" href="@dashboardItem.Url"><span class="nav-icon">@dashboardItem.Icon</span>@dashboardItem.Title</a>
+                    <a class="admin-nav-dashboard @(IsAdminItemActive(dashboardItem) ? "is-active" : "")" href="@dashboardItem.Url">
+                        <svg class="admin-section-icon" aria-hidden="true"><use href="/Image/admin-nav.svg#dashboard" /></svg>
+                        @dashboardItem.Title
+                    </a>
                 }
                 @foreach (var adminSection in adminSections)
                 {
@@ -108,8 +112,12 @@
                         continue;
                     }
                     var sectionActive = sectionItems.Any(IsAdminItemActive);
-                    <details class="admin-nav-group" open="@(sectionActive ? "open" : null)">
-                        <summary><span>@adminSection.Title</span><small>@sectionItems.Count</small></summary>
+                    <details class="admin-nav-group @(sectionActive ? "is-active" : "")" open="@(sectionActive ? "open" : null)">
+                        <summary>
+                            <svg class="admin-section-icon" aria-hidden="true"><use href="/Image/admin-nav.svg#@adminSection.Icon" /></svg>
+                            <span>@adminSection.Title</span>
+                            <small>@PersianCount(sectionItems.Count)</small>
+                        </summary>
                         <div class="admin-nav-group-content">
                             @foreach (var item in sectionItems)
                             {
@@ -122,8 +130,12 @@
                         </div>
                     </details>
                 }
-                <details class="admin-nav-group admin-nav-shortcuts">
-                    <summary><span>میانبرها</span><small>۲</small></summary>
+                <details class="admin-nav-group">
+                    <summary>
+                        <svg class="admin-section-icon" aria-hidden="true"><use href="/Image/admin-nav.svg#bolt" /></svg>
+                        <span>میانبرها</span>
+                        <small>۲</small>
+                    </summary>
                     <div class="admin-nav-group-content">
                         <a asp-page="/Index"><span class="nav-icon">↗</span>مشاهده وبسایت</a>
                         <a asp-page="/Privacy"><span class="nav-icon">?</span>راهنما و حریم خصوصی</a>

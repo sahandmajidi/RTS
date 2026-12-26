@@ -47,21 +47,60 @@ body.admin-body { min-height: 100vh; color: var(--admin-text); background: var(-
 .admin-nav a, .logout-link { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 8px 11px; border: 1px solid transparent; border-radius: 10px; color: var(--admin-muted); font-size: .75rem; font-weight: 700; transition: background .2s ease, color .2s ease, border-color .2s ease; }
 .admin-nav a:hover, .admin-nav a.is-active { border-color: rgba(255,88,102,.22); color: var(--admin-text); background: var(--admin-soft-accent); }
 .admin-nav a.is-active { color: var(--admin-accent); }
-.admin-nav-dashboard { margin-bottom: 4px; }
-.admin-nav-group { border-top: 1px solid var(--admin-border); }
-.admin-nav-group > summary { min-height: 42px; display: flex; align-items: center; justify-content: space-between; gap: 9px; padding: 7px 11px; color: var(--admin-text); font-size: .72rem; font-weight: 750; list-style: none; cursor: pointer; }
+.admin-nav > .admin-nav-dashboard, .admin-nav-group > summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 8px 11px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--admin-text);
+  font-size: .78rem;
+  font-weight: 700;
+  line-height: 1.6;
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+}
+.admin-section-icon { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.admin-nav-group > summary { list-style: none; cursor: pointer; user-select: none; }
 .admin-nav-group > summary::-webkit-details-marker { display: none; }
-.admin-nav-group > summary::after { content: "⌄"; color: var(--admin-muted); font-size: .9rem; transition: transform .18s ease; }
-.admin-nav-group[open] > summary::after { transform: rotate(180deg); }
-.admin-nav-group > summary:hover { color: var(--admin-accent); }
-.admin-nav-group > summary small { min-width: 20px; margin-right: auto; color: var(--admin-muted); font-size: .58rem; text-align: center; }
+.admin-nav-group > summary::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-inline: 3px 2px;
+  border-left: 2px solid;
+  border-bottom: 2px solid;
+  transform: rotate(45deg);
+  transition: transform .18s ease;
+}
+.admin-nav-group > summary small {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  margin-inline-start: auto;
+  padding-inline: 5px;
+  border-radius: 7px;
+  background: var(--admin-field);
+  font-size: .7rem;
+  line-height: 1;
+}
+.admin-nav-group:not([open], .is-active) > summary :is(svg, small),
+.admin-nav-group:not([open], .is-active) > summary::after { color: var(--admin-muted); }
+.admin-nav-group > summary:hover, .admin-nav-group[open] > summary { background: var(--admin-field); }
+.admin-nav-group > summary:focus-visible { outline: 2px solid var(--admin-accent); outline-offset: -2px; }
+.admin-nav-group[open] > summary::after { transform: rotate(-45deg); }
+.admin-nav-group:is([open], .is-active) > summary { color: var(--admin-accent); }
+.admin-nav-group:is([open], .is-active) > summary small { background: var(--admin-soft-accent); }
 .admin-nav-group:not([open]) > .admin-nav-group-content { display: none; }
-.admin-nav-group-content { gap: 3px; padding: 0 0 8px; }
+.admin-nav-group-content { gap: 3px; margin: 4px 20px 6px 0; padding-inline-start: 8px; border-inline-start: 1px solid var(--admin-border); }
 .admin-nav-group[open] > .admin-nav-group-content { display: grid; }
 .admin-nav-group-content > a { min-height: 37px; padding: 7px 10px; font-size: .7rem; }
+.admin-nav-group-content .nav-icon { color: inherit; }
 .admin-nav-group-content > a.admin-nav-child { min-height: 34px; margin-right: 20px; padding-right: 8px; border-right: 1px solid var(--admin-border); border-radius: 0 8px 8px 0; font-size: .67rem; }
 .admin-nav-group-content > a.admin-nav-child .nav-icon { width: 15px; font-size: .78rem; }
-.admin-nav-shortcuts { margin-top: 4px; }
 .nav-icon { width: 18px; display: inline-grid; place-items: center; color: var(--admin-accent); font-family: Arial, sans-serif; font-size: .9rem; font-weight: 700; }
 .sidebar-footer { display: grid; gap: 12px; margin-top: auto; }
 .logout-form { margin: 0; }
